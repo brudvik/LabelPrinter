@@ -27,6 +27,8 @@ public sealed class LabelDocumentTests : IDisposable
         Invert = true,
         CodeType = CodeType.QrCode,
         CodeData = "https://example.com/syltetøy",
+        CounterNext = 42,
+        DataFile = @"C:\lister\syltetøy.csv",
     };
 
     [Fact]
@@ -109,6 +111,25 @@ public sealed class LabelDocumentTests : IDisposable
 
         Assert.Equal("a\nb", LabelDocument.Load(path).Text);
         Assert.Equal("a\r\nb", LabelDocument.ForTextBox("a\nb"));
+    }
+
+    [Fact]
+    public void A_list_moved_along_with_its_label_is_found_beside_it()
+    {
+        string label = PathFor("jam.label");
+        string list = PathFor("syltetøy.csv");
+        File.WriteAllText(list, "Navn\nBlåbær\n");
+
+        // Stored where it was on another PC; now it sits next to the label.
+        Assert.Equal(list, LabelDocument.ResolveDataFile(@"D:\gammel\mappe\syltetøy.csv", label));
+    }
+
+    [Fact]
+    public void A_missing_list_keeps_its_stored_path_so_it_can_be_named()
+    {
+        string stored = @"D:\gammel\mappe\borte.csv";
+        Assert.Equal(stored, LabelDocument.ResolveDataFile(stored, PathFor("jam.label")));
+        Assert.Null(LabelDocument.ResolveDataFile(null, PathFor("jam.label")));
     }
 
     [Fact]

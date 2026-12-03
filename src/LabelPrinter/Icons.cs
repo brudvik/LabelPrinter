@@ -29,6 +29,11 @@ public sealed class Icons
     public const char History = '\uE81C';
     public const char NewDoc = '\uE8A5';
 
+    // Written as numbers rather than escapes; same font as above.
+    public const char ChevronLeft = (char)0xE76B;
+    public const char ChevronRight = (char)0xE76C;
+    public const char Clear = (char)0xE711;
+
     private readonly int _size;
     private readonly string _family;
     private readonly Color _ink = SystemColors.ControlText;

@@ -97,6 +97,16 @@ public sealed class MainForm : Form
     private string? _codeProblemText;             // why the code is not on the label, if it is not
     private TextBox _insertTarget;                // where the Variables menu inserts: the text, or the code field
 
+    // The list section: a CSV file to print one label per row from.
+    private LabelData? _data;                     // the list, if one is open and could be read
+    private string? _dataFile;                    // its file (kept even if it could not be read, to show why)
+    private int _dataRow;                         // the row the preview shows
+    private readonly Label _dataInfo = new() { AutoSize = true, Margin = new Padding(0, 4, 0, 0) };
+    private readonly Label _dataRowLabel = new() { AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(6, 0, 6, 0) };
+    private readonly Button _dataRemove = new() { AutoSize = true };
+    private readonly FlowLayoutPanel _dataNavigator = new() { AutoSize = true, WrapContents = false, Margin = new Padding(0, 6, 0, 0) };
+    private readonly List<ToolStripItem> _columnMenuItems = [];   // the list's columns in the Variables menu
+
     private readonly PictureBox _preview = new() { Dock = DockStyle.Fill, BackColor = Color.FromArgb(70, 70, 70) };
     private readonly SplitContainer _split = new() { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1, SplitterWidth = 5 };
 
@@ -383,6 +393,25 @@ public sealed class MainForm : Form
         button.DropDownItems.Add(new ToolStripSeparator());
         button.DropDownItems.Add(new ToolStripMenuItem(Strings.VarHelp, _icons.Glyph(Icons.Info),
             (_, _) => MessageDialog.Info(this, Strings.VarHelpText, Strings.Variables)));
+
+        // The open list's columns go at the top; they change with the list, so they are rebuilt on opening.
+        button.DropDownOpening += (_, _) =>
+        {
+            foreach (var old in _columnMenuItems) button.DropDownItems.Remove(old);
+            _columnMenuItems.Clear();
+            if (_data is null) return;
+            _columnMenuItems.Add(new ToolStripMenuItem(Strings.DataColumnsMenu) { Enabled = false });
+            foreach (string column in _data.Columns)
+            {
+                string token = $"{{{column}}}";
+                var item = new ToolStripMenuItem(column) { ShortcutKeyDisplayString = token };
+                item.Click += (_, _) => InsertVariable(token);
+                _columnMenuItems.Add(item);
+            }
+            _columnMenuItems.Add(new ToolStripSeparator());
+            for (int i = 0; i < _columnMenuItems.Count; i++)
+                button.DropDownItems.Insert(i, _columnMenuItems[i]);
+        };
         return button;
     }
 
@@ -470,6 +499,131 @@ public sealed class MainForm : Form
         return section;
     }
 
+    /// <summary>
+    /// The list section at the bottom of the text column: open or remove a CSV list, what it holds,
+    /// and arrows to page through its rows in the preview.
+    /// </summary>
+    private Control BuildDataSection()
+    {
+        var section = new TableLayoutPanel
+        {
+            Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 1,
+            Padding = new Padding(10, 0, 10, 12), BackColor = SystemColors.Window,
+        };
+        section.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        section.Controls.Add(new Label
+        {
+            Text = Strings.DataHeader, AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(0, 4, 0, 4),
+        });
+
+        var open = new Button { Text = Strings.DataOpen, AutoSize = true, Margin = new Padding(0, 0, 6, 0) };
+        open.Click += (_, _) => OpenDataFile();
+        _dataRemove.Text = Strings.DataClose;
+        _dataRemove.Margin = Padding.Empty;
+        _dataRemove.Click += (_, _) => SetDataFile(null);
+        var buttons = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+        buttons.Controls.AddRange([open, _dataRemove]);
+        section.Controls.Add(buttons);
+
+        _dataInfo.ForeColor = SystemColors.GrayText;
+        section.Controls.Add(_dataInfo);
+
+        Button Arrow(char glyph, string tip, int step)
+        {
+            var b = new Button { Image = _icons.Glyph(glyph), Size = new Size(30, 26), Margin = Padding.Empty };
+            new ToolTip().SetToolTip(b, tip);
+            b.Click += (_, _) => ShowDataRow(_dataRow + step);
+            return b;
+        }
+        _dataNavigator.Controls.AddRange([Arrow(Icons.ChevronLeft, Strings.DataPrevTip, -1), _dataRowLabel,
+            Arrow(Icons.ChevronRight, Strings.DataNextTip, +1)]);
+        section.Controls.Add(_dataNavigator);
+
+        section.Resize += (_, _) => _dataInfo.MaximumSize = new Size(Math.Max(50, section.ClientSize.Width - section.Padding.Horizontal), 0);
+        UpdateDataSection();
+        return section;
+    }
+
+    /// <summary>The row of the list the preview shows, or null without a list.</summary>
+    private IReadOnlyDictionary<string, string>? PreviewRow =>
+        _data is { Rows.Count: > 0 } d ? d.Rows[Math.Clamp(_dataRow, 0, d.Rows.Count - 1)] : null;
+
+    /// <summary>Lets the user pick a CSV file to print from.</summary>
+    private void OpenDataFile()
+    {
+        string? folder = _dataFile is not null ? Path.GetDirectoryName(_dataFile) : null;
+        using var dlg = new OpenFileDialog
+        {
+            Filter = Strings.DataFilter,
+            InitialDirectory = folder is not null && Directory.Exists(folder) ? folder : SuggestedFolder(),
+        };
+        if (dlg.ShowDialog(this) == DialogResult.OK)
+            SetDataFile(dlg.FileName, showErrors: true);
+    }
+
+    /// <summary>
+    /// Uses this CSV file as the list (null removes it) and reads it. If it cannot be read the path is kept,
+    /// so the section can say why and the label file still remembers it.
+    /// </summary>
+    private void SetDataFile(string? path, bool showErrors = false)
+    {
+        _dataFile = path;
+        _data = null;
+        _dataRow = 0;
+        if (path is not null)
+            ReloadData(showErrors);
+        UpdateDataSection();
+        if (!_loading)
+        {
+            UpdatePreview();
+            UpdateTitle();
+        }
+    }
+
+    /// <summary>Reads the list file again (it may have been edited since). Returns false if it could not be read.</summary>
+    private bool ReloadData(bool showErrors)
+    {
+        if (_dataFile is null) return true;
+        try
+        {
+            _data = LabelData.Load(_dataFile);
+            _dataRow = Math.Clamp(_dataRow, 0, Math.Max(0, _data.Rows.Count - 1));
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            _data = null;
+            if (showErrors) MessageDialog.Error(this, ex.Message, Strings.DataOpenFailed);
+            return false;
+        }
+    }
+
+    /// <summary>Shows what the list holds (or why it could not be read) and the row being previewed.</summary>
+    private void UpdateDataSection()
+    {
+        _dataRemove.Enabled = _dataFile is not null;
+        _dataNavigator.Visible = _data is { Rows.Count: > 1 };
+        _dataInfo.ForeColor = _dataFile is not null && _data is null ? _codeProblem.ForeColor : SystemColors.GrayText;
+        _dataInfo.Text = (_dataFile, _data) switch
+        {
+            (null, _) => Strings.DataNone,
+            (_, null) => string.Format(Strings.DataNotFound, _dataFile),
+            (_, LabelData d) => string.Format(Strings.DataInfo, Path.GetFileName(_dataFile), d.Rows.Count,
+                string.Join(", ", d.Columns)),
+        };
+        if (_data is { Rows.Count: > 0 } data)
+            _dataRowLabel.Text = string.Format(Strings.DataRow, _dataRow + 1, data.Rows.Count);
+    }
+
+    /// <summary>Shows another row of the list in the preview (wrapping around at the ends).</summary>
+    private void ShowDataRow(int row)
+    {
+        if (_data is not { Rows.Count: > 0 } d) return;
+        _dataRow = (row % d.Rows.Count + d.Rows.Count) % d.Rows.Count;
+        UpdateDataSection();
+        UpdatePreview();
+    }
+
     private CodeType SelectedCodeType => (_codeType.SelectedItem as CodeChoice)?.Type ?? CodeType.None;
 
     /// <summary>The data field is only usable with a code type, and hints at what that type takes.</summary>
@@ -496,9 +650,11 @@ public sealed class MainForm : Form
         textHolder.Controls.Add(_text);
         _text.BackColor = SystemColors.Window; // dark mode gives text boxes their own shade; keep the column one colour
         _split.Panel1.BackColor = SystemColors.Window;
-        // Docking order: the filling text first, then the code section at the bottom, then the header on top.
+        // Docking order: the filling text first, then the code and list sections (the list lowest),
+        // then the header on top.
         _split.Panel1.Controls.Add(textHolder);
         _split.Panel1.Controls.Add(BuildCodeSection());
+        _split.Panel1.Controls.Add(BuildDataSection());
         _split.Panel1.Controls.Add(header);
         _split.Panel1MinSize = 180;
         _split.Panel2.Controls.Add(_preview);
@@ -587,7 +743,7 @@ public sealed class MainForm : Form
         var session = s.Session ?? new LabelDocument { Text = Strings.SampleText };
         if (Localization.IsSampleText(session.Text))
             session = session with { Text = Strings.SampleText };
-        ApplyDocument(session);
+        ApplyDocument(session, s.CurrentFile);
 
         if (s.CurrentFile is string file && File.Exists(file))
         {
@@ -637,10 +793,12 @@ public sealed class MainForm : Form
         CodeType = SelectedCodeType,
         CodeData = _codeData.Text.Trim(),
         CounterNext = (int)_counterStart.Value,
+        DataFile = _dataFile,
     };
 
     /// <summary>Shows a label in the window. Returns a warning if something could not be used as saved.</summary>
-    private string? ApplyDocument(LabelDocument d)
+    /// <param name="labelPath">The .label file the document came from, to find a list moved along with it.</param>
+    private string? ApplyDocument(LabelDocument d, string? labelPath = null)
     {
         string? warning = null;
         bool wasLoading = _loading;
@@ -671,6 +829,7 @@ public sealed class MainForm : Form
             _codeData.Text = d.CodeData;
             UpdateCodeField();
             _counterStart.Value = Clamp(d.CounterNext, _counterStart);
+            SetDataFile(LabelDocument.ResolveDataFile(d.DataFile, labelPath));
             _hAlign.Select(d.HAlign, notify: false);
             _vAlign.Select(d.VAlign, notify: false);
             _text.Text = LabelDocument.ForTextBox(d.Text);
@@ -755,7 +914,7 @@ public sealed class MainForm : Form
             return;
         }
 
-        string? warning = ApplyDocument(doc);
+        string? warning = ApplyDocument(doc, path);
         _currentFile = path;
         _savedDocument = CurrentDocument(); // as shown, e.g. after a missing font was replaced
         _settings.AddRecentFile(path);
@@ -930,17 +1089,20 @@ public sealed class MainForm : Form
     }
 
     /// <summary>
-    /// The label as it will print: variables filled in for the given copy's counter
-    /// (the first copy's by default) and the given moment (now by default).
+    /// The label as it will print: variables filled in for the given copy's counter, moment and list row
+    /// (by default: the previewed row's first copy, now).
     /// </summary>
-    private LabelContent CurrentContent(int? counter = null, DateTime? now = null)
+    private LabelContent CurrentContent(int? counter = null, DateTime? now = null,
+        IReadOnlyDictionary<string, string>? row = null)
     {
-        int nr = counter ?? (int)_counterStart.Value;
+        // The preview shows the row being browsed, numbered as that row's first copy will be.
+        int nr = counter ?? (int)_counterStart.Value + _dataRow * (int)_copies.Value;
         var when = now ?? DateTime.Now;
+        row ??= PreviewRow;
         return RawContent() with
         {
-            Text = LabelVariables.Expand(LabelDocument.NormalizeText(_text.Text), when, nr),
-            CodeData = LabelVariables.Expand(_codeData.Text, when, nr),
+            Text = LabelVariables.Expand(LabelDocument.NormalizeText(_text.Text), when, nr, fields: row),
+            CodeData = LabelVariables.Expand(_codeData.Text, when, nr, fields: row),
         };
     }
 
@@ -1097,38 +1259,62 @@ public sealed class MainForm : Form
     private async Task PrintClicked()
     {
         if (_label is null) return;
-        // Printing would silently leave the code out: say so first.
-        if (_codeProblemText is not null
-            && !MessageDialog.Confirm(this, string.Format(Strings.CodeProblemPrint, _codeProblemText), Strings.CodeProblemTitle,
+
+        // A list is read again now, so edits made to it since it was opened are printed.
+        if (_dataFile is not null)
+        {
+            bool read = ReloadData(showErrors: true);
+            UpdateDataSection();
+            UpdatePreview();
+            if (!read) return;
+            if (_data!.Rows.Count == 0)
+            {
+                MessageDialog.Warning(this, Strings.DataNoRows, Strings.DataHeader);
+                return;
+            }
+        }
+
+        // Fill in every label now, on this thread, all at the same moment so dates agree:
+        // one per copy of each row, numbered in print order.
+        float w = (float)_widthMm.Value, h = (float)_heightMm.Value;
+        int copies = (int)_copies.Value;
+        var rows = _data?.Rows ?? [null!];
+        int total = rows.Count * copies;
+        bool varies = _data is not null || UsesCounter;
+        var now = DateTime.Now;
+        int first = (int)_counterStart.Value;
+        var contents = varies
+            ? Enumerable.Range(0, total).Select(i => CurrentContent(first + i, now, rows[i / copies])).ToList()
+            : [CurrentContent()];
+
+        // A code that cannot be drawn would silently be left out: say so first (the first row it happens in).
+        string? problem = _codeProblemText;
+        if (_data is not null)
+        {
+            problem = null;
+            for (int r = 0; r < rows.Count && problem is null; r++)
+                if (BarcodeEncoder.Encode(contents[r * copies].CodeType, contents[r * copies].CodeData).Error is string error)
+                    problem = string.Format(Strings.DataRowProblem, r + 1, error);
+        }
+        if (problem is not null
+            && !MessageDialog.Confirm(this, string.Format(Strings.CodeProblemPrint, problem), Strings.CodeProblemTitle,
                 Strings.PrintAnyway, Strings.Cancel, DialogKind.Warning))
+            return;
+
+        if (total > 20 && !MessageDialog.Confirm(this, string.Format(Strings.ConfirmManyText, total), Strings.ConfirmManyTitle,
+                Strings.Print, Strings.Cancel))
             return;
         if (!await ReadyToPrint()) return;
 
-        float w = (float)_widthMm.Value, h = (float)_heightMm.Value;
-        int copies = (int)_copies.Value;
-        var labels = new List<Bitmap>();
-        try
-        {
-            if (UsesCounter)
-            {
-                // Every copy has its own number: draw each one, all at the same moment so dates agree.
-                var now = DateTime.Now;
-                int first = (int)_counterStart.Value;
-                for (int i = 0; i < copies; i++)
-                    labels.Add(LabelRenderer.Render(w, h, CurrentContent(first + i, now)));
-            }
-            if (!await SendToPrinter(labels.Count > 0 ? labels : Enumerable.Repeat(_label, copies).ToList(), w, h, (float)_offsetX.Value))
-                return;
-        }
-        finally
-        {
-            labels.ForEach(l => l.Dispose());
-        }
+        // Labels are drawn as the printer job is built, one at a time, off the window's thread.
+        Bitmap LabelAt(int i) => LabelRenderer.Render(w, h, contents[varies ? i : 0]);
+        if (!await SendToPrinter(total, LabelAt, w, h, (float)_offsetX.Value))
+            return;
 
-        _messageLabel.Text = string.Format(Strings.SentLabels, copies, DateTime.Now.ToString("HH:mm"));
+        _messageLabel.Text = string.Format(Strings.SentLabels, total, DateTime.Now.ToString("HH:mm"));
         // Carry on from the next number next time.
         if (UsesCounter)
-            _counterStart.Value = Math.Min(_counterStart.Maximum, _counterStart.Value + copies);
+            _counterStart.Value = Math.Min(_counterStart.Maximum, _counterStart.Value + total);
     }
 
     private async Task CalibrateClicked()
@@ -1137,10 +1323,12 @@ public sealed class MainForm : Form
     }
 
     /// <summary>
-    /// Sends a label to the chosen printer: straight over USB, or through a Windows printer driver.
+    /// Sends labels to the chosen printer: straight over USB, or through a Windows printer driver.
+    /// <paramref name="labelAt"/> draws label i; it runs on a background thread, so the window stays
+    /// responsive during a long list, and must not touch controls. Each label is disposed after use.
     /// Shows a message and returns false if it failed.
     /// </summary>
-    private async Task<bool> SendToPrinter(IReadOnlyList<Bitmap> labels, float widthMm, float heightMm, float offsetMm)
+    private async Task<bool> SendToPrinter(int count, Func<int, Bitmap> labelAt, float widthMm, float heightMm, float offsetMm)
     {
         UseWaitCursor = true;
         try
@@ -1151,7 +1339,7 @@ public sealed class MainForm : Form
                 await _usb.WaitAsync();
                 try
                 {
-                    await DirectUsbPrinter.PrintAsync(labels, widthMm, heightMm, offsetMm);
+                    await Task.Run(() => DirectUsbPrinter.PrintAsync(count, labelAt, widthMm, heightMm, offsetMm));
                 }
                 finally
                 {
@@ -1161,7 +1349,7 @@ public sealed class MainForm : Form
             }
             else if (_printer.SelectedItem is string printer)
             {
-                LabelPrintService.Print(printer, labels, widthMm, heightMm, offsetMm);
+                await Task.Run(() => LabelPrintService.Print(printer, count, labelAt, widthMm, heightMm, offsetMm));
             }
             return true;
         }
@@ -1179,11 +1367,10 @@ public sealed class MainForm : Form
     /// <summary>Prints a millimetre ruler, then asks where the label's edges fell on it.</summary>
     private async Task DoCalibrate()
     {
-        using (var ruler = LabelRenderer.RenderCalibration(LabelPrintService.HeadWidthMm, (float)_heightMm.Value))
-        {
-            if (!await SendToPrinter([ruler], LabelPrintService.HeadWidthMm, (float)_heightMm.Value, 0))
-                return;
-        }
+        float height = (float)_heightMm.Value;
+        if (!await SendToPrinter(1, _ => LabelRenderer.RenderCalibration(LabelPrintService.HeadWidthMm, height),
+                LabelPrintService.HeadWidthMm, height, 0))
+            return;
 
         using var dlg = new CalibrationDialog((float)_widthMm.Value);
         if (dlg.ShowDialog(this) == DialogResult.OK)

@@ -453,4 +453,52 @@ Type {{ and }} for ordinary braces.</value>
   <data name="DataEmpty" xml:space="preserve">
     <value>The file has no columns. The first line should name them, e.g. name;price.</value>
   </data>
+  <data name="DataHeader" xml:space="preserve">
+    <value>List</value>
+  </data>
+  <data name="DataOpen" xml:space="preserve">
+    <value>Open list…</value>
+  </data>
+  <data name="DataClose" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="DataNone" xml:space="preserve">
+    <value>No list. Open a CSV file to print one label per row; its first line names the columns, which you use like {name}.</value>
+  </data>
+  <data name="DataInfo" xml:space="preserve">
+    <value>{0}: {1} rows. Columns: {2}</value>
+  </data>
+  <data name="DataRow" xml:space="preserve">
+    <value>Row {0} of {1}</value>
+  </data>
+  <data name="DataPrevTip" xml:space="preserve">
+    <value>Previous row</value>
+  </data>
+  <data name="DataNextTip" xml:space="preserve">
+    <value>Next row</value>
+  </data>
+  <data name="DataFilter" xml:space="preserve">
+    <value>CSV files (*.csv;*.txt)|*.csv;*.txt|All files (*.*)|*.*</value>
+  </data>
+  <data name="DataNotFound" xml:space="preserve">
+    <value>List not found: {0}</value>
+  </data>
+  <data name="DataOpenFailed" xml:space="preserve">
+    <value>Could not open the list</value>
+  </data>
+  <data name="DataNoRows" xml:space="preserve">
+    <value>The list has no rows under the column names.</value>
+  </data>
+  <data name="DataRowProblem" xml:space="preserve">
+    <value>Row {0}: {1}</value>
+  </data>
+  <data name="DataColumnsMenu" xml:space="preserve">
+    <value>Columns in the list</value>
+  </data>
+  <data name="ConfirmManyTitle" xml:space="preserve">
+    <value>Many labels</value>
+  </data>
+  <data name="ConfirmManyText" xml:space="preserve">
+    <value>{0} labels will be printed. Continue?</value>
+  </data>
 </root>

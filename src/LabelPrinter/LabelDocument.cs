@@ -67,12 +67,31 @@ public sealed record LabelDocument
     /// </summary>
     public int CounterNext { get; init; } = 1;
 
+    /// <summary>
+    /// The CSV list printed from, one label per row; null for none. Stored as a full path; if the file is not
+    /// there when the label is opened, one with the same name next to the .label file is used, so a label
+    /// and its list can be moved or shared together.
+    /// </summary>
+    public string? DataFile { get; init; }
+
     private static readonly JsonSerializerOptions Json = new()
     {
         WriteIndented = true,
         Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping, // keep æøå readable
         DefaultIgnoreCondition = JsonIgnoreCondition.Never,
     };
+
+    /// <summary>
+    /// Where a label's list file is: as stored, or, if that is gone, a file of the same name next to the
+    /// .label file at <paramref name="labelPath"/> (for a label and list moved or shared together).
+    /// Returns the stored path when neither exists, so the window can say which file is missing.
+    /// </summary>
+    public static string? ResolveDataFile(string? stored, string? labelPath)
+    {
+        if (stored is null || File.Exists(stored) || labelPath is null) return stored;
+        string beside = Path.Combine(Path.GetDirectoryName(labelPath) ?? "", Path.GetFileName(stored));
+        return File.Exists(beside) ? beside : stored;
+    }
 
     /// <summary>Reads a label file.</summary>
     /// <exception cref="InvalidDataException">The file is not a label file.</exception>
