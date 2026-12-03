@@ -335,4 +335,22 @@ ved kantene</value>
   <data name="ThemeDark" xml:space="preserve">
     <value>&amp;Mørkt</value>
   </data>
+  <data name="Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>Lagre</value>
+  </data>
+  <data name="DontSave" xml:space="preserve">
+    <value>Ikke lagre</value>
+  </data>
+  <data name="PrintAnyway" xml:space="preserve">
+    <value>Skriv ut likevel</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Søk…</value>
+  </data>
+  <data name="SearchNoMatch" xml:space="preserve">
+    <value>Ingen treff</value>
+  </data>
 </root>

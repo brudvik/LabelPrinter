@@ -4,7 +4,7 @@ namespace LabelPrinter;
 /// Asks which ruler numbers sit at the label's left and right edges on the printed calibration label,
 /// and works out how far off centre the roll is.
 /// </summary>
-public sealed class CalibrationDialog : Form
+public sealed class CalibrationDialog : AppDialog
 {
     private readonly NumericUpDown _left = new() { Minimum = 0, Maximum = 48, DecimalPlaces = 1, Increment = 0.5m, Width = 80 };
     private readonly NumericUpDown _right = new() { Minimum = 0, Maximum = 48, DecimalPlaces = 1, Increment = 0.5m, Width = 80 };
@@ -18,16 +18,8 @@ public sealed class CalibrationDialog : Form
 
     private readonly decimal _expectedCentre;
 
-    public CalibrationDialog(float labelWidthMm)
+    public CalibrationDialog(float labelWidthMm) : base(Strings.CalTitle)
     {
-        Text = Strings.CalTitle;
-        Font = new Font("Segoe UI", 9.5f);
-        FormBorderStyle = FormBorderStyle.FixedDialog;
-        StartPosition = FormStartPosition.CenterParent;
-        MinimizeBox = MaximizeBox = false;
-        AutoSize = true;
-        AutoSizeMode = AutoSizeMode.GrowAndShrink;
-        Padding = new Padding(16);
 
         // Where the edges should be with the default placement.
         float w = Math.Min(labelWidthMm, LabelPrintService.HeadWidthMm);
@@ -36,13 +28,13 @@ public sealed class CalibrationDialog : Form
         _left.Value = (decimal)left;
         _right.Value = (decimal)(left + w);
 
-        var grid = new TableLayoutPanel { AutoSize = true, ColumnCount = 2, Dock = DockStyle.Fill };
+        var grid = new TableLayoutPanel { AutoSize = true, ColumnCount = 2, Margin = Padding.Empty };
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
         var intro = new Label
         {
-            AutoSize = true, MaximumSize = new Size(380, 0), Margin = new Padding(0, 0, 0, 12),
+            AutoSize = true, MaximumSize = new Size(S(380), 0), Margin = new Padding(0, 0, 0, S(12)),
             Text = Strings.CalIntro,
         };
         grid.Controls.Add(intro, 0, 0);
@@ -55,19 +47,11 @@ public sealed class CalibrationDialog : Form
         grid.Controls.Add(_right, 1, 2);
         grid.Controls.Add(_result, 0, 3);
         grid.SetColumnSpan(_result, 2);
-        _result.Margin = new Padding(0, 10, 0, 10);
+        _result.Margin = new Padding(0, S(10), 0, 0);
 
-        var ok = new Button { Text = Strings.Apply, DialogResult = DialogResult.OK, Width = 90 };
-        var cancel = new Button { Text = Strings.Cancel, DialogResult = DialogResult.Cancel, Width = 90 };
-        var buttons = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.RightToLeft, Dock = DockStyle.Fill };
-        buttons.Controls.Add(cancel);
-        buttons.Controls.Add(ok);
-        grid.Controls.Add(buttons, 0, 4);
-        grid.SetColumnSpan(buttons, 2);
-
-        Controls.Add(grid);
-        AcceptButton = ok;
-        CancelButton = cancel;
+        SetContent(grid);
+        AddButton(Strings.Apply, DialogResult.OK);
+        AddButton(Strings.Cancel, DialogResult.Cancel);
 
         _left.ValueChanged += (_, _) => ShowResult();
         _right.ValueChanged += (_, _) => ShowResult();

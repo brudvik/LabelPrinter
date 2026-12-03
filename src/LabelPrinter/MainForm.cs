@@ -88,8 +88,8 @@ public sealed class MainForm : Form
     private readonly SplitContainer _split = new() { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1, SplitterWidth = 5 };
 
     // Toolbar: printer and label
-    private readonly ToolStripComboBox _printer = new() { DropDownStyle = ComboBoxStyle.DropDownList, AutoSize = false, Width = 170, ToolTipText = Strings.Printer };
-    private readonly ToolStripComboBox _size = new() { DropDownStyle = ComboBoxStyle.DropDownList, AutoSize = false, Width = 120, ToolTipText = Strings.FormatTip };
+    private readonly ToolStripSearchDropDown _printer = new(170, Strings.Printer);
+    private readonly ToolStripSearchDropDown _size = new(120, Strings.FormatTip);
     private readonly NumericUpDown _widthMm = Num(10, 48, 40, 1);
     private readonly NumericUpDown _heightMm = Num(10, 300, 30, 1);
     private readonly NumericUpDown _copies = Num(1, 100, 1, 0);
@@ -97,7 +97,7 @@ public sealed class MainForm : Form
     private readonly List<ToolStripItem> _customSizeItems = [];
 
     // Toolbar: text
-    private readonly ToolStripComboBox _font = new() { DropDownStyle = ComboBoxStyle.DropDownList, AutoSize = false, Width = 160, ToolTipText = Strings.Font };
+    private readonly ToolStripSearchDropDown _font = new(160, Strings.Font);
     private readonly NumericUpDown _fontSize = Num(4, 200, 14, 0);
     private readonly NumericUpDown _padding = Num(0, 10, 1.5m, 1);
     private readonly Toggle _autoFit, _bold, _border, _rotate, _invert, _showDots;
@@ -424,6 +424,9 @@ public sealed class MainForm : Form
         using var fonts = new InstalledFontCollection();
         foreach (var f in fonts.Families)
             _font.Items.Add(f.Name);
+        // The open list shows each font's name next to a sample in that font.
+        _font.DropDown.DropDownWidth = 340;
+        _font.DropDown.SampleFont = name => new Font((string)name, 11f);
     }
 
     private void LoadSizes()
@@ -443,7 +446,7 @@ public sealed class MainForm : Form
         // since both send the same; only another Windows printer is kept as chosen.
         bool keepWindowsPrinter = s.Printer is not (null or DirectUsbKey)
             && !s.Printer.Contains("M110", StringComparison.OrdinalIgnoreCase);
-        int p = keepWindowsPrinter ? _printer.Items.IndexOf(s.Printer) : 0;
+        int p = keepWindowsPrinter ? _printer.Items.IndexOf(s.Printer!) : 0;
         _printer.SelectedIndex = Math.Max(0, p);
 
         _offsetX.Value = Clamp(s.LabelOffsetMm, _offsetX);
@@ -574,8 +577,7 @@ public sealed class MainForm : Form
             : IsModified;
         if (!unsaved) return true;
 
-        var answer = MessageBox.Show(this, string.Format(Strings.SaveChangesText, DocumentName), Strings.AppTitle,
-            MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+        var answer = MessageDialog.AskSave(this, DocumentName);
         return answer switch
         {
             DialogResult.Yes => Save(),
@@ -610,8 +612,7 @@ public sealed class MainForm : Form
         {
             _settings.RecentFiles.RemoveAll(f => string.Equals(f, path, StringComparison.OrdinalIgnoreCase));
             RebuildRecentMenu();
-            MessageBox.Show(this, string.Format(Strings.FileNotFound, path), Strings.OpenFailed,
-                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageDialog.Warning(this, string.Format(Strings.FileNotFound, path), Strings.OpenFailed);
             return;
         }
 
@@ -622,7 +623,7 @@ public sealed class MainForm : Form
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
         {
-            MessageBox.Show(this, ex.Message, Strings.OpenFailed, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageDialog.Error(this, ex.Message, Strings.OpenFailed);
             return;
         }
 
@@ -666,7 +667,7 @@ public sealed class MainForm : Form
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show(this, ex.Message, Strings.SaveFailed, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageDialog.Error(this, ex.Message, Strings.SaveFailed);
             return false;
         }
     }
@@ -767,8 +768,7 @@ public sealed class MainForm : Form
             // A label that is not a file yet is kept as the session, so only files are asked about.
             if (!ReopenWindow && IsModified)
             {
-                var answer = MessageBox.Show(this, string.Format(Strings.SaveChangesText, DocumentName), Strings.AppTitle,
-                    MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+                var answer = MessageDialog.AskSave(this, DocumentName);
                 if (answer == DialogResult.Cancel || (answer == DialogResult.Yes && !Save()))
                 {
                     e.Cancel = true;
@@ -914,19 +914,23 @@ public sealed class MainForm : Form
         if (state?.Power == PrinterPower.Off)
         {
             _quietUntil = DateTime.MinValue;
-            MessageBox.Show(this, Strings.PrinterOffText, Strings.PrinterOffTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageDialog.Warning(this, Strings.PrinterOffText, Strings.PrinterOffTitle);
             return false;
         }
         if (state is { Power: PrinterPower.On, CoverOpen: true })
         {
             _quietUntil = DateTime.MinValue;
-            MessageBox.Show(this, Strings.LidOpenText, Strings.LidOpenTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageDialog.Warning(this, Strings.LidOpenText, Strings.LidOpenTitle);
             return false;
         }
         if (state is { Power: PrinterPower.On, PaperOk: false })
         {
-            var answer = MessageBox.Show(this, Strings.NoLabelsText, Strings.NoLabelsTitle, MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-            if (answer != DialogResult.Yes) { _quietUntil = DateTime.MinValue; return false; }
+            if (!MessageDialog.Confirm(this, Strings.NoLabelsText, Strings.NoLabelsTitle, Strings.PrintAnyway, Strings.Cancel,
+                    DialogKind.Warning))
+            {
+                _quietUntil = DateTime.MinValue;
+                return false;
+            }
         }
         return true; // On, or Unknown (then we just try)
     }
@@ -976,7 +980,7 @@ public sealed class MainForm : Form
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
-            MessageBox.Show(this, ex.Message, Strings.PrintFailed, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageDialog.Error(this, ex.Message, Strings.PrintFailed);
             return false;
         }
         finally
@@ -1006,7 +1010,7 @@ public sealed class MainForm : Form
     {
         string fw = _firmware ?? Strings.AboutFirmwareUnknown;
         string version = Application.ProductVersion.Split('+')[0]; // drop the source revision suffix
-        MessageBox.Show(this, string.Format(Strings.AboutText, fw, @"%APPDATA%\LabelPrinter\settings.json", version),
-            Strings.MenuAbout.Replace("&", ""), MessageBoxButtons.OK, MessageBoxIcon.Information);
+        MessageDialog.Info(this, string.Format(Strings.AboutText, fw, @"%APPDATA%\LabelPrinter\settings.json", version),
+            Strings.MenuAbout.Replace("&", ""));
     }
 }

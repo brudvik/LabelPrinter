@@ -335,4 +335,22 @@ at the edges</value>
   <data name="ThemeDark" xml:space="preserve">
     <value>&amp;Dark</value>
   </data>
+  <data name="Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="DontSave" xml:space="preserve">
+    <value>Don't save</value>
+  </data>
+  <data name="PrintAnyway" xml:space="preserve">
+    <value>Print anyway</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Search…</value>
+  </data>
+  <data name="SearchNoMatch" xml:space="preserve">
+    <value>No matches</value>
+  </data>
 </root>
