@@ -101,6 +101,13 @@ public class DirectUsbPrinterTests
         Assert.Equal([sent, sent], found);
     }
 
+    [Theory]
+    [InlineData(@"\\?\usb#vid_0483&pid_5740#0001#{28d78fad-5a12-11d1-ae5b-0000f803a8c2}", true)]    // Clas Ohlson BT-M110 (tested)
+    [InlineData(@"\\?\USB#VID_0493&PID_8760#ABC#{28d78fad-5a12-11d1-ae5b-0000f803a8c2}", true)]    // Phomemo M110 (reported), case ignored
+    [InlineData(@"\\?\usb#vid_04b8&pid_0202#1#{28d78fad-5a12-11d1-ae5b-0000f803a8c2}", false)]    // some other USB printer
+    public void Only_printers_of_the_M110_family_are_used(string devicePath, bool known) =>
+        Assert.Equal(known, UsbPrinterConnection.IsKnownPrinter(devicePath));
+
     [Fact]
     public void Job_has_set_up_image_and_end_commands()
     {

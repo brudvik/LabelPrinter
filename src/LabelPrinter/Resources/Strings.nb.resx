@@ -200,7 +200,9 @@ Skrive ut likevel?</value>
   <data name="AboutText" xml:space="preserve">
     <value>Etikettskriver {2}
 
-Skriver ut etiketter på M110S / BT-M110 over USB.
+Skriver ut etiketter på Phomemo M110 / M110S over USB,
+også solgt av Clas Ohlson som BT-M110.
+Ikke laget av eller tilknyttet Phomemo eller Clas Ohlson.
 
 Skriverens fastvare: {0}
 Innstillinger: {1}</value>
@@ -318,7 +320,7 @@ ved kantene</value>
     <value>Filen er ikke en etikettfil, eller den er skadet.</value>
   </data>
   <data name="DirectUsbPrinter" xml:space="preserve">
-    <value>M110S – direkte via USB</value>
+    <value>Phomemo M110 – direkte via USB</value>
   </data>
   <data name="PrintTimeout" xml:space="preserve">
     <value>Skriveren sluttet å ta imot data. Sjekk at den er på, og prøv igjen.</value>

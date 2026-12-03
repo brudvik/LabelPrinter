@@ -1,7 +1,7 @@
 # Label Printer
 
-A Windows app for printing labels on the **M110S / BT-M110** thermal label printer over USB
-(sold by Clas Ohlson as *Etikettskriver Bluetooth BT-M110*). Norwegian and English user interface.
+A Windows app for printing labels on **Phomemo M110 / M110S** thermal label printers over USB,
+including the one Clas Ohlson sells as *Etikettskriver Bluetooth BT-M110*. Norwegian and English user interface.
 
 - Text labels with any installed font, automatic sizing, alignment, border, rotation and inversion
 - QR codes, Code 128 and EAN-13 barcodes, sized to whole printer dots so they scan
@@ -16,10 +16,25 @@ A Windows app for printing labels on the **M110S / BT-M110** thermal label print
 - Live printer status over USB: on/off, battery, labels loaded, lid open, firmware
 - Labels narrower than the 48 mm print head are placed where the cassette holds them
 
+## Supported printers
+
+| Printer | USB id | Status |
+|---|---|---|
+| Clas Ohlson *Etikettskriver Bluetooth BT-M110* (reports itself as M110S, firmware 2.2.6) | `0483:5740` | Tested: printing, codes, pictures, status |
+| Phomemo M110 / M110S | `0493:8760` (reported) or as above | Expected to work: same printer family and commands, not tested |
+
+Direct USB printing looks for the USB ids above. Any of these printers also works through its Windows driver,
+chosen in the printer list. Other Phomemo models (M120, M220, M02, T02 …) use different print heads or
+commands and are not supported.
+
+This app is not made by, endorsed by or affiliated with Phomemo or Clas Ohlson.
+Product names are trademarks of their owners and are used only to say which printers the app works with.
+
 ## Requirements
 
 - Windows 10 or 11, 64-bit
-- The printer's Windows driver installed (the printer then appears as *M110S Printer*)
+- Nothing else for direct USB printing; to print through Windows instead, the printer's driver
+  (the printer then appears as *M110S Printer*)
 
 ## Build, test and publish
 

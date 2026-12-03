@@ -200,7 +200,9 @@ Print anyway?</value>
   <data name="AboutText" xml:space="preserve">
     <value>Label Printer {2}
 
-Prints labels on the M110S / BT-M110 over USB.
+Prints labels on Phomemo M110 / M110S label printers over USB,
+also sold by Clas Ohlson as BT-M110.
+Not made by or affiliated with Phomemo or Clas Ohlson.
 
 Printer firmware: {0}
 Settings: {1}</value>
@@ -318,7 +320,7 @@ at the edges</value>
     <value>The file is not a label file, or it is damaged.</value>
   </data>
   <data name="DirectUsbPrinter" xml:space="preserve">
-    <value>M110S – direct via USB</value>
+    <value>Phomemo M110 – direct via USB</value>
   </data>
   <data name="PrintTimeout" xml:space="preserve">
     <value>The printer stopped receiving data. Check that it is switched on and try again.</value>

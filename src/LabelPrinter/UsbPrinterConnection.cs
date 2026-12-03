@@ -12,8 +12,18 @@ public sealed class UsbPrinterConnection : IAsyncDisposable
     // GUID_DEVINTERFACE_USBPRINT
     private static readonly Guid UsbPrintInterface = new("28d78fad-5a12-11d1-ae5b-0000f803a8c2");
 
-    /// <summary>The USB ids of the M110S as Windows sees it.</summary>
-    private const string DeviceId = "vid_0483&pid_5740";
+    /// <summary>
+    /// USB ids (as in the device path) of printers in the Phomemo M110 family, which all speak the same commands:
+    /// <list type="bullet">
+    /// <item><c>vid_0483&amp;pid_5740</c>: the M110S sold by Clas Ohlson as BT-M110. Tested.</item>
+    /// <item><c>vid_0493&amp;pid_8760</c>: reported for a Phomemo-branded M110 (phomemo-tools issue 13). Not tested.</item>
+    /// </list>
+    /// </summary>
+    internal static readonly string[] KnownDeviceIds = ["vid_0483&pid_5740", "vid_0493&pid_8760"];
+
+    /// <summary>Whether a USB printer's device path belongs to a printer this app knows how to drive.</summary>
+    internal static bool IsKnownPrinter(string devicePath) =>
+        KnownDeviceIds.Any(id => devicePath.Contains(id, StringComparison.OrdinalIgnoreCase));
 
     private readonly FileStream _stream;
 
@@ -103,7 +113,7 @@ public sealed class UsbPrinterConnection : IAsyncDisposable
                     if (SetupDiGetDeviceInterfaceDetail(set, ref d, mem, size, out _, IntPtr.Zero))
                     {
                         string path = Marshal.PtrToStringUni(mem + 4)!;
-                        if (path.Contains(DeviceId, StringComparison.OrdinalIgnoreCase)) return path;
+                        if (IsKnownPrinter(path)) return path;
                     }
                 }
                 finally { Marshal.FreeHGlobal(mem); }

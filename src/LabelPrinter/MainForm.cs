@@ -118,7 +118,7 @@ public sealed class MainForm : Form
     private readonly SplitContainer _split = new() { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1, SplitterWidth = 5 };
 
     // Toolbar: printer and label
-    private readonly ToolStripSearchDropDown _printer = new(170, Strings.Printer);
+    private readonly ToolStripSearchDropDown _printer = new(225, Strings.Printer); // room for "Phomemo M110 – direkte via USB"
     private readonly ToolStripSearchDropDown _size = new(120, Strings.FormatTip);
     private readonly NumericUpDown _widthMm = Num(10, 48, 40, 1);
     private readonly NumericUpDown _heightMm = Num(10, 300, 30, 1);
