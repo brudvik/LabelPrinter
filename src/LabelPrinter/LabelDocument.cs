@@ -21,7 +21,6 @@ public sealed record LabelDocument
     public decimal WidthMm { get; init; } = 40;
     public decimal HeightMm { get; init; } = 30;
 
-    /// <summary>The text, with line breaks as \n.</summary>
     /// <summary>The label text, lines separated by a plain newline (LF) whatever the platform.</summary>
     public string Text { get; init; } = "";
 
@@ -73,6 +72,16 @@ public sealed record LabelDocument
     /// and its list can be moved or shared together.
     /// </summary>
     public string? DataFile { get; init; }
+
+    /// <summary>
+    /// A logo or photo on the label, as a PNG in base64; null for none. Stored in the file itself, so a label
+    /// can be moved or shared without losing it. Shrunk on import (see <see cref="ImageDithering.ForLabel"/>), so
+    /// files stay small.
+    /// </summary>
+    public string? Picture { get; init; }
+
+    /// <summary>Picture as dot patterns (photos) rather than a plain threshold (logos).</summary>
+    public bool PictureDither { get; init; } = true;
 
     private static readonly JsonSerializerOptions Json = new()
     {

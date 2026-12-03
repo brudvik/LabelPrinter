@@ -28,6 +28,35 @@ public static class ImageDithering
         return ToBitmap(grey, size);
     }
 
+    /// <summary>
+    /// The largest a stored picture needs to be, in pixels on its longer side: more than the print head
+    /// (384 dots) can use across, and enough along a long label.
+    /// </summary>
+    public const int StoredMaxPixels = 1000;
+
+    /// <summary>
+    /// Reads a picture file (PNG, JPEG, BMP, GIF...) and returns it as PNG bytes for storing in a label,
+    /// shrunk to at most <see cref="StoredMaxPixels"/> on its longer side. Transparency is kept.
+    /// Throws <see cref="ArgumentException"/> or <see cref="IOException"/> if the file is not a picture or cannot be read.
+    /// </summary>
+    public static byte[] ForLabel(string path)
+    {
+        using var source = Image.FromFile(path);
+        var size = source.Width > StoredMaxPixels || source.Height > StoredMaxPixels
+            ? FitSize(source.Size, new Size(StoredMaxPixels, StoredMaxPixels))
+            : source.Size;
+        using var copy = new Bitmap(size.Width, size.Height, PixelFormat.Format32bppArgb);
+        using (var g = Graphics.FromImage(copy))
+        {
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            g.DrawImage(source, new Rectangle(Point.Empty, size));
+        }
+        using var png = new MemoryStream();
+        copy.Save(png, ImageFormat.Png);
+        return png.ToArray();
+    }
+
     /// <summary>The largest size with the picture's proportions that fits within <paramref name="max"/> (at least 1×1).</summary>
     public static Size FitSize(Size picture, Size max)
     {

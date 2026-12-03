@@ -14,6 +14,9 @@ namespace LabelPrinter;
 /// <param name="Rotate90">Lay everything out across the label's length, turned a quarter.</param>
 /// <param name="CodeType">A QR code or barcode to add, or <see cref="CodeType.None"/>.</param>
 /// <param name="CodeData">What the code holds, e.g. a web address or a product number.</param>
+/// <param name="Picture">A logo or photo to add, or null. Shown in black and white; the caller keeps it.</param>
+/// <param name="Dither">How the picture becomes black and white: dot patterns for shading (photos),
+/// or a plain threshold for crisp edges (logos); see <see cref="ImageDithering"/>.</param>
 public sealed record LabelContent(
     string Text,
     string FontFamily,
@@ -27,7 +30,9 @@ public sealed record LabelContent(
     bool Invert,
     bool Rotate90,
     CodeType CodeType = CodeType.None,
-    string? CodeData = null);
+    string? CodeData = null,
+    Image? Picture = null,
+    bool Dither = true);
 
 /// <summary>
 /// Where a code and the text go on a label, in printer dots (203 dpi) on the unrotated canvas.
@@ -113,6 +118,20 @@ public static class LabelRenderer
                 }
             }
             codeProblem = problem;
+
+            // The picture takes its part of what the code left, and the text the rest.
+            if (c.Picture is not null && area.Width > 4 && area.Height > 4)
+            {
+                float k = dpi / Dpi;
+                var areaDots = Rectangle.FromLTRB((int)MathF.Ceiling(area.Left / k), (int)MathF.Ceiling(area.Top / k),
+                    (int)(area.Right / k), (int)(area.Bottom / k));
+                var (pictureDots, textDots) = LayoutPicture(c.Picture.Size, areaDots, !string.IsNullOrWhiteSpace(c.Text));
+                if (!pictureDots.IsEmpty)
+                {
+                    DrawPicture(g, c.Picture, pictureDots, k, c.Dither, c.Invert);
+                    area = new RectangleF(textDots.X * k, textDots.Y * k, textDots.Width * k, textDots.Height * k);
+                }
+            }
 
             if (c.Border)
             {
@@ -209,6 +228,64 @@ public static class LabelRenderer
             return new CodeLayout(code, module, text, caption);
         }
         return null;
+    }
+
+    /// <summary>
+    /// Places a picture in <paramref name="area"/> (printer dots), as large as its proportions allow.
+    /// With text it goes on the left, at most 45 % of the width, centred top to bottom, and the text gets
+    /// what is right of it; alone it is centred. Returns an empty picture rectangle if there is no room.
+    /// </summary>
+    internal static (Rectangle Picture, Rectangle Text) LayoutPicture(Size picture, Rectangle area, bool hasText)
+    {
+        int gap = MmToDots(1f);
+        var max = hasText ? new Size(area.Width * 45 / 100, area.Height) : area.Size;
+        if (max.Width < 4 || max.Height < 4) return (Rectangle.Empty, area);
+
+        var size = ImageDithering.FitSize(picture, max);
+        int x = hasText ? area.X : area.X + (area.Width - size.Width) / 2;
+        var placed = new Rectangle(x, area.Y + (area.Height - size.Height) / 2, size.Width, size.Height);
+        var text = hasText ? Rectangle.FromLTRB(placed.Right + gap, area.Top, area.Right, area.Bottom) : Rectangle.Empty;
+        return (placed, text);
+    }
+
+    // The last picture converted to dots. Converting is slow next to drawing text, and the preview redraws
+    // on every key press while the picture stays the same; a list prints the same picture on every label.
+    private static readonly Lock PictureLock = new();
+    private static (Image Source, Size Size, bool Dither, Bitmap Dots)? _pictureCache;
+
+    /// <summary>
+    /// Draws the picture as printer dots in <paramref name="dots"/>, scaled by <paramref name="k"/> without
+    /// smoothing, so the preview shows exactly the dots that will print. Inverted labels get it inverted too.
+    /// </summary>
+    private static void DrawPicture(Graphics g, Image picture, Rectangle dots, float k, bool dither, bool invert)
+    {
+        // Renders can run at the same time (preview and a print in the background); GDI+ images are not
+        // safe to share between threads, so the cached picture is used under a lock.
+        lock (PictureLock)
+        {
+            if (_pictureCache is not { } c || !ReferenceEquals(c.Source, picture) || c.Size != dots.Size || c.Dither != dither)
+            {
+                _pictureCache?.Dots.Dispose();
+                Bitmap converted;
+                lock (picture) converted = ImageDithering.ToDots(picture, dots.Size, dither);
+                _pictureCache = c = (picture, dots.Size, dither, converted);
+            }
+
+            var interpolation = g.InterpolationMode;
+            var offset = g.PixelOffsetMode;
+            g.InterpolationMode = InterpolationMode.NearestNeighbor;
+            g.PixelOffsetMode = PixelOffsetMode.Half; // whole pixels map to whole pixels, no half-dot blur at the edges
+            using var attributes = new ImageAttributes();
+            if (invert)
+                attributes.SetColorMatrix(new ColorMatrix([
+                    [-1, 0, 0, 0, 0], [0, -1, 0, 0, 0], [0, 0, -1, 0, 0], [0, 0, 0, 1, 0], [1, 1, 1, 0, 1],
+                ]));
+            var target = Rectangle.FromLTRB((int)MathF.Round(dots.Left * k), (int)MathF.Round(dots.Top * k),
+                (int)MathF.Round(dots.Right * k), (int)MathF.Round(dots.Bottom * k));
+            g.DrawImage(c.Dots, target, 0, 0, c.Dots.Width, c.Dots.Height, GraphicsUnit.Pixel, attributes);
+            g.InterpolationMode = interpolation;
+            g.PixelOffsetMode = offset;
+        }
     }
 
     /// <summary>
