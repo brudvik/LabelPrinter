@@ -62,10 +62,11 @@ public sealed class BarcodeMatrix
 public static class BarcodeEncoder
 {
     /// <summary>
-    /// Quiet zone (white margin) a scanner needs around a code, in modules. QR wants 4; linear codes
-    /// want about 10. The label's margin counts towards it, so the renderer asks for what is missing.
+    /// Quiet zone (white margin) kept around a code, in modules. The standards ask for more (QR 4 modules,
+    /// EAN-13 11 on the left and 7 on the right), but on a 30 mm label that would leave little room for text,
+    /// and phone cameras and hand scanners read reliably with these. The label's margin counts towards it.
     /// </summary>
-    public static int QuietZoneModules(CodeType type) => type == CodeType.QrCode ? 4 : 10;
+    public static int QuietZoneModules(CodeType type) => type == CodeType.QrCode ? 2 : 7;
 
     /// <summary>
     /// Encodes <paramref name="data"/> as the given code type.

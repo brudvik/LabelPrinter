@@ -67,6 +67,9 @@ public class LabelRendererTests
         Assert.Equal(Color.Black.ToArgb(), bmp.GetPixel(LabelRenderer.MmToDots(45), 2).ToArgb());
     }
 
+    /// <summary>Number of black pixels on a rendered label.</summary>
+    internal static int InkCount(Bitmap bmp) => Pixels(bmp).Count(p => p.R < 128);
+
     private static IEnumerable<Color> Pixels(Bitmap bmp)
     {
         for (int y = 0; y < bmp.Height; y++)

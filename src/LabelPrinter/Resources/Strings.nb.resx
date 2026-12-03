@@ -365,4 +365,7 @@ ved kantene</value>
   <data name="CodeTooMuchData" xml:space="preserve">
     <value>For mye tekst til én kode.</value>
   </data>
+  <data name="CodeDoesNotFit" xml:space="preserve">
+    <value>Koden får ikke plass på etiketten. Bruk en større etikett eller mindre tekst i koden.</value>
+  </data>
 </root>

@@ -365,4 +365,7 @@ at the edges</value>
   <data name="CodeTooMuchData" xml:space="preserve">
     <value>Too much text for one code.</value>
   </data>
+  <data name="CodeDoesNotFit" xml:space="preserve">
+    <value>The code does not fit on the label. Use a larger label, or less text in the code.</value>
+  </data>
 </root>
