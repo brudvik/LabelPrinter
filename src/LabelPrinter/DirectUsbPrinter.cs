@@ -25,18 +25,38 @@ public static class DirectUsbPrinter
 
     /// <summary>
     /// As above, for labels that differ from copy to copy (e.g. a counter): one label printed per bitmap,
-    /// in order. The same bitmap appearing several times is converted only once.
+    /// in order. The same bitmap appearing several times is converted only once. The caller keeps the bitmaps.
     /// </summary>
     public static byte[] BuildJob(IReadOnlyList<Bitmap> labels, float leftMm, float heightMm, byte density = DefaultDensity)
     {
         var rasters = new Dictionary<Bitmap, byte[]>(ReferenceEqualityComparer.Instance);
-        int widthBytes = 0, lines = 0;
-
-        using var job = new MemoryStream();
-        foreach (var label in labels)
+        return WriteJob(labels.Select(label =>
         {
             if (!rasters.TryGetValue(label, out var raster))
-                rasters[label] = raster = Raster(label, leftMm, heightMm, out widthBytes, out lines);
+                rasters[label] = raster = Raster(label, leftMm, heightMm, out _, out _);
+            return raster;
+        }), heightMm, density);
+    }
+
+    /// <summary>
+    /// As above for long runs, e.g. a list of hundreds of rows: <paramref name="labelAt"/> draws label
+    /// number i when it is needed, and it is converted and disposed at once, so only one label image
+    /// is in memory at a time.
+    /// </summary>
+    public static byte[] BuildJob(int count, Func<int, Bitmap> labelAt, float leftMm, float heightMm, byte density = DefaultDensity) =>
+        WriteJob(Enumerable.Range(0, count).Select(i =>
+        {
+            using var label = labelAt(i);
+            return Raster(label, leftMm, heightMm, out _, out _);
+        }), heightMm, density);
+
+    /// <summary>Wraps print-head rows in the job commands described at <see cref="BuildJob(Bitmap, float, float, int, byte)"/>.</summary>
+    private static byte[] WriteJob(IEnumerable<byte[]> rasters, float heightMm, byte density)
+    {
+        var (widthBytes, lines) = RasterSize(heightMm);
+        using var job = new MemoryStream();
+        foreach (var raster in rasters)
+        {
             job.Write([0x1F, 0x11, 0x23, 0x05]);
             job.Write([0x1B, 0x4E, 0x04, density]);
             job.Write([0x1F, 0x11, 0x0A]);
@@ -49,16 +69,22 @@ public static class DirectUsbPrinter
     }
 
     /// <summary>
+    /// Size of one label's print-head rows: the full head width (48 bytes = 384 dots), and the label height
+    /// rounded down, as the driver does (30 mm = 239 lines).
+    /// </summary>
+    internal static (int WidthBytes, int Lines) RasterSize(float heightMm) =>
+        (LabelRenderer.MmToDots(LabelPrintService.HeadWidthMm) / 8, (int)(heightMm / 25.4f * LabelRenderer.Dpi));
+
+    /// <summary>
     /// The label as print-head rows: 384 dots (48 bytes) wide, one bit per dot, first dot in the high bit,
     /// 1 = black. Lines = the label height rounded down, as the driver does (30 mm = 239 lines).
     /// </summary>
     internal static byte[] Raster(Bitmap label, float leftMm, float heightMm, out int widthBytes, out int lines)
     {
         int headDots = LabelRenderer.MmToDots(LabelPrintService.HeadWidthMm);
-        widthBytes = headDots / 8;
+        (widthBytes, lines) = RasterSize(heightMm);
         // The driver's page is 383 dots wide (M1xx.GPD), so it never prints the head's last dot. Do the same.
         int printableDots = headDots - 1;
-        lines = (int)(heightMm / 25.4f * LabelRenderer.Dpi);
         int left = (int)Math.Round(leftMm / 25.4f * LabelRenderer.Dpi);
 
         var raster = new byte[widthBytes * lines];
@@ -97,12 +123,27 @@ public static class DirectUsbPrinter
         PrintAsync(Enumerable.Repeat(label, Math.Max(1, copies)).ToList(), widthMm, heightMm, offsetXMm, ct);
 
     /// <summary>Sends labels to the printer as one job, one label per bitmap, in order.</summary>
-    public static async Task PrintAsync(IReadOnlyList<Bitmap> labels, float widthMm, float heightMm, float offsetXMm,
+    public static Task PrintAsync(IReadOnlyList<Bitmap> labels, float widthMm, float heightMm, float offsetXMm,
         CancellationToken ct = default)
     {
         float leftMm = LabelPrintService.DefaultLeftMm(widthMm) + offsetXMm;
-        byte[] job = BuildJob(labels, leftMm, heightMm);
+        return SendAsync(BuildJob(labels, leftMm, heightMm), ct);
+    }
 
+    /// <summary>
+    /// Sends <paramref name="count"/> labels as one job, drawing each with <paramref name="labelAt"/> when
+    /// it is needed and disposing it after; see <see cref="BuildJob(int, Func{int, Bitmap}, float, float, byte)"/>.
+    /// </summary>
+    public static Task PrintAsync(int count, Func<int, Bitmap> labelAt, float widthMm, float heightMm, float offsetXMm,
+        CancellationToken ct = default)
+    {
+        float leftMm = LabelPrintService.DefaultLeftMm(widthMm) + offsetXMm;
+        return SendAsync(BuildJob(count, labelAt, leftMm, heightMm), ct);
+    }
+
+    /// <summary>Sends a finished job over USB. Throws with a message for the user if it cannot.</summary>
+    private static async Task SendAsync(byte[] job, CancellationToken ct)
+    {
         var (usb, problem) = UsbPrinterConnection.Open();
         if (usb is null)
             throw new IOException(problem);

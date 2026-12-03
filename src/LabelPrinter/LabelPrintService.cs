@@ -43,11 +43,24 @@ public static class LabelPrintService
 
     /// <summary>
     /// Prints labels that differ from copy to copy (e.g. a counter) as one job: one page per bitmap, in order.
+    /// The caller keeps the bitmaps.
     /// </summary>
     public static void Print(string printerName, IReadOnlyList<Bitmap> labels, float widthMm, float heightMm,
-        float offsetXMm = 0, string? printToFile = null)
+        float offsetXMm = 0, string? printToFile = null) =>
+        Print(printerName, labels.Count, i => labels[i], disposeLabels: false, widthMm, heightMm, offsetXMm, printToFile);
+
+    /// <summary>
+    /// Prints <paramref name="count"/> labels as one job, drawing each with <paramref name="labelAt"/> as its
+    /// page comes up and disposing it after, so a long list never has all its images in memory.
+    /// </summary>
+    public static void Print(string printerName, int count, Func<int, Bitmap> labelAt, float widthMm, float heightMm,
+        float offsetXMm = 0, string? printToFile = null) =>
+        Print(printerName, count, labelAt, disposeLabels: true, widthMm, heightMm, offsetXMm, printToFile);
+
+    private static void Print(string printerName, int count, Func<int, Bitmap> labelAt, bool disposeLabels,
+        float widthMm, float heightMm, float offsetXMm, string? printToFile)
     {
-        if (labels.Count == 0) return;
+        if (count <= 0) return;
         using var doc = new PrintDocument();
         doc.DocumentName = Strings.PrintDocumentName;
         doc.PrintController = new StandardPrintController(); // no "Printing page 1" dialog
@@ -86,10 +99,18 @@ public static class LabelPrintService
             g.TranslateTransform(-e.PageSettings.HardMarginX, -e.PageSettings.HardMarginY);
             g.InterpolationMode = InterpolationMode.NearestNeighbor;
             g.PixelOffsetMode = PixelOffsetMode.Half;
-            g.DrawImage(labels[page], new RectangleF(Hi(leftMm), 0, Hi(drawW), Hi(heightMm)));
+            var label = labelAt(page);
+            try
+            {
+                g.DrawImage(label, new RectangleF(Hi(leftMm), 0, Hi(drawW), Hi(heightMm)));
+            }
+            finally
+            {
+                if (disposeLabels) label.Dispose();
+            }
 
             page++;
-            e.HasMorePages = page < labels.Count;
+            e.HasMorePages = page < count;
         };
 
         doc.Print();

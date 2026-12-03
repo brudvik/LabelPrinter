@@ -59,6 +59,32 @@ public class DirectUsbPrinterTests
     }
 
     [Fact]
+    public void Labels_drawn_on_demand_give_the_same_job_and_are_disposed_one_by_one()
+    {
+        var kept = Enumerable.Range(1, 3).Select(n => LabelRenderer.Render(40, 30, Content($"Nr {n}"))).ToList();
+        var made = new List<Bitmap>();
+        try
+        {
+            byte[] fromList = DirectUsbPrinter.BuildJob(kept, 8.5f, 30);
+            byte[] onDemand = DirectUsbPrinter.BuildJob(3, i =>
+            {
+                var b = LabelRenderer.Render(40, 30, Content($"Nr {i + 1}"));
+                made.Add(b);
+                return b;
+            }, 8.5f, 30);
+
+            Assert.Equal(fromList, onDemand);
+            Assert.Equal(3, made.Count);
+            // A disposed Bitmap throws when its size is read.
+            Assert.All(made, b => Assert.Throws<ArgumentException>(() => b.Width));
+        }
+        finally
+        {
+            kept.ForEach(b => b.Dispose());
+        }
+    }
+
+    [Fact]
     public void Job_has_set_up_image_and_end_commands()
     {
         using var label = LabelRenderer.Render(40, 30, Content());
