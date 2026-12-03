@@ -1,6 +1,7 @@
 namespace LabelPrinter.Tests;
 
 /// <summary>Printing without the driver: the commands must be exactly what the driver would send.</summary>
+[Collection(PrinterDriverCollection.Name)]
 public class DirectUsbPrinterTests
 {
     private static LabelContent Content(string text = "Blåbærsyltetøy") =>
@@ -39,7 +40,7 @@ public class DirectUsbPrinterTests
         Assert.SkipUnless(LabelPrintService.InstalledPrinters().Contains(LabelPrintService.DefaultPrinterName),
             $"The printer driver '{LabelPrintService.DefaultPrinterName}' is not installed.");
 
-        // Three numbered labels, as {nr} produces them: each copy is its own image.
+        // Three numbered labels, as {counter} produces them: each copy is its own image.
         var labels = Enumerable.Range(1, 3).Select(n => LabelRenderer.Render(40, 30, Content($"Nr {n}"))).ToList();
         string file = Path.Combine(Path.GetTempPath(), $"labelprinter-direct-{Guid.NewGuid():N}.prn");
         try

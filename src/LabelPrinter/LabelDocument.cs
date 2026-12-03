@@ -61,6 +61,12 @@ public sealed record LabelDocument
     /// <summary>What the code holds. Kept when the type is None, so switching back restores it.</summary>
     public string CodeData { get; init; } = "";
 
+    /// <summary>
+    /// The number the next printed label gets for {counter}. Moves on after each print, so numbering carries on
+    /// where it left off, also after the file is closed and opened again.
+    /// </summary>
+    public int CounterNext { get; init; } = 1;
+
     private static readonly JsonSerializerOptions Json = new()
     {
         WriteIndented = true,

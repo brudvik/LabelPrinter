@@ -4,6 +4,7 @@ namespace LabelPrinter.Tests;
 /// Integration test with the installed Windows driver: prints to a file (no paper is used) and
 /// checks the printer commands the driver produced. Skipped on machines without the M110S driver.
 /// </summary>
+[Collection(PrinterDriverCollection.Name)]
 public class DriverOutputTests
 {
     [Fact]

@@ -403,4 +403,51 @@ ved kantene</value>
 
 Vil du skrive ut etiketten uten koden?</value>
   </data>
+  <data name="CounterStart" xml:space="preserve">
+    <value>Fra nr</value>
+  </data>
+  <data name="CounterStartTip" xml:space="preserve">
+    <value>Tallet {counter} får på første etikett. Går videre av seg selv etter hver utskrift.</value>
+  </data>
+  <data name="Variables" xml:space="preserve">
+    <value>Variabler</value>
+  </data>
+  <data name="VariablesTip" xml:space="preserve">
+    <value>Sett inn dato, klokkeslett eller teller</value>
+  </data>
+  <data name="VarToday" xml:space="preserve">
+    <value>Dagens dato</value>
+  </data>
+  <data name="VarInDays" xml:space="preserve">
+    <value>Dato om 14 dager</value>
+  </data>
+  <data name="VarMonthYear" xml:space="preserve">
+    <value>Måned og år</value>
+  </data>
+  <data name="VarTime" xml:space="preserve">
+    <value>Klokkeslett</value>
+  </data>
+  <data name="VarCounter" xml:space="preserve">
+    <value>Teller</value>
+  </data>
+  <data name="VarCounter3" xml:space="preserve">
+    <value>Teller med tre sifre</value>
+  </data>
+  <data name="VarHelp" xml:space="preserve">
+    <value>Om variabler…</value>
+  </data>
+  <data name="VarHelpText" xml:space="preserve">
+    <value>Variabler fylles inn når etiketten tegnes:
+
+{date}   dagens dato
+{date+14}   datoen om 14 dager (minus går også)
+{date:MMMM yyyy}   datoen i eget format, f.eks. «juli 2026»
+{time}   klokkeslettet
+{counter}   en teller som øker for hver kopi
+{counter:000}   telleren med tre sifre (007)
+
+Navnene er engelske, så etiketten betyr det samme for alle. Datoer skrives likevel på norsk.
+Telleren starter på «Fra nr» og fortsetter der den slapp etter hver utskrift.
+Skriv {{ og }} for vanlige klammeparenteser.</value>
+  </data>
 </root>

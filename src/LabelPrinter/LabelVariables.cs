@@ -7,15 +7,16 @@ namespace LabelPrinter;
 /// Fills in variables in label text (and in a code's data) when a label is drawn.
 /// <list type="table">
 /// <listheader><term>Variable</term><description>Becomes</description></listheader>
-/// <item><term><c>{dato}</c> / <c>{date}</c></term><description>today's date, e.g. 03.12.2026</description></item>
-/// <item><term><c>{dato+14}</c>, <c>{dato-1}</c></term><description>a date this many days from today</description></item>
-/// <item><term><c>{dato:MMMM yyyy}</c></term><description>a date in any .NET date format, e.g. "desember 2026"</description></item>
-/// <item><term><c>{tid}</c> / <c>{time}</c></term><description>the time, e.g. 14:05 (also takes a format)</description></item>
-/// <item><term><c>{nr}</c> / <c>{counter}</c></term><description>a number that goes up by one per copy</description></item>
-/// <item><term><c>{nr:000}</c></term><description>the number in any .NET number format, e.g. 007</description></item>
+/// <item><term><c>{date}</c></term><description>today's date, e.g. 03.12.2026</description></item>
+/// <item><term><c>{date+14}</c>, <c>{date-1}</c></term><description>a date this many days from today</description></item>
+/// <item><term><c>{date:MMMM yyyy}</c></term><description>a date in any .NET date format, e.g. "desember 2026"</description></item>
+/// <item><term><c>{time}</c></term><description>the time, e.g. 14:05 (also takes a format)</description></item>
+/// <item><term><c>{counter}</c></term><description>a number that goes up by one per copy</description></item>
+/// <item><term><c>{counter:000}</c></term><description>the number in any .NET number format, e.g. 007</description></item>
 /// <item><term><c>{{</c> and <c>}}</c></term><description>a literal { or }</description></item>
 /// </list>
-/// Norwegian and English names both work whatever the app's language, and case does not matter.
+/// The names are English in every language, so a label file means the same to everyone; case does not matter.
+/// Dates and numbers are still written the user's way (Norwegian month names, decimal comma).
 /// Anything not understood (an unknown name, a broken format) is left as typed, so the user sees it
 /// in the preview instead of it silently disappearing.
 /// </summary>
@@ -23,23 +24,19 @@ public static class LabelVariables
 {
     private enum Kind { Date, Time, Counter }
 
-    /// <summary>The variable names, Norwegian first: the first is what the insert menu uses.</summary>
+    /// <summary>The variable names.</summary>
+    public const string Date = "date", Time = "time", Counter = "counter";
+
     private static readonly Dictionary<string, Kind> Names = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["dato"] = Kind.Date, ["date"] = Kind.Date,
-        ["tid"] = Kind.Time, ["time"] = Kind.Time,
-        ["nr"] = Kind.Counter, ["counter"] = Kind.Counter,
+        [Date] = Kind.Date,
+        [Time] = Kind.Time,
+        [Counter] = Kind.Counter,
     };
-
-    /// <summary>
-    /// The variable names in the given language ("nb" or "en"), for inserting into text.
-    /// </summary>
-    public static (string Date, string Time, string Counter) NamesFor(string language) =>
-        language == "nb" ? ("dato", "tid", "nr") : ("date", "time", "counter");
 
     /// <summary>Replaces the variables in <paramref name="text"/>.</summary>
     /// <param name="now">The date and time to use (the same for every copy of one print).</param>
-    /// <param name="counter">The number for <c>{nr}</c>: the first copy's number, plus one per copy after it.</param>
+    /// <param name="counter">The number for <c>{counter}</c>: the first copy's number, plus one per copy after it.</param>
     /// <param name="culture">How dates and numbers are written; the user's regional settings by default.</param>
     public static string Expand(string? text, DateTime now, int counter, CultureInfo? culture = null)
     {

@@ -403,4 +403,51 @@ at the edges</value>
 
 Print the label without the code?</value>
   </data>
+  <data name="CounterStart" xml:space="preserve">
+    <value>From no.</value>
+  </data>
+  <data name="CounterStartTip" xml:space="preserve">
+    <value>The number {counter} gets on the first label. Moves on by itself after each print.</value>
+  </data>
+  <data name="Variables" xml:space="preserve">
+    <value>Variables</value>
+  </data>
+  <data name="VariablesTip" xml:space="preserve">
+    <value>Insert a date, time or counter</value>
+  </data>
+  <data name="VarToday" xml:space="preserve">
+    <value>Today's date</value>
+  </data>
+  <data name="VarInDays" xml:space="preserve">
+    <value>Date in 14 days</value>
+  </data>
+  <data name="VarMonthYear" xml:space="preserve">
+    <value>Month and year</value>
+  </data>
+  <data name="VarTime" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="VarCounter" xml:space="preserve">
+    <value>Counter</value>
+  </data>
+  <data name="VarCounter3" xml:space="preserve">
+    <value>Counter with three digits</value>
+  </data>
+  <data name="VarHelp" xml:space="preserve">
+    <value>About variables…</value>
+  </data>
+  <data name="VarHelpText" xml:space="preserve">
+    <value>Variables are filled in when the label is drawn:
+
+{date}   today's date
+{date+14}   the date in 14 days (minus works too)
+{date:MMMM yyyy}   the date in your own format, e.g. "July 2026"
+{time}   the time
+{counter}   a number that goes up by one per copy
+{counter:000}   the counter with three digits (007)
+
+The counter starts at "From no." and carries on where it left off after each print.
+The names are English in every language, so a label means the same to everyone.
+Type {{ and }} for ordinary braces.</value>
+  </data>
 </root>

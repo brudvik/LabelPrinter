@@ -95,6 +95,7 @@ public sealed class MainForm : Form
     private readonly TextBox _codeData = new() { Dock = DockStyle.Fill, BorderStyle = BorderStyle.FixedSingle, Margin = new Padding(0, 0, 0, 2) };
     private readonly Label _codeProblem = new() { AutoSize = true, Visible = false, Margin = new Padding(0, 4, 0, 0) };
     private string? _codeProblemText;             // why the code is not on the label, if it is not
+    private TextBox _insertTarget;                // where the Variables menu inserts: the text, or the code field
 
     private readonly PictureBox _preview = new() { Dock = DockStyle.Fill, BackColor = Color.FromArgb(70, 70, 70) };
     private readonly SplitContainer _split = new() { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1, SplitterWidth = 5 };
@@ -105,6 +106,8 @@ public sealed class MainForm : Form
     private readonly NumericUpDown _widthMm = Num(10, 48, 40, 1);
     private readonly NumericUpDown _heightMm = Num(10, 300, 30, 1);
     private readonly NumericUpDown _copies = Num(1, 100, 1, 0);
+    /// <summary>The number {counter} has on the first label printed; enabled only when the label uses a counter.</summary>
+    private readonly NumericUpDown _counterStart = Num(0, 999999, 1, 0);
     private readonly NumericUpDown _offsetX = Num(-10, 10, 0, 1);
     private readonly List<ToolStripItem> _customSizeItems = [];
 
@@ -142,6 +145,7 @@ public sealed class MainForm : Form
     public MainForm(string? openAtStart = null)
     {
         _openAtStart = openAtStart;
+        _insertTarget = _text;
         Text = Strings.AppTitle;
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(1180, 720);
@@ -303,6 +307,7 @@ public sealed class MainForm : Form
         print.Click += async (_, _) => await PrintClicked();
 
         var copies = Host(_copies, 50, Strings.CopiesTip);
+        var counterStart = Host(_counterStart, 64, Strings.CounterStartTip);
         var offset = Host(_offsetX, 56, Strings.OffsetTip);
         var calibrate = new ToolStripButton(Strings.CalTitle, _icons.Ruler())
         {
@@ -337,11 +342,56 @@ public sealed class MainForm : Form
         bar.Items.Add(new ToolStripSeparator());
         bar.Items.Add(new ToolStripLabel(Strings.Copies));
         bar.Items.Add(copies);
+        bar.Items.Add(new ToolStripLabel(Strings.CounterStart));
+        bar.Items.Add(counterStart);
         bar.Items.Add(new ToolStripSeparator());
         bar.Items.Add(new ToolStripLabel(Strings.Offset));
         bar.Items.Add(offset);
         bar.Items.Add(calibrate);
         return bar;
+    }
+
+    /// <summary>
+    /// The "{ }" button: inserts a variable where the cursor is, in the text or the code field
+    /// (whichever was used last). The names are English in every language; the descriptions are translated.
+    /// </summary>
+    private ToolStripDropDownButton BuildVariablesButton()
+    {
+        var button = new ToolStripDropDownButton("{ }")
+        {
+            DisplayStyle = ToolStripItemDisplayStyle.Text, ToolTipText = Strings.VariablesTip,
+            Font = new Font(Font, FontStyle.Bold),
+        };
+        button.DropDown.Font = Font; // the menu in regular type; only the button's "{ }" is bold
+        const string date = LabelVariables.Date, time = LabelVariables.Time, counter = LabelVariables.Counter;
+
+        foreach (var (name, token) in new[]
+                 {
+                     (Strings.VarToday, $"{{{date}}}"),
+                     (Strings.VarInDays, $"{{{date}+14}}"),
+                     (Strings.VarMonthYear, $"{{{date}:MMMM yyyy}}"),
+                     (Strings.VarTime, $"{{{time}}}"),
+                     (Strings.VarCounter, $"{{{counter}}}"),
+                     (Strings.VarCounter3, $"{{{counter}:000}}"),
+                 })
+        {
+            // The token shows at the right, where menus show shortcut keys.
+            var item = new ToolStripMenuItem(name) { ShortcutKeyDisplayString = token };
+            item.Click += (_, _) => InsertVariable(token);
+            button.DropDownItems.Add(item);
+        }
+        button.DropDownItems.Add(new ToolStripSeparator());
+        button.DropDownItems.Add(new ToolStripMenuItem(Strings.VarHelp, _icons.Glyph(Icons.Info),
+            (_, _) => MessageDialog.Info(this, Strings.VarHelpText, Strings.Variables)));
+        return button;
+    }
+
+    /// <summary>Puts a variable in place of the selection in the text or code field, and returns focus there.</summary>
+    private void InsertVariable(string token)
+    {
+        var box = _insertTarget.Enabled ? _insertTarget : _text;
+        box.SelectedText = token;
+        box.Focus();
     }
 
     private ToolStrip BuildTextToolbar()
@@ -351,6 +401,8 @@ public sealed class MainForm : Form
         bar.Items.Add(_font);
         bar.Items.Add(Host(_fontSize, 50, Strings.FontSizeTip));
         bar.Items.Add(_autoFit.Button);
+        bar.Items.Add(new ToolStripSeparator());
+        bar.Items.Add(BuildVariablesButton());
         bar.Items.Add(new ToolStripSeparator());
         bar.Items.Add(_bold.Button);
         bar.Items.Add(new ToolStripSeparator());
@@ -584,6 +636,7 @@ public sealed class MainForm : Form
         Invert = _invert.Checked,
         CodeType = SelectedCodeType,
         CodeData = _codeData.Text.Trim(),
+        CounterNext = (int)_counterStart.Value,
     };
 
     /// <summary>Shows a label in the window. Returns a warning if something could not be used as saved.</summary>
@@ -617,6 +670,7 @@ public sealed class MainForm : Form
             _codeType.SelectedItem = _codeType.Items.Cast<CodeChoice>().FirstOrDefault(c => c.Type == d.CodeType) ?? _codeType.Items[0];
             _codeData.Text = d.CodeData;
             UpdateCodeField();
+            _counterStart.Value = Clamp(d.CounterNext, _counterStart);
             _hAlign.Select(d.HAlign, notify: false);
             _vAlign.Select(d.VAlign, notify: false);
             _text.Text = LabelDocument.ForTextBox(d.Text);
@@ -808,6 +862,9 @@ public sealed class MainForm : Form
         _text.TextChanged += (_, _) => Changed();
         _codeType.SelectedIndexChanged += (_, _) => { UpdateCodeField(); Changed(); };
         _codeData.TextChanged += (_, _) => Changed();
+        _counterStart.ValueChanged += (_, _) => Changed();
+        _text.Enter += (_, _) => _insertTarget = _text;
+        _codeData.Enter += (_, _) => _insertTarget = _codeData;
         _font.SelectedIndexChanged += (_, _) => Changed();
         foreach (var n in new[] { _widthMm, _heightMm, _fontSize, _padding })
             n.ValueChanged += (_, _) => Changed();
@@ -872,7 +929,26 @@ public sealed class MainForm : Form
         UpdatePreview();
     }
 
-    private LabelContent CurrentContent() => new(
+    /// <summary>
+    /// The label as it will print: variables filled in for the given copy's counter
+    /// (the first copy's by default) and the given moment (now by default).
+    /// </summary>
+    private LabelContent CurrentContent(int? counter = null, DateTime? now = null)
+    {
+        int nr = counter ?? (int)_counterStart.Value;
+        var when = now ?? DateTime.Now;
+        return RawContent() with
+        {
+            Text = LabelVariables.Expand(LabelDocument.NormalizeText(_text.Text), when, nr),
+            CodeData = LabelVariables.Expand(_codeData.Text, when, nr),
+        };
+    }
+
+    /// <summary>True if the text or the code has {counter}, so every copy is different.</summary>
+    private bool UsesCounter => LabelVariables.UsesCounter(_text.Text) || LabelVariables.UsesCounter(_codeData.Text);
+
+    /// <summary>The label settings as typed, variables not yet filled in.</summary>
+    private LabelContent RawContent() => new(
         Text: _text.Text.Replace("\r\n", "\n"),
         FontFamily: _font.SelectedItem as string ?? "Arial",
         Bold: _bold.Checked,
@@ -895,6 +971,7 @@ public sealed class MainForm : Form
         var old = _label;
         _label = LabelRenderer.Render((float)_widthMm.Value, (float)_heightMm.Value, CurrentContent(), out _codeProblemText);
         old?.Dispose();
+        _counterStart.Enabled = UsesCounter;
         _codeProblem.Text = _codeProblemText ?? "";
         _codeProblem.Visible = _codeProblemText is not null;
         _sizeLabel.Text = string.Format(Strings.SizeStatus, _widthMm.Value.ToString("0.#"), _heightMm.Value.ToString("0.#"),
@@ -1026,8 +1103,32 @@ public sealed class MainForm : Form
                 Strings.PrintAnyway, Strings.Cancel, DialogKind.Warning))
             return;
         if (!await ReadyToPrint()) return;
-        if (await SendToPrinter(_label, (float)_widthMm.Value, (float)_heightMm.Value, (int)_copies.Value, (float)_offsetX.Value))
-            _messageLabel.Text = string.Format(Strings.SentLabels, _copies.Value, DateTime.Now.ToString("HH:mm"));
+
+        float w = (float)_widthMm.Value, h = (float)_heightMm.Value;
+        int copies = (int)_copies.Value;
+        var labels = new List<Bitmap>();
+        try
+        {
+            if (UsesCounter)
+            {
+                // Every copy has its own number: draw each one, all at the same moment so dates agree.
+                var now = DateTime.Now;
+                int first = (int)_counterStart.Value;
+                for (int i = 0; i < copies; i++)
+                    labels.Add(LabelRenderer.Render(w, h, CurrentContent(first + i, now)));
+            }
+            if (!await SendToPrinter(labels.Count > 0 ? labels : Enumerable.Repeat(_label, copies).ToList(), w, h, (float)_offsetX.Value))
+                return;
+        }
+        finally
+        {
+            labels.ForEach(l => l.Dispose());
+        }
+
+        _messageLabel.Text = string.Format(Strings.SentLabels, copies, DateTime.Now.ToString("HH:mm"));
+        // Carry on from the next number next time.
+        if (UsesCounter)
+            _counterStart.Value = Math.Min(_counterStart.Maximum, _counterStart.Value + copies);
     }
 
     private async Task CalibrateClicked()
@@ -1039,7 +1140,7 @@ public sealed class MainForm : Form
     /// Sends a label to the chosen printer: straight over USB, or through a Windows printer driver.
     /// Shows a message and returns false if it failed.
     /// </summary>
-    private async Task<bool> SendToPrinter(Bitmap label, float widthMm, float heightMm, int copies, float offsetMm)
+    private async Task<bool> SendToPrinter(IReadOnlyList<Bitmap> labels, float widthMm, float heightMm, float offsetMm)
     {
         UseWaitCursor = true;
         try
@@ -1050,7 +1151,7 @@ public sealed class MainForm : Form
                 await _usb.WaitAsync();
                 try
                 {
-                    await DirectUsbPrinter.PrintAsync(label, widthMm, heightMm, copies, offsetMm);
+                    await DirectUsbPrinter.PrintAsync(labels, widthMm, heightMm, offsetMm);
                 }
                 finally
                 {
@@ -1060,7 +1161,7 @@ public sealed class MainForm : Form
             }
             else if (_printer.SelectedItem is string printer)
             {
-                LabelPrintService.Print(printer, label, widthMm, heightMm, copies, offsetMm);
+                LabelPrintService.Print(printer, labels, widthMm, heightMm, offsetMm);
             }
             return true;
         }
@@ -1080,7 +1181,7 @@ public sealed class MainForm : Form
     {
         using (var ruler = LabelRenderer.RenderCalibration(LabelPrintService.HeadWidthMm, (float)_heightMm.Value))
         {
-            if (!await SendToPrinter(ruler, LabelPrintService.HeadWidthMm, (float)_heightMm.Value, 1, 0))
+            if (!await SendToPrinter([ruler], LabelPrintService.HeadWidthMm, (float)_heightMm.Value, 0))
                 return;
         }
 

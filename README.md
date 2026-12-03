@@ -5,6 +5,7 @@ A Windows app for printing labels on the **M110S / BT-M110** thermal label print
 
 - Text labels with any installed font, automatic sizing, alignment, border, rotation and inversion
 - QR codes, Code 128 and EAN-13 barcodes, sized to whole printer dots so they scan
+- Variables: `{date}`, `{date+14}`, `{date:MMMM yyyy}`, `{time}`, and `{counter}` that numbers each copy
 - Save and open labels as `.label` files (readable JSON), recent files, drag and drop
 - Preview that matches the printout, with an optional view of the printer's actual dots
 - Prints straight over USB without any driver (the same commands the driver sends), or through a Windows printer
