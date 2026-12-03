@@ -317,4 +317,10 @@ at the edges</value>
   <data name="InvalidLabelFile" xml:space="preserve">
     <value>The file is not a label file, or it is damaged.</value>
   </data>
+  <data name="DirectUsbPrinter" xml:space="preserve">
+    <value>M110S – direct via USB</value>
+  </data>
+  <data name="PrintTimeout" xml:space="preserve">
+    <value>The printer stopped receiving data. Check that it is switched on and try again.</value>
+  </data>
 </root>

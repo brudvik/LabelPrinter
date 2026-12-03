@@ -47,7 +47,7 @@ public class DriverOutputTests
         }
     }
 
-    private static byte[] WaitForFile(string path)
+    internal static byte[] WaitForFile(string path)
     {
         for (int i = 0; i < 100; i++)
         {

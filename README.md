@@ -6,6 +6,7 @@ A Windows app for printing labels on the **M110S / BT-M110** thermal label print
 - Text labels with any installed font, automatic sizing, alignment, border, rotation and inversion
 - Save and open labels as `.label` files (readable JSON), recent files, drag and drop
 - Preview that matches the printout, with an optional view of the printer's actual dots
+- Prints straight over USB without any driver (the same commands the driver sends), or through a Windows printer
 - Live printer status over USB: on/off, battery, labels loaded, lid open, firmware
 - Labels narrower than the 48 mm print head are placed where the cassette holds them
 

@@ -1,0 +1,101 @@
+namespace LabelPrinter;
+
+/// <summary>
+/// Prints straight to the M110S over USB, without the printer maker's Windows driver. It sends the same
+/// commands that driver sends (captured from its output), so the printer cannot tell the difference.
+/// </summary>
+public static class DirectUsbPrinter
+{
+    /// <summary>The driver's print density. Higher is darker.</summary>
+    public const byte DefaultDensity = 6;
+
+    /// <summary>
+    /// The printer commands for a job, byte for byte as the driver builds them:
+    /// <code>
+    /// per label:   1F 11 23 05   1B 4E 04 &lt;density&gt;   1F 11 0A    set-up (meaning of 1F 11 23 unknown), density, labels with gaps
+    ///              1D 76 30 00 &lt;width bytes&gt; &lt;lines&gt; &lt;image&gt;   the label as one raster image, full head width
+    ///              1F F0 05 00                               label done
+    /// at the end:  1F F0 03 00                               job done
+    /// </code>
+    /// </summary>
+    /// <param name="label">The label at 203 dpi, black and white.</param>
+    /// <param name="leftMm">Where on the 48 mm head the label's left edge goes.</param>
+    public static byte[] BuildJob(Bitmap label, float leftMm, float heightMm, int copies, byte density = DefaultDensity)
+    {
+        byte[] raster = Raster(label, leftMm, heightMm, out int widthBytes, out int lines);
+
+        using var job = new MemoryStream();
+        for (int copy = 0; copy < Math.Max(1, copies); copy++)
+        {
+            job.Write([0x1F, 0x11, 0x23, 0x05]);
+            job.Write([0x1B, 0x4E, 0x04, density]);
+            job.Write([0x1F, 0x11, 0x0A]);
+            job.Write([0x1D, 0x76, 0x30, 0x00, (byte)widthBytes, (byte)(widthBytes >> 8), (byte)lines, (byte)(lines >> 8)]);
+            job.Write(raster);
+            job.Write([0x1F, 0xF0, 0x05, 0x00]);
+        }
+        job.Write([0x1F, 0xF0, 0x03, 0x00]);
+        return job.ToArray();
+    }
+
+    /// <summary>
+    /// The label as print-head rows: 384 dots (48 bytes) wide, one bit per dot, first dot in the high bit,
+    /// 1 = black. Lines = the label height rounded down, as the driver does (30 mm = 239 lines).
+    /// </summary>
+    internal static byte[] Raster(Bitmap label, float leftMm, float heightMm, out int widthBytes, out int lines)
+    {
+        int headDots = LabelRenderer.MmToDots(LabelPrintService.HeadWidthMm);
+        widthBytes = headDots / 8;
+        // The driver's page is 383 dots wide (M1xx.GPD), so it never prints the head's last dot. Do the same.
+        int printableDots = headDots - 1;
+        lines = (int)(heightMm / 25.4f * LabelRenderer.Dpi);
+        int left = (int)Math.Round(leftMm / 25.4f * LabelRenderer.Dpi);
+
+        var raster = new byte[widthBytes * lines];
+        var rect = new Rectangle(0, 0, label.Width, label.Height);
+        var data = label.LockBits(rect, System.Drawing.Imaging.ImageLockMode.ReadOnly,
+            System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+        try
+        {
+            int stride = data.Stride;
+            var pixels = new byte[stride * label.Height];
+            System.Runtime.InteropServices.Marshal.Copy(data.Scan0, pixels, 0, pixels.Length);
+
+            for (int y = 0; y < Math.Min(lines, label.Height); y++)
+            {
+                for (int x = 0; x < label.Width; x++)
+                {
+                    int headX = left + x;
+                    if (headX < 0 || headX >= printableDots) continue;   // outside the printed area
+                    int i = y * stride + x * 4;                      // B, G, R, A
+                    bool black = pixels[i] + pixels[i + 1] + pixels[i + 2] < 3 * 128;
+                    if (black)
+                        raster[y * widthBytes + headX / 8] |= (byte)(0x80 >> (headX % 8));
+                }
+            }
+        }
+        finally
+        {
+            label.UnlockBits(data);
+        }
+        return raster;
+    }
+
+    /// <summary>Sends a label to the printer. Throws with a message for the user if it cannot.</summary>
+    public static async Task PrintAsync(Bitmap label, float widthMm, float heightMm, int copies, float offsetXMm,
+        CancellationToken ct = default)
+    {
+        float leftMm = LabelPrintService.DefaultLeftMm(widthMm) + offsetXMm;
+        byte[] job = BuildJob(label, leftMm, heightMm, copies);
+
+        var (usb, problem) = UsbPrinterConnection.Open();
+        if (usb is null)
+            throw new IOException(problem);
+
+        await using (usb)
+        {
+            if (!await usb.WriteAsync(job, TimeSpan.FromSeconds(10), ct))
+                throw new IOException(Strings.PrintTimeout);
+        }
+    }
+}

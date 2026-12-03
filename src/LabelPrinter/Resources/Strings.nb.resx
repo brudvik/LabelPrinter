@@ -317,4 +317,10 @@ ved kantene</value>
   <data name="InvalidLabelFile" xml:space="preserve">
     <value>Filen er ikke en etikettfil, eller den er skadet.</value>
   </data>
+  <data name="DirectUsbPrinter" xml:space="preserve">
+    <value>M110S – direkte via USB</value>
+  </data>
+  <data name="PrintTimeout" xml:space="preserve">
+    <value>Skriveren sluttet å ta imot data. Sjekk at den er på, og prøv igjen.</value>
+  </data>
 </root>

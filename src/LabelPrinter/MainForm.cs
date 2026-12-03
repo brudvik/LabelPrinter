@@ -385,11 +385,18 @@ public sealed class MainForm : Form
 
     // ---------- data and settings ----------
 
+    /// <summary>How the direct USB choice is stored in the settings (Windows printers by name).</summary>
+    private const string DirectUsbKey = "usb";
+
+    /// <summary>First in the list: the M110S straight over USB, no driver needed. Then Windows' printers.</summary>
     private void LoadPrinters()
     {
+        _printer.Items.Add(Strings.DirectUsbPrinter);
         foreach (var p in LabelPrintService.InstalledPrinters())
             _printer.Items.Add(p);
     }
+
+    private bool PrintsDirect => _printer.SelectedIndex == 0;
 
     private void LoadFonts()
     {
@@ -411,10 +418,9 @@ public sealed class MainForm : Form
     {
         var s = _settings;
 
-        int p = s.Printer is null ? -1 : _printer.Items.IndexOf(s.Printer);
-        if (p < 0) p = _printer.Items.IndexOf(LabelPrintService.DefaultPrinterName);
-        if (p < 0) p = _printer.Items.Cast<string>().ToList().FindIndex(n => n.Contains("M110", StringComparison.OrdinalIgnoreCase));
-        _printer.SelectedIndex = p >= 0 ? p : (_printer.Items.Count > 0 ? 0 : -1);
+        // Direct USB unless a Windows printer was chosen; index 0 is the direct choice.
+        int p = s.Printer is null or DirectUsbKey ? 0 : _printer.Items.IndexOf(s.Printer);
+        _printer.SelectedIndex = Math.Max(0, p);
 
         _offsetX.Value = Clamp(s.LabelOffsetMm, _offsetX);
         _showDots.Checked = s.ShowDots;
@@ -447,7 +453,7 @@ public sealed class MainForm : Form
     private void SaveSettings()
     {
         var s = _settings;
-        s.Printer = _printer.SelectedItem as string;
+        s.Printer = PrintsDirect ? DirectUsbKey : _printer.SelectedItem as string;
         s.ShowDots = _showDots.Checked;
         s.LabelOffsetMm = _offsetX.Value;
         s.Session = _discardOnClose && _savedDocument is not null ? _savedDocument : CurrentDocument();
@@ -905,27 +911,49 @@ public sealed class MainForm : Form
 
     private async Task PrintClicked()
     {
-        if (await ReadyToPrint()) DoPrint();
+        if (_label is null || !await ReadyToPrint()) return;
+        if (await SendToPrinter(_label, (float)_widthMm.Value, (float)_heightMm.Value, (int)_copies.Value, (float)_offsetX.Value))
+            _messageLabel.Text = string.Format(Strings.SentLabels, _copies.Value, DateTime.Now.ToString("HH:mm"));
     }
 
     private async Task CalibrateClicked()
     {
-        if (await ReadyToPrint()) DoCalibrate();
+        if (await ReadyToPrint()) await DoCalibrate();
     }
 
-    private void DoPrint()
+    /// <summary>
+    /// Sends a label to the chosen printer: straight over USB, or through a Windows printer driver.
+    /// Shows a message and returns false if it failed.
+    /// </summary>
+    private async Task<bool> SendToPrinter(Bitmap label, float widthMm, float heightMm, int copies, float offsetMm)
     {
-        if (_label is null || _printer.SelectedItem is not string printer) return;
+        UseWaitCursor = true;
         try
         {
-            UseWaitCursor = true;
-            LabelPrintService.Print(printer, _label, (float)_widthMm.Value, (float)_heightMm.Value, (int)_copies.Value,
-                (float)_offsetX.Value);
-            _messageLabel.Text = string.Format(Strings.SentLabels, _copies.Value, DateTime.Now.ToString("HH:mm"));
+            if (PrintsDirect)
+            {
+                // Holding the USB lock while sending: status queries can never land inside label data.
+                await _usb.WaitAsync();
+                try
+                {
+                    await DirectUsbPrinter.PrintAsync(label, widthMm, heightMm, copies, offsetMm);
+                }
+                finally
+                {
+                    _usb.Release();
+                    _quietUntil = DateTime.MinValue; // no pause needed after a direct print
+                }
+            }
+            else if (_printer.SelectedItem is string printer)
+            {
+                LabelPrintService.Print(printer, label, widthMm, heightMm, copies, offsetMm);
+            }
+            return true;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
             MessageBox.Show(this, ex.Message, Strings.PrintFailed, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return false;
         }
         finally
         {
@@ -934,23 +962,12 @@ public sealed class MainForm : Form
     }
 
     /// <summary>Prints a millimetre ruler, then asks where the label's edges fell on it.</summary>
-    private void DoCalibrate()
+    private async Task DoCalibrate()
     {
-        if (_printer.SelectedItem is not string printer) return;
-        try
+        using (var ruler = LabelRenderer.RenderCalibration(LabelPrintService.HeadWidthMm, (float)_heightMm.Value))
         {
-            UseWaitCursor = true;
-            using var ruler = LabelRenderer.RenderCalibration(LabelPrintService.HeadWidthMm, (float)_heightMm.Value);
-            LabelPrintService.Print(printer, ruler, LabelPrintService.HeadWidthMm, (float)_heightMm.Value, 1);
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(this, ex.Message, Strings.PrintFailed, MessageBoxButtons.OK, MessageBoxIcon.Error);
-            return;
-        }
-        finally
-        {
-            UseWaitCursor = false;
+            if (!await SendToPrinter(ruler, LabelPrintService.HeadWidthMm, (float)_heightMm.Value, 1, 0))
+                return;
         }
 
         using var dlg = new CalibrationDialog((float)_widthMm.Value);
