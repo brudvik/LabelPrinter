@@ -15,6 +15,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="LabelPrinter.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- UI text. Strings.resx = English, Strings.nb.resx = Norwegian (bokmål).
          A typed class LabelPrinter.Strings is generated from Strings.resx at build time. -->
     <EmbeddedResource Update="Resources\Strings.resx">

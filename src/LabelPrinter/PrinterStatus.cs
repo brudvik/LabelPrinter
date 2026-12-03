@@ -72,7 +72,8 @@ public static class PrinterStatus
         return Parse(replies);
     }
 
-    private static PrinterState Parse(List<byte> r)
+    /// <summary>Reads the 1A-prefixed replies; anything else (echoes, noise) is ignored.</summary>
+    internal static PrinterState Parse(IReadOnlyList<byte> r)
     {
         int? battery = null;
         bool? paper = null, cover = null;

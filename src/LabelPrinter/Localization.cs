@@ -30,7 +30,11 @@ public static class Localization
     /// <summary>True if the text is the sample text of any language (so it was never edited).</summary>
     public static bool IsSampleText(string? text) =>
         text is not null && Languages.Any(l =>
-            Strings.ResourceManager.GetString(nameof(Strings.SampleText), new CultureInfo(l.Code)) == text);
+            NormalizeLineBreaks(Strings.ResourceManager.GetString(nameof(Strings.SampleText), new CultureInfo(l.Code)))
+            == NormalizeLineBreaks(text));
+
+    /// <summary>The resource files store line breaks as CRLF, the text box as CRLF, settings as LF: compare as LF.</summary>
+    private static string? NormalizeLineBreaks(string? s) => s?.Replace("\r\n", "\n");
 
     /// <summary>Switches the UI language. Number formats keep following the Windows region settings.</summary>
     public static void Apply(string? code)
