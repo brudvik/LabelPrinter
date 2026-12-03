@@ -353,4 +353,16 @@ ved kantene</value>
   <data name="SearchNoMatch" xml:space="preserve">
     <value>Ingen treff</value>
   </data>
+  <data name="CodeEanDigits" xml:space="preserve">
+    <value>EAN-13 skal ha 12 sifre (kontrollsifferet legges til) eller alle 13.</value>
+  </data>
+  <data name="CodeEanCheckDigit" xml:space="preserve">
+    <value>Det siste sifferet er kontrollsifferet og skal være {0}.</value>
+  </data>
+  <data name="CodeAsciiOnly" xml:space="preserve">
+    <value>Code 128 kan bare inneholde bokstavene A–Z, sifre og vanlige tegn (ikke æøå).</value>
+  </data>
+  <data name="CodeTooMuchData" xml:space="preserve">
+    <value>For mye tekst til én kode.</value>
+  </data>
 </root>

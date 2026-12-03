@@ -353,4 +353,16 @@ at the edges</value>
   <data name="SearchNoMatch" xml:space="preserve">
     <value>No matches</value>
   </data>
+  <data name="CodeEanDigits" xml:space="preserve">
+    <value>EAN-13 takes 12 digits (the check digit is added) or all 13.</value>
+  </data>
+  <data name="CodeEanCheckDigit" xml:space="preserve">
+    <value>The last digit is the check digit and should be {0}.</value>
+  </data>
+  <data name="CodeAsciiOnly" xml:space="preserve">
+    <value>Code 128 can only hold letters A–Z, digits and ordinary punctuation (not æøå).</value>
+  </data>
+  <data name="CodeTooMuchData" xml:space="preserve">
+    <value>Too much text for one code.</value>
+  </data>
 </root>
