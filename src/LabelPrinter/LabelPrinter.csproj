@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <RootNamespace>LabelPrinter</RootNamespace>
+    <AssemblyTitle>Label Printer</AssemblyTitle>
+    <!-- English is the built-in language; other languages come as satellite assemblies (e.g. nb\). -->
+    <NeutralLanguage>en</NeutralLanguage>
+    <SatelliteResourceLanguages>en;nb</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- UI text. Strings.resx = English, Strings.nb.resx = Norwegian (bokmål).
+         A typed class LabelPrinter.Strings is generated from Strings.resx at build time. -->
+    <EmbeddedResource Update="Resources\Strings.resx">
+      <Generator>MSBuild:Compile</Generator>
+      <StronglyTypedFileName>$(IntermediateOutputPath)Strings.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>LabelPrinter</StronglyTypedNamespace>
+      <StronglyTypedClassName>Strings</StronglyTypedClassName>
+      <LogicalName>LabelPrinter.Strings.resources</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources/Strings.nb.resx">
+      <LogicalName>LabelPrinter.Strings.nb.resources</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>

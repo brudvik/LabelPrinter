@@ -1,0 +1,697 @@
+using System.Drawing.Drawing2D;
+using System.Drawing.Text;
+
+namespace LabelPrinter;
+
+public sealed class MainForm : Form
+{
+    private sealed record SizeChoice(string Name, float WidthMm, float HeightMm)
+    {
+        public bool IsCustom => WidthMm <= 0;
+        public override string ToString() => Name;
+    }
+
+    /// <summary>A toolbar button and a menu item that switch the same thing on and off.</summary>
+    private sealed class Toggle
+    {
+        private bool _syncing;
+        public ToolStripButton Button { get; }
+        public ToolStripMenuItem MenuItem { get; }
+        public event Action? Changed;
+
+        public Toggle(string text, Image image, Keys shortcut = Keys.None)
+        {
+            string tip = shortcut == Keys.None ? text : $"{text} ({new KeysConverter().ConvertToString(shortcut)})";
+            Button = new ToolStripButton(text, image) { DisplayStyle = ToolStripItemDisplayStyle.Image, CheckOnClick = true, ToolTipText = tip };
+            MenuItem = new ToolStripMenuItem(text, image) { CheckOnClick = true, ShortcutKeys = shortcut };
+            Button.CheckedChanged += (_, _) => Set(Button.Checked);
+            MenuItem.CheckedChanged += (_, _) => Set(MenuItem.Checked);
+        }
+
+        public bool Checked { get => Button.Checked; set => Set(value); }
+
+        private void Set(bool value)
+        {
+            if (_syncing) return;
+            _syncing = true;
+            Button.Checked = value;
+            MenuItem.Checked = value;
+            _syncing = false;
+            Changed?.Invoke();
+        }
+    }
+
+    /// <summary>Buttons and menu items where exactly one is chosen (e.g. left / centre / right).</summary>
+    private sealed class Choice
+    {
+        private readonly ToolStripButton[] _buttons;
+        private readonly ToolStripMenuItem[] _items;
+        public int Selected { get; private set; }
+        public event Action? Changed;
+
+        public Choice(string[] names, Image[] images)
+        {
+            _buttons = names.Select((n, i) => new ToolStripButton(n, images[i]) { DisplayStyle = ToolStripItemDisplayStyle.Image, ToolTipText = n }).ToArray();
+            _items = names.Select((n, i) => new ToolStripMenuItem(n, images[i])).ToArray();
+            for (int i = 0; i < names.Length; i++)
+            {
+                int index = i;
+                _buttons[i].Click += (_, _) => Select(index);
+                _items[i].Click += (_, _) => Select(index);
+            }
+        }
+
+        public IEnumerable<ToolStripItem> Buttons => _buttons;
+        public ToolStripItem[] MenuItems => _items;
+
+        public void Select(int index, bool notify = true)
+        {
+            Selected = Math.Clamp(index, 0, _buttons.Length - 1);
+            for (int i = 0; i < _buttons.Length; i++)
+                _buttons[i].Checked = _items[i].Checked = i == Selected;
+            if (notify) Changed?.Invoke();
+        }
+    }
+
+    // ---------- controls ----------
+
+    private readonly Icons _icons;
+    private readonly int _iconPx;
+    private readonly AppSettings _settings = AppSettings.Load();
+
+    private readonly TextBox _text = new()
+    {
+        Multiline = true, AcceptsReturn = true, ScrollBars = ScrollBars.None, Dock = DockStyle.Fill,
+        BorderStyle = BorderStyle.None, Font = new Font("Segoe UI", 12f),
+    };
+    private readonly PictureBox _preview = new() { Dock = DockStyle.Fill, BackColor = Color.FromArgb(70, 70, 70) };
+    private readonly SplitContainer _split = new() { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1, SplitterWidth = 5 };
+
+    // Toolbar: printer and label
+    private readonly ToolStripComboBox _printer = new() { DropDownStyle = ComboBoxStyle.DropDownList, AutoSize = false, Width = 170, ToolTipText = Strings.Printer };
+    private readonly ToolStripComboBox _size = new() { DropDownStyle = ComboBoxStyle.DropDownList, AutoSize = false, Width = 120, ToolTipText = Strings.FormatTip };
+    private readonly NumericUpDown _widthMm = Num(10, 48, 40, 1);
+    private readonly NumericUpDown _heightMm = Num(10, 300, 30, 1);
+    private readonly NumericUpDown _copies = Num(1, 100, 1, 0);
+    private readonly NumericUpDown _offsetX = Num(-10, 10, 0, 1);
+    private readonly List<ToolStripItem> _customSizeItems = [];
+
+    // Toolbar: text
+    private readonly ToolStripComboBox _font = new() { DropDownStyle = ComboBoxStyle.DropDownList, AutoSize = false, Width = 160, ToolTipText = Strings.Font };
+    private readonly NumericUpDown _fontSize = Num(4, 200, 14, 0);
+    private readonly NumericUpDown _padding = Num(0, 10, 1.5m, 1);
+    private readonly Toggle _autoFit, _bold, _border, _rotate, _invert, _showDots;
+    private readonly Choice _hAlign, _vAlign;
+
+    // Status bar
+    private readonly ToolStripStatusLabel _stateLabel = new() { Text = Strings.CheckingPrinter };
+    private readonly ToolStripStatusLabel _firmwareLabel = new() { ForeColor = SystemColors.GrayText };
+    private readonly ToolStripStatusLabel _messageLabel = new() { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
+    private readonly ToolStripStatusLabel _sizeLabel = new() { ForeColor = SystemColors.GrayText };
+
+    // ---------- state ----------
+
+    /// <summary>Set when the user picked another language: Program opens the window again.</summary>
+    public bool ReopenForLanguageChange { get; private set; }
+
+    private Bitmap? _label;
+    private bool _loading = true;
+    private string? _firmware;
+    private readonly System.Windows.Forms.Timer _statusTimer = new() { Interval = 4000 };
+    private readonly SemaphoreSlim _usb = new(1, 1);   // one conversation with the printer at a time
+    private DateTime _quietUntil = DateTime.MinValue;   // no status queries while a job is being sent
+
+    public MainForm()
+    {
+        Text = Strings.AppTitle;
+        StartPosition = FormStartPosition.CenterScreen;
+        ClientSize = new Size(1180, 720);
+        MinimumSize = new Size(800, 500);
+        Font = new Font("Segoe UI", 9f);
+
+        _iconPx = (int)Math.Round(16 * DeviceDpi / 96f);
+        _icons = new Icons(_iconPx);
+        ToolStripManager.Renderer = new ToolStripProfessionalRenderer(new ProfessionalColorTable { UseSystemColors = true })
+        {
+            RoundedEdges = false,
+        };
+
+        _autoFit = new Toggle(Strings.AutoFit, _icons.Glyph(Icons.FitToBox));
+        _bold = new Toggle(Strings.Bold, _icons.Glyph(Icons.Bold), Keys.Control | Keys.B);
+        _border = new Toggle(Strings.Border, _icons.Glyph(Icons.Square));
+        _rotate = new Toggle(Strings.Rotate, _icons.Glyph(Icons.Rotate));
+        _invert = new Toggle(Strings.Invert, _icons.Invert());
+        _showDots = new Toggle(Strings.ShowDots, _icons.Glyph(Icons.Grid));
+        _hAlign = new Choice([Strings.AlignLeft, Strings.AlignCenter, Strings.AlignRight],
+            [_icons.Glyph(Icons.AlignLeft), _icons.Glyph(Icons.AlignCenter), _icons.Glyph(Icons.AlignRight)]);
+        _vAlign = new Choice([Strings.AlignTop, Strings.AlignMiddle, Strings.AlignBottom],
+            [_icons.VerticalAlign(0), _icons.VerticalAlign(1), _icons.VerticalAlign(2)]);
+
+        var statusStrip = BuildStatusBar();
+        var textBar = BuildTextToolbar();
+        var printBar = BuildPrinterToolbar();
+        var menu = BuildMenu();
+        BuildBody();
+
+        // Docking: the fill area first, then the bars from the inside out.
+        Controls.Add(_split);
+        Controls.Add(textBar);
+        Controls.Add(printBar);
+        Controls.Add(menu);
+        Controls.Add(statusStrip);
+        MainMenuStrip = menu;
+
+        LoadPrinters();
+        LoadFonts();
+        LoadSizes();
+        ApplySettings();
+        WireEvents();
+
+        _loading = false;
+        ApplySizeChoice();
+    }
+
+    // ---------- building the window ----------
+
+    private MenuStrip BuildMenu()
+    {
+        var menu = new MenuStrip { ImageScalingSize = IconSize };
+
+        var file = new ToolStripMenuItem(Strings.MenuFile);
+        file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuNewLabel, _icons.Glyph(Icons.NewDoc), (_, _) => { _text.Clear(); _text.Focus(); })
+            { ShortcutKeys = Keys.Control | Keys.N });
+        file.DropDownItems.Add(new ToolStripSeparator());
+        file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuPrint, _icons.Glyph(Icons.Print), async (_, _) => await PrintClicked())
+            { ShortcutKeys = Keys.Control | Keys.P });
+        file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuPrintCalibration, _icons.Ruler(), async (_, _) => await CalibrateClicked()));
+        file.DropDownItems.Add(new ToolStripSeparator());
+        file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuExit, _icons.Glyph(Icons.Exit), (_, _) => Close()));
+
+        var format = new ToolStripMenuItem(Strings.MenuFormat);
+        format.DropDownItems.Add(_bold.MenuItem);
+        format.DropDownItems.Add(_autoFit.MenuItem);
+        format.DropDownItems.Add(new ToolStripSeparator());
+        format.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuHAlign, null, _hAlign.MenuItems));
+        format.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuVAlign, null, _vAlign.MenuItems));
+        format.DropDownItems.Add(new ToolStripSeparator());
+        format.DropDownItems.Add(_border.MenuItem);
+        format.DropDownItems.Add(_rotate.MenuItem);
+        format.DropDownItems.Add(_invert.MenuItem);
+
+        var view = new ToolStripMenuItem(Strings.MenuView);
+        view.DropDownItems.Add(_showDots.MenuItem);
+        view.DropDownItems.Add(new ToolStripSeparator());
+        view.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuRefreshStatus, _icons.Glyph(Icons.Refresh), async (_, _) =>
+        {
+            _quietUntil = DateTime.MinValue;
+            await RefreshPrinterState();
+        }) { ShortcutKeys = Keys.F5 });
+        view.DropDownItems.Add(new ToolStripSeparator());
+        view.DropDownItems.Add(BuildLanguageMenu());
+
+        var help = new ToolStripMenuItem(Strings.MenuHelp);
+        help.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuAbout, _icons.Glyph(Icons.Info), (_, _) => ShowAbout()));
+
+        menu.Items.AddRange([file, format, view, help]);
+        return menu;
+    }
+
+    /// <summary>View → Language: Windows' language, or a fixed one. Picking one reopens the window.</summary>
+    private ToolStripMenuItem BuildLanguageMenu()
+    {
+        var menu = new ToolStripMenuItem(Strings.MenuLanguage);
+        var choices = new List<(string? Code, string Name)> { (null, Strings.MenuLanguageSystem) };
+        choices.AddRange(Localization.Languages.Select(l => ((string?)l.Code, l.NativeName)));
+
+        foreach (var (code, name) in choices)
+        {
+            var item = new ToolStripMenuItem(name) { Checked = _settings.Language == code };
+            item.Click += (_, _) =>
+            {
+                if (_settings.Language == code) return;
+                _settings.Language = code;
+                ReopenForLanguageChange = true;
+                Close(); // FormClosing saves everything; Program opens the window again
+            };
+            menu.DropDownItems.Add(item);
+        }
+        return menu;
+    }
+
+    private ToolStrip BuildPrinterToolbar()
+    {
+        var bar = NewToolbar();
+
+        var print = new ToolStripButton(Strings.Print, _icons.Glyph(Icons.Print))
+        {
+            DisplayStyle = ToolStripItemDisplayStyle.ImageAndText, Font = new Font(Font, FontStyle.Bold),
+            ToolTipText = Strings.PrintTip,
+        };
+        print.Click += async (_, _) => await PrintClicked();
+
+        var copies = Host(_copies, 50, Strings.CopiesTip);
+        var offset = Host(_offsetX, 56, Strings.OffsetTip);
+        var calibrate = new ToolStripButton(Strings.CalTitle, _icons.Ruler())
+        {
+            DisplayStyle = ToolStripItemDisplayStyle.Image, ToolTipText = Strings.CalibrationTip,
+        };
+        calibrate.Click += async (_, _) => await CalibrateClicked();
+
+        _customSizeItems.AddRange([
+            new ToolStripLabel(Strings.WidthShort), Host(_widthMm, 56, Strings.WidthTip),
+            new ToolStripLabel(Strings.HeightShort), Host(_heightMm, 56, Strings.HeightTip),
+            new ToolStripLabel("mm"),
+        ]);
+
+        bar.Items.Add(print);
+        bar.Items.Add(new ToolStripSeparator());
+        bar.Items.Add(new ToolStripLabel(Strings.Printer));
+        bar.Items.Add(_printer);
+        bar.Items.Add(new ToolStripSeparator());
+        bar.Items.Add(new ToolStripLabel(Strings.Format));
+        bar.Items.Add(_size);
+        bar.Items.AddRange(_customSizeItems.ToArray());
+        bar.Items.Add(new ToolStripSeparator());
+        bar.Items.Add(new ToolStripLabel(Strings.Copies));
+        bar.Items.Add(copies);
+        bar.Items.Add(new ToolStripSeparator());
+        bar.Items.Add(new ToolStripLabel(Strings.Offset));
+        bar.Items.Add(offset);
+        bar.Items.Add(calibrate);
+        return bar;
+    }
+
+    private ToolStrip BuildTextToolbar()
+    {
+        var bar = NewToolbar();
+        bar.Items.Add(new ToolStripLabel(_icons.Glyph(Icons.FontGlyph)) { ToolTipText = Strings.Font });
+        bar.Items.Add(_font);
+        bar.Items.Add(Host(_fontSize, 50, Strings.FontSizeTip));
+        bar.Items.Add(_autoFit.Button);
+        bar.Items.Add(new ToolStripSeparator());
+        bar.Items.Add(_bold.Button);
+        bar.Items.Add(new ToolStripSeparator());
+        bar.Items.AddRange(_hAlign.Buttons.ToArray());
+        bar.Items.Add(new ToolStripSeparator());
+        bar.Items.AddRange(_vAlign.Buttons.ToArray());
+        bar.Items.Add(new ToolStripSeparator());
+        bar.Items.Add(new ToolStripLabel(Strings.Margin));
+        bar.Items.Add(Host(_padding, 56, Strings.MarginTip));
+        bar.Items.Add(new ToolStripSeparator());
+        bar.Items.Add(_border.Button);
+        bar.Items.Add(_rotate.Button);
+        bar.Items.Add(_invert.Button);
+        bar.Items.Add(new ToolStripSeparator());
+        bar.Items.Add(_showDots.Button);
+        return bar;
+    }
+
+    private StatusStrip BuildStatusBar()
+    {
+        var strip = new StatusStrip { ImageScalingSize = IconSize, SizingGrip = true };
+        _stateLabel.Image = _icons.Dot(SystemColors.GrayText);
+        _stateLabel.BorderSides = ToolStripStatusLabelBorderSides.Right;
+        _firmwareLabel.BorderSides = ToolStripStatusLabelBorderSides.Right;
+        _sizeLabel.BorderSides = ToolStripStatusLabelBorderSides.Left;
+        strip.Items.AddRange([_stateLabel, _firmwareLabel, _messageLabel, _sizeLabel]);
+        return strip;
+    }
+
+    private void BuildBody()
+    {
+        var header = new Label
+        {
+            Text = Strings.TextHeader, Dock = DockStyle.Top, Height = 28, Padding = new Padding(10, 6, 0, 0),
+            Font = new Font(Font, FontStyle.Bold),
+        };
+        var textHolder = new Panel { Dock = DockStyle.Fill, Padding = new Padding(10, 4, 10, 10), BackColor = SystemColors.Window };
+        textHolder.Controls.Add(_text);
+        _split.Panel1.BackColor = SystemColors.Window;
+        _split.Panel1.Controls.Add(textHolder);
+        _split.Panel1.Controls.Add(header);
+        _split.Panel1MinSize = 180;
+        _split.Panel2.Controls.Add(_preview);
+    }
+
+    private ToolStrip NewToolbar() => new()
+    {
+        ImageScalingSize = IconSize, GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(6, 2, 6, 2),
+        Stretch = true, CanOverflow = true,
+    };
+
+    private Size IconSize => new(_iconPx, _iconPx);
+
+    private static ToolStripControlHost Host(Control control, int width, string tip)
+    {
+        control.Width = width;
+        return new ToolStripControlHost(control) { AutoSize = false, Width = width, ToolTipText = tip, Margin = new Padding(2, 1, 2, 1) };
+    }
+
+    private static NumericUpDown Num(decimal min, decimal max, decimal value, int decimals) => new()
+    {
+        Minimum = min, Maximum = max, Value = value, DecimalPlaces = decimals,
+        Increment = decimals == 0 ? 1 : 0.5m, TextAlign = HorizontalAlignment.Right,
+    };
+
+    // ---------- data and settings ----------
+
+    private void LoadPrinters()
+    {
+        foreach (var p in LabelPrintService.InstalledPrinters())
+            _printer.Items.Add(p);
+    }
+
+    private void LoadFonts()
+    {
+        using var fonts = new InstalledFontCollection();
+        foreach (var f in fonts.Families)
+            _font.Items.Add(f.Name);
+    }
+
+    private void LoadSizes()
+    {
+        // The print head is 48 mm wide, so a 50 mm label gets 48 mm of print.
+        _size.Items.Add(new SizeChoice("40 × 30 mm", 40, 30));
+        _size.Items.Add(new SizeChoice("50 × 30 mm", 48, 30));
+        _size.Items.Add(new SizeChoice("50 × 70 mm", 48, 70));
+        _size.Items.Add(new SizeChoice(Strings.SizeCustom, 0, 0));
+    }
+
+    private void ApplySettings()
+    {
+        var s = _settings;
+
+        int p = s.Printer is null ? -1 : _printer.Items.IndexOf(s.Printer);
+        if (p < 0) p = _printer.Items.IndexOf(LabelPrintService.DefaultPrinterName);
+        if (p < 0) p = _printer.Items.Cast<string>().ToList().FindIndex(n => n.Contains("M110", StringComparison.OrdinalIgnoreCase));
+        _printer.SelectedIndex = p >= 0 ? p : (_printer.Items.Count > 0 ? 0 : -1);
+
+        // Custom size is stored as "custom", so it is found whatever the language.
+        var size = _size.Items.Cast<SizeChoice>().FirstOrDefault(c => s.LabelSize == (c.IsCustom ? "custom" : c.Name));
+        _size.SelectedItem = size ?? _size.Items[0];
+        _widthMm.Value = Math.Clamp(s.CustomWidthMm, _widthMm.Minimum, _widthMm.Maximum);
+        _heightMm.Value = Math.Clamp(s.CustomHeightMm, _heightMm.Minimum, _heightMm.Maximum);
+
+        int f = _font.Items.IndexOf(s.FontFamily);
+        if (f < 0) f = _font.Items.IndexOf("Arial");
+        _font.SelectedIndex = Math.Max(0, f);
+        _fontSize.Value = Math.Clamp(s.FontSizePt, _fontSize.Minimum, _fontSize.Maximum);
+        _padding.Value = Math.Clamp(s.PaddingMm, _padding.Minimum, _padding.Maximum);
+        _offsetX.Value = Math.Clamp(s.LabelOffsetMm, _offsetX.Minimum, _offsetX.Maximum);
+
+        _autoFit.Checked = s.AutoFit;
+        _bold.Checked = s.Bold;
+        _border.Checked = s.Border;
+        _rotate.Checked = s.Rotate90;
+        _invert.Checked = s.Invert;
+        _showDots.Checked = s.ShowDots;
+        _hAlign.Select(s.HAlign, notify: false);
+        _vAlign.Select(s.VAlign, notify: false);
+
+        string? saved = Localization.IsSampleText(s.Text?.Replace("\r\n", "\n")) ? null : s.Text;
+        _text.Text = (saved ?? Strings.SampleText).Replace("\r\n", "\n").Replace("\n", "\r\n");
+
+        if (s.WindowBounds is [int x, int y, int w, int h]
+            && new Rectangle(x, y, w, h) is var b
+            && SystemInformation.VirtualScreen.IntersectsWith(b) && w >= MinimumSize.Width)
+        {
+            StartPosition = FormStartPosition.Manual;
+            Bounds = b;
+        }
+        if (s.WindowMaximized) WindowState = FormWindowState.Maximized;
+        _text.SelectionStart = _text.TextLength;
+        _split.SplitterDistance = Math.Clamp(s.SplitterDistance, 180, 600);
+        _fontSize.Enabled = !_autoFit.Checked;
+    }
+
+    private void SaveSettings()
+    {
+        var s = _settings;
+        s.Printer = _printer.SelectedItem as string;
+        s.LabelSize = _size.SelectedItem is SizeChoice c ? (c.IsCustom ? "custom" : c.Name) : null;
+        s.CustomWidthMm = _widthMm.Value;
+        s.CustomHeightMm = _heightMm.Value;
+        s.FontFamily = _font.SelectedItem as string ?? "Arial";
+        s.FontSizePt = _fontSize.Value;
+        s.AutoFit = _autoFit.Checked;
+        s.Bold = _bold.Checked;
+        s.HAlign = _hAlign.Selected;
+        s.VAlign = _vAlign.Selected;
+        s.PaddingMm = _padding.Value;
+        s.Border = _border.Checked;
+        s.Rotate90 = _rotate.Checked;
+        s.Invert = _invert.Checked;
+        s.ShowDots = _showDots.Checked;
+        s.LabelOffsetMm = _offsetX.Value;
+        // An untouched sample text is not saved, so it follows the language.
+        string text = _text.Text.Replace("\r\n", "\n");
+        s.Text = Localization.IsSampleText(text) ? null : text;
+        s.SplitterDistance = _split.SplitterDistance;
+        s.WindowMaximized = WindowState == FormWindowState.Maximized;
+        var wb = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+        s.WindowBounds = [wb.X, wb.Y, wb.Width, wb.Height];
+        s.Save();
+    }
+
+    private void WireEvents()
+    {
+        void Changed() { if (!_loading) UpdatePreview(); }
+
+        _text.TextChanged += (_, _) => Changed();
+        _font.SelectedIndexChanged += (_, _) => Changed();
+        foreach (var n in new[] { _widthMm, _heightMm, _fontSize, _padding })
+            n.ValueChanged += (_, _) => Changed();
+        foreach (var t in new[] { _bold, _border, _rotate, _invert })
+            t.Changed += Changed;
+        _hAlign.Changed += Changed;
+        _vAlign.Changed += Changed;
+        _autoFit.Changed += () => { _fontSize.Enabled = !_autoFit.Checked; Changed(); };
+        _showDots.Changed += () => _preview.Invalidate();
+        _size.SelectedIndexChanged += (_, _) => { if (!_loading) ApplySizeChoice(); };
+        _offsetX.ValueChanged += (_, _) => { if (!_loading) { _settings.LabelOffsetMm = _offsetX.Value; _settings.Save(); } };
+
+        _preview.Paint += PaintPreview;
+        _preview.Resize += (_, _) => _preview.Invalidate();
+
+        _statusTimer.Tick += async (_, _) => await RefreshPrinterState();
+        Shown += async (_, _) => { _text.Focus(); await RefreshPrinterState(); _statusTimer.Start(); };
+        FormClosing += (_, _) => { _statusTimer.Stop(); SaveSettings(); };
+    }
+
+    private void ApplySizeChoice()
+    {
+        if (_size.SelectedItem is not SizeChoice s) return;
+        foreach (var item in _customSizeItems)
+            item.Visible = s.IsCustom;
+        if (!s.IsCustom)
+        {
+            _loading = true;
+            _widthMm.Value = Math.Clamp((decimal)Math.Round(s.WidthMm, 1), _widthMm.Minimum, _widthMm.Maximum);
+            _heightMm.Value = Math.Clamp((decimal)Math.Round(s.HeightMm, 1), _heightMm.Minimum, _heightMm.Maximum);
+            _loading = false;
+        }
+        UpdatePreview();
+    }
+
+    private LabelContent CurrentContent() => new(
+        Text: _text.Text.Replace("\r\n", "\n"),
+        FontFamily: _font.SelectedItem as string ?? "Arial",
+        Bold: _bold.Checked,
+        FontSizePt: (float)_fontSize.Value,
+        AutoFit: _autoFit.Checked,
+        HAlign: (StringAlignment)_hAlign.Selected,
+        VAlign: (StringAlignment)_vAlign.Selected,
+        PaddingMm: (float)_padding.Value,
+        Border: _border.Checked,
+        Invert: _invert.Checked,
+        Rotate90: _rotate.Checked);
+
+    // ---------- preview ----------
+
+    private void UpdatePreview()
+    {
+        if (_font.SelectedItem is null) return;
+        var old = _label;
+        _label = LabelRenderer.Render((float)_widthMm.Value, (float)_heightMm.Value, CurrentContent());
+        old?.Dispose();
+        _sizeLabel.Text = string.Format(Strings.SizeStatus, _widthMm.Value.ToString("0.#"), _heightMm.Value.ToString("0.#"),
+            _label.Width, _label.Height);
+        _preview.Invalidate();
+    }
+
+    private void PaintPreview(object? sender, PaintEventArgs e)
+    {
+        if (_label is null) return;
+        var g = e.Graphics;
+        var client = _preview.ClientRectangle;
+        const int margin = 30;
+        float fit = Math.Min((client.Width - 2f * margin) / _label.Width, (client.Height - 2f * margin) / _label.Height);
+        if (fit <= 0) return;
+
+        // Normally: fill the pane with a smooth rendering, which looks much like the printed label.
+        // "Vis skriverpunkter": enlarge by a whole number so each printer dot is a sharp, even square.
+        bool dots = _showDots.Checked && fit >= 1f;
+        float scale = dots ? MathF.Floor(fit) : fit;
+
+        int w = (int)(_label.Width * scale), h = (int)(_label.Height * scale);
+        int x = (client.Width - w) / 2, y = (client.Height - h) / 2;
+
+        using (var shadow = new SolidBrush(Color.FromArgb(40, 40, 40)))
+            g.FillRectangle(shadow, x + 5, y + 5, w, h);
+
+        if (dots)
+        {
+            g.InterpolationMode = InterpolationMode.NearestNeighbor;
+            g.PixelOffsetMode = PixelOffsetMode.Half;
+            g.DrawImage(_label, new Rectangle(x, y, w, h));
+        }
+        else
+        {
+            using var smooth = LabelRenderer.Render((float)_widthMm.Value, (float)_heightMm.Value,
+                CurrentContent(), LabelRenderer.Dpi * scale, forPrinter: false);
+            g.DrawImage(smooth, new Rectangle(x, y, w, h), new Rectangle(0, 0, smooth.Width, smooth.Height), GraphicsUnit.Pixel);
+        }
+    }
+
+    // ---------- printer status ----------
+
+    /// <summary>Asks the printer over USB whether it is on, and shows the answer in the status bar.</summary>
+    private async Task<PrinterState?> RefreshPrinterState()
+    {
+        if (DateTime.UtcNow < _quietUntil || !await _usb.WaitAsync(0)) return null;
+        try
+        {
+            var state = await PrinterStatus.QueryAsync();
+            if (IsDisposed) return state;
+            ShowState(state);
+            return state;
+        }
+        catch (Exception ex)
+        {
+            ShowState(new PrinterState(PrinterPower.Unknown, Detail: ex.Message));
+            return null;
+        }
+        finally
+        {
+            _usb.Release();
+        }
+    }
+
+    private void ShowState(PrinterState state)
+    {
+        var color = state.Power switch
+        {
+            PrinterPower.On when state.CoverOpen == true || state.PaperOk == false => Color.DarkOrange,
+            PrinterPower.On => Color.ForestGreen,
+            PrinterPower.Off => Color.Firebrick,
+            _ => SystemColors.GrayText,
+        };
+        var oldImage = _stateLabel.Image;
+        _stateLabel.Image = _icons.Dot(color);
+        oldImage?.Dispose();
+        _stateLabel.Text = state.ToString();
+        _stateLabel.ForeColor = state.Power == PrinterPower.On && color == Color.ForestGreen ? SystemColors.ControlText : color;
+
+        if (state.Firmware is not null) _firmware = state.Firmware;
+        _firmwareLabel.Text = _firmware is null ? "" : string.Format(Strings.FirmwareStatus, _firmware);
+        _firmwareLabel.Visible = _firmware is not null;
+    }
+
+    /// <summary>Checks the printer before sending a job. Returns false if the user should act first.</summary>
+    private async Task<bool> ReadyToPrint()
+    {
+        _quietUntil = DateTime.MinValue;
+        await _usb.WaitAsync();   // wait for a status query in flight
+        _usb.Release();
+        var state = await RefreshPrinterState();
+
+        // Hold off status queries while Windows sends the job, so they never mix with label data.
+        _quietUntil = DateTime.UtcNow.AddSeconds(20);
+
+        if (state?.Power == PrinterPower.Off)
+        {
+            _quietUntil = DateTime.MinValue;
+            MessageBox.Show(this, Strings.PrinterOffText, Strings.PrinterOffTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return false;
+        }
+        if (state is { Power: PrinterPower.On, CoverOpen: true })
+        {
+            _quietUntil = DateTime.MinValue;
+            MessageBox.Show(this, Strings.LidOpenText, Strings.LidOpenTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return false;
+        }
+        if (state is { Power: PrinterPower.On, PaperOk: false })
+        {
+            var answer = MessageBox.Show(this, Strings.NoLabelsText, Strings.NoLabelsTitle, MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            if (answer != DialogResult.Yes) { _quietUntil = DateTime.MinValue; return false; }
+        }
+        return true; // On, or Unknown (then we just try)
+    }
+
+    // ---------- commands ----------
+
+    private async Task PrintClicked()
+    {
+        if (await ReadyToPrint()) DoPrint();
+    }
+
+    private async Task CalibrateClicked()
+    {
+        if (await ReadyToPrint()) DoCalibrate();
+    }
+
+    private void DoPrint()
+    {
+        if (_label is null || _printer.SelectedItem is not string printer) return;
+        try
+        {
+            UseWaitCursor = true;
+            LabelPrintService.Print(printer, _label, (float)_widthMm.Value, (float)_heightMm.Value, (int)_copies.Value,
+                (float)_offsetX.Value);
+            _messageLabel.Text = string.Format(Strings.SentLabels, _copies.Value, DateTime.Now.ToString("HH:mm"));
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, Strings.PrintFailed, MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            UseWaitCursor = false;
+        }
+    }
+
+    /// <summary>Prints a millimetre ruler, then asks where the label's edges fell on it.</summary>
+    private void DoCalibrate()
+    {
+        if (_printer.SelectedItem is not string printer) return;
+        try
+        {
+            UseWaitCursor = true;
+            using var ruler = LabelRenderer.RenderCalibration(LabelPrintService.HeadWidthMm, (float)_heightMm.Value);
+            LabelPrintService.Print(printer, ruler, LabelPrintService.HeadWidthMm, (float)_heightMm.Value, 1);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, Strings.PrintFailed, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+        finally
+        {
+            UseWaitCursor = false;
+        }
+
+        using var dlg = new CalibrationDialog((float)_widthMm.Value);
+        if (dlg.ShowDialog(this) == DialogResult.OK)
+        {
+            _offsetX.Value = Math.Clamp(dlg.OffsetMm, _offsetX.Minimum, _offsetX.Maximum); // also saves
+            _messageLabel.Text = string.Format(Strings.OffsetSaved, _offsetX.Value.ToString("+0.0;-0.0;0"));
+        }
+    }
+
+    private void ShowAbout()
+    {
+        string fw = _firmware ?? Strings.AboutFirmwareUnknown;
+        MessageBox.Show(this, string.Format(Strings.AboutText, fw, @"%APPDATA%\LabelPrinter\settings.json"),
+            Strings.MenuAbout.Replace("&", ""), MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+}

@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>Etikettskriver</value>
+  </data>
+  <data name="MenuFile" xml:space="preserve">
+    <value>&amp;Fil</value>
+  </data>
+  <data name="MenuNewLabel" xml:space="preserve">
+    <value>&amp;Ny etikett</value>
+  </data>
+  <data name="MenuPrint" xml:space="preserve">
+    <value>&amp;Skriv ut</value>
+  </data>
+  <data name="MenuPrintCalibration" xml:space="preserve">
+    <value>Skriv ut &amp;kalibrering …</value>
+  </data>
+  <data name="MenuExit" xml:space="preserve">
+    <value>&amp;Avslutt</value>
+  </data>
+  <data name="MenuFormat" xml:space="preserve">
+    <value>F&amp;ormat</value>
+  </data>
+  <data name="MenuHAlign" xml:space="preserve">
+    <value>&amp;Vannrett justering</value>
+  </data>
+  <data name="MenuVAlign" xml:space="preserve">
+    <value>&amp;Loddrett justering</value>
+  </data>
+  <data name="MenuView" xml:space="preserve">
+    <value>&amp;Vis</value>
+  </data>
+  <data name="MenuRefreshStatus" xml:space="preserve">
+    <value>&amp;Oppdater skriverstatus</value>
+  </data>
+  <data name="MenuLanguage" xml:space="preserve">
+    <value>&amp;Språk</value>
+  </data>
+  <data name="MenuLanguageSystem" xml:space="preserve">
+    <value>&amp;Systemets språk</value>
+  </data>
+  <data name="MenuHelp" xml:space="preserve">
+    <value>&amp;Hjelp</value>
+  </data>
+  <data name="MenuAbout" xml:space="preserve">
+    <value>&amp;Om Etikettskriver</value>
+  </data>
+  <data name="Print" xml:space="preserve">
+    <value>Skriv ut</value>
+  </data>
+  <data name="PrintTip" xml:space="preserve">
+    <value>Skriv ut (Ctrl+P)</value>
+  </data>
+  <data name="Printer" xml:space="preserve">
+    <value>Skriver</value>
+  </data>
+  <data name="Format" xml:space="preserve">
+    <value>Format</value>
+  </data>
+  <data name="FormatTip" xml:space="preserve">
+    <value>Etikettformat</value>
+  </data>
+  <data name="SizeCustom" xml:space="preserve">
+    <value>Egendefinert</value>
+  </data>
+  <data name="WidthShort" xml:space="preserve">
+    <value>B</value>
+  </data>
+  <data name="HeightShort" xml:space="preserve">
+    <value>H</value>
+  </data>
+  <data name="WidthTip" xml:space="preserve">
+    <value>Bredde i mm</value>
+  </data>
+  <data name="HeightTip" xml:space="preserve">
+    <value>Høyde i mm</value>
+  </data>
+  <data name="Copies" xml:space="preserve">
+    <value>Antall</value>
+  </data>
+  <data name="CopiesTip" xml:space="preserve">
+    <value>Antall etiketter</value>
+  </data>
+  <data name="Offset" xml:space="preserve">
+    <value>Forskyvning</value>
+  </data>
+  <data name="OffsetTip" xml:space="preserve">
+    <value>Finjustering sideveis i mm (+ flytter mot høyre)</value>
+  </data>
+  <data name="CalibrationTip" xml:space="preserve">
+    <value>Skriv ut kalibrering …</value>
+  </data>
+  <data name="Font" xml:space="preserve">
+    <value>Skrift</value>
+  </data>
+  <data name="FontSizeTip" xml:space="preserve">
+    <value>Skriftstørrelse i punkter</value>
+  </data>
+  <data name="AutoFit" xml:space="preserve">
+    <value>Tilpass størrelse automatisk</value>
+  </data>
+  <data name="Bold" xml:space="preserve">
+    <value>Fet</value>
+  </data>
+  <data name="Border" xml:space="preserve">
+    <value>Ramme</value>
+  </data>
+  <data name="Rotate" xml:space="preserve">
+    <value>Roter 90°</value>
+  </data>
+  <data name="Invert" xml:space="preserve">
+    <value>Invertert (hvit på svart)</value>
+  </data>
+  <data name="ShowDots" xml:space="preserve">
+    <value>Vis skriverpunkter</value>
+  </data>
+  <data name="AlignLeft" xml:space="preserve">
+    <value>Venstrejuster</value>
+  </data>
+  <data name="AlignCenter" xml:space="preserve">
+    <value>Midtstill</value>
+  </data>
+  <data name="AlignRight" xml:space="preserve">
+    <value>Høyrejuster</value>
+  </data>
+  <data name="AlignTop" xml:space="preserve">
+    <value>Øverst</value>
+  </data>
+  <data name="AlignMiddle" xml:space="preserve">
+    <value>Midt på</value>
+  </data>
+  <data name="AlignBottom" xml:space="preserve">
+    <value>Nederst</value>
+  </data>
+  <data name="Margin" xml:space="preserve">
+    <value>Marg</value>
+  </data>
+  <data name="MarginTip" xml:space="preserve">
+    <value>Marg rundt teksten i mm</value>
+  </data>
+  <data name="TextHeader" xml:space="preserve">
+    <value>Tekst</value>
+  </data>
+  <data name="SampleText" xml:space="preserve">
+    <value>Blåbærsyltetøy
+ÆØÅ æøå</value>
+  </data>
+  <data name="CheckingPrinter" xml:space="preserve">
+    <value>Sjekker skriveren …</value>
+  </data>
+  <data name="SizeStatus" xml:space="preserve">
+    <value>{0} × {1} mm  ·  {2} × {3} punkter</value>
+  </data>
+  <data name="FirmwareStatus" xml:space="preserve">
+    <value>Fastvare {0}</value>
+  </data>
+  <data name="SentLabels" xml:space="preserve">
+    <value>Sendt {0} etikett(er) til skriveren kl. {1}.</value>
+  </data>
+  <data name="OffsetSaved" xml:space="preserve">
+    <value>Forskyvning satt til {0} mm og lagret.</value>
+  </data>
+  <data name="PrinterOffTitle" xml:space="preserve">
+    <value>Skriveren er avslått</value>
+  </data>
+  <data name="PrinterOffText" xml:space="preserve">
+    <value>Skriveren svarer ikke. Den er trolig avslått.
+
+Slå den på og prøv igjen.</value>
+  </data>
+  <data name="LidOpenTitle" xml:space="preserve">
+    <value>Lokket er åpent</value>
+  </data>
+  <data name="LidOpenText" xml:space="preserve">
+    <value>Lokket på skriveren er åpent.
+
+Lukk det og prøv igjen.</value>
+  </data>
+  <data name="NoLabelsTitle" xml:space="preserve">
+    <value>Tom for etiketter</value>
+  </data>
+  <data name="NoLabelsText" xml:space="preserve">
+    <value>Skriveren melder at den er tom for etiketter.
+
+Skrive ut likevel?</value>
+  </data>
+  <data name="PrintFailed" xml:space="preserve">
+    <value>Utskrift feilet</value>
+  </data>
+  <data name="PrinterNotFound" xml:space="preserve">
+    <value>Fant ikke skriveren «{0}».</value>
+  </data>
+  <data name="PrintDocumentName" xml:space="preserve">
+    <value>Etikett</value>
+  </data>
+  <data name="AboutText" xml:space="preserve">
+    <value>Etikettskriver
+
+Skriver ut etiketter på M110S / BT-M110 over USB.
+
+Skriverens fastvare: {0}
+Innstillinger: {1}</value>
+  </data>
+  <data name="AboutFirmwareUnknown" xml:space="preserve">
+    <value>ukjent (skriveren har ikke svart)</value>
+  </data>
+  <data name="StateOn" xml:space="preserve">
+    <value>På</value>
+  </data>
+  <data name="StateBattery" xml:space="preserve">
+    <value> – batteri {0} %</value>
+  </data>
+  <data name="StateLidOpen" xml:space="preserve">
+    <value>, LOKKET ER ÅPENT</value>
+  </data>
+  <data name="StateLabelsOk" xml:space="preserve">
+    <value>, etiketter OK</value>
+  </data>
+  <data name="StateNoLabels" xml:space="preserve">
+    <value>, TOM for etiketter</value>
+  </data>
+  <data name="StateOff" xml:space="preserve">
+    <value>Avslått (svarer ikke)</value>
+  </data>
+  <data name="StateUnknown" xml:space="preserve">
+    <value>Ukjent</value>
+  </data>
+  <data name="StateNotConnected" xml:space="preserve">
+    <value>ikke koblet til USB</value>
+  </data>
+  <data name="StateBusy" xml:space="preserve">
+    <value>opptatt</value>
+  </data>
+  <data name="CalTitle" xml:space="preserve">
+    <value>Kalibrering</value>
+  </data>
+  <data name="CalIntro" xml:space="preserve">
+    <value>Se på kalibreringsetiketten som ble skrevet ut. Linjalen går i millimeter over hele skrivehodet. Hvilket tall står helt ved venstre og høyre kant av etiketten? Bruk strekene mellom tallene for å telle millimeter.</value>
+  </data>
+  <data name="CalLeft" xml:space="preserve">
+    <value>Venstre kant (mm)</value>
+  </data>
+  <data name="CalRight" xml:space="preserve">
+    <value>Høyre kant (mm)</value>
+  </data>
+  <data name="CalResult" xml:space="preserve">
+    <value>Målt etikettbredde: {0} mm.  Forskyvning: {1} mm</value>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>Bruk</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Avbryt</value>
+  </data>
+  <data name="CalLabelText" xml:space="preserve">
+    <value>Les av tallene
+ved kantene</value>
+  </data>
+</root>

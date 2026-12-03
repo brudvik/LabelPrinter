@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>Label Printer</value>
+  </data>
+  <data name="MenuFile" xml:space="preserve">
+    <value>&amp;File</value>
+  </data>
+  <data name="MenuNewLabel" xml:space="preserve">
+    <value>&amp;New label</value>
+  </data>
+  <data name="MenuPrint" xml:space="preserve">
+    <value>&amp;Print</value>
+  </data>
+  <data name="MenuPrintCalibration" xml:space="preserve">
+    <value>Print &amp;calibration …</value>
+  </data>
+  <data name="MenuExit" xml:space="preserve">
+    <value>E&amp;xit</value>
+  </data>
+  <data name="MenuFormat" xml:space="preserve">
+    <value>F&amp;ormat</value>
+  </data>
+  <data name="MenuHAlign" xml:space="preserve">
+    <value>&amp;Horizontal alignment</value>
+  </data>
+  <data name="MenuVAlign" xml:space="preserve">
+    <value>&amp;Vertical alignment</value>
+  </data>
+  <data name="MenuView" xml:space="preserve">
+    <value>&amp;View</value>
+  </data>
+  <data name="MenuRefreshStatus" xml:space="preserve">
+    <value>&amp;Refresh printer status</value>
+  </data>
+  <data name="MenuLanguage" xml:space="preserve">
+    <value>&amp;Language</value>
+  </data>
+  <data name="MenuLanguageSystem" xml:space="preserve">
+    <value>&amp;System default</value>
+  </data>
+  <data name="MenuHelp" xml:space="preserve">
+    <value>&amp;Help</value>
+  </data>
+  <data name="MenuAbout" xml:space="preserve">
+    <value>&amp;About Label Printer</value>
+  </data>
+  <data name="Print" xml:space="preserve">
+    <value>Print</value>
+  </data>
+  <data name="PrintTip" xml:space="preserve">
+    <value>Print (Ctrl+P)</value>
+  </data>
+  <data name="Printer" xml:space="preserve">
+    <value>Printer</value>
+  </data>
+  <data name="Format" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="FormatTip" xml:space="preserve">
+    <value>Label size</value>
+  </data>
+  <data name="SizeCustom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="WidthShort" xml:space="preserve">
+    <value>W</value>
+  </data>
+  <data name="HeightShort" xml:space="preserve">
+    <value>H</value>
+  </data>
+  <data name="WidthTip" xml:space="preserve">
+    <value>Width in mm</value>
+  </data>
+  <data name="HeightTip" xml:space="preserve">
+    <value>Height in mm</value>
+  </data>
+  <data name="Copies" xml:space="preserve">
+    <value>Copies</value>
+  </data>
+  <data name="CopiesTip" xml:space="preserve">
+    <value>Number of labels</value>
+  </data>
+  <data name="Offset" xml:space="preserve">
+    <value>Offset</value>
+  </data>
+  <data name="OffsetTip" xml:space="preserve">
+    <value>Sideways fine adjustment in mm (+ moves right)</value>
+  </data>
+  <data name="CalibrationTip" xml:space="preserve">
+    <value>Print calibration …</value>
+  </data>
+  <data name="Font" xml:space="preserve">
+    <value>Font</value>
+  </data>
+  <data name="FontSizeTip" xml:space="preserve">
+    <value>Font size in points</value>
+  </data>
+  <data name="AutoFit" xml:space="preserve">
+    <value>Fit size automatically</value>
+  </data>
+  <data name="Bold" xml:space="preserve">
+    <value>Bold</value>
+  </data>
+  <data name="Border" xml:space="preserve">
+    <value>Border</value>
+  </data>
+  <data name="Rotate" xml:space="preserve">
+    <value>Rotate 90°</value>
+  </data>
+  <data name="Invert" xml:space="preserve">
+    <value>Inverted (white on black)</value>
+  </data>
+  <data name="ShowDots" xml:space="preserve">
+    <value>Show printer dots</value>
+  </data>
+  <data name="AlignLeft" xml:space="preserve">
+    <value>Align left</value>
+  </data>
+  <data name="AlignCenter" xml:space="preserve">
+    <value>Centre</value>
+  </data>
+  <data name="AlignRight" xml:space="preserve">
+    <value>Align right</value>
+  </data>
+  <data name="AlignTop" xml:space="preserve">
+    <value>Top</value>
+  </data>
+  <data name="AlignMiddle" xml:space="preserve">
+    <value>Middle</value>
+  </data>
+  <data name="AlignBottom" xml:space="preserve">
+    <value>Bottom</value>
+  </data>
+  <data name="Margin" xml:space="preserve">
+    <value>Margin</value>
+  </data>
+  <data name="MarginTip" xml:space="preserve">
+    <value>Margin around the text in mm</value>
+  </data>
+  <data name="TextHeader" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="SampleText" xml:space="preserve">
+    <value>Hello!
+Label Printer</value>
+  </data>
+  <data name="CheckingPrinter" xml:space="preserve">
+    <value>Checking the printer …</value>
+  </data>
+  <data name="SizeStatus" xml:space="preserve">
+    <value>{0} × {1} mm  ·  {2} × {3} dots</value>
+  </data>
+  <data name="FirmwareStatus" xml:space="preserve">
+    <value>Firmware {0}</value>
+  </data>
+  <data name="SentLabels" xml:space="preserve">
+    <value>Sent {0} label(s) to the printer at {1}.</value>
+  </data>
+  <data name="OffsetSaved" xml:space="preserve">
+    <value>Offset set to {0} mm and saved.</value>
+  </data>
+  <data name="PrinterOffTitle" xml:space="preserve">
+    <value>The printer is off</value>
+  </data>
+  <data name="PrinterOffText" xml:space="preserve">
+    <value>The printer does not answer. It is probably switched off.
+
+Switch it on and try again.</value>
+  </data>
+  <data name="LidOpenTitle" xml:space="preserve">
+    <value>The lid is open</value>
+  </data>
+  <data name="LidOpenText" xml:space="preserve">
+    <value>The printer's lid is open.
+
+Close it and try again.</value>
+  </data>
+  <data name="NoLabelsTitle" xml:space="preserve">
+    <value>Out of labels</value>
+  </data>
+  <data name="NoLabelsText" xml:space="preserve">
+    <value>The printer reports that it is out of labels.
+
+Print anyway?</value>
+  </data>
+  <data name="PrintFailed" xml:space="preserve">
+    <value>Printing failed</value>
+  </data>
+  <data name="PrinterNotFound" xml:space="preserve">
+    <value>The printer “{0}” was not found.</value>
+  </data>
+  <data name="PrintDocumentName" xml:space="preserve">
+    <value>Label</value>
+  </data>
+  <data name="AboutText" xml:space="preserve">
+    <value>Label Printer
+
+Prints labels on the M110S / BT-M110 over USB.
+
+Printer firmware: {0}
+Settings: {1}</value>
+  </data>
+  <data name="AboutFirmwareUnknown" xml:space="preserve">
+    <value>unknown (the printer has not answered)</value>
+  </data>
+  <data name="StateOn" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="StateBattery" xml:space="preserve">
+    <value> – battery {0} %</value>
+  </data>
+  <data name="StateLidOpen" xml:space="preserve">
+    <value>, LID IS OPEN</value>
+  </data>
+  <data name="StateLabelsOk" xml:space="preserve">
+    <value>, labels OK</value>
+  </data>
+  <data name="StateNoLabels" xml:space="preserve">
+    <value>, OUT of labels</value>
+  </data>
+  <data name="StateOff" xml:space="preserve">
+    <value>Off (not answering)</value>
+  </data>
+  <data name="StateUnknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="StateNotConnected" xml:space="preserve">
+    <value>not connected to USB</value>
+  </data>
+  <data name="StateBusy" xml:space="preserve">
+    <value>busy</value>
+  </data>
+  <data name="CalTitle" xml:space="preserve">
+    <value>Calibration</value>
+  </data>
+  <data name="CalIntro" xml:space="preserve">
+    <value>Look at the calibration label that was printed. The ruler runs in millimetres across the whole print head. Which number is right at the left and the right edge of the label? Use the marks between the numbers to count millimetres.</value>
+  </data>
+  <data name="CalLeft" xml:space="preserve">
+    <value>Left edge (mm)</value>
+  </data>
+  <data name="CalRight" xml:space="preserve">
+    <value>Right edge (mm)</value>
+  </data>
+  <data name="CalResult" xml:space="preserve">
+    <value>Measured label width: {0} mm.  Offset: {1} mm</value>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="CalLabelText" xml:space="preserve">
+    <value>Read the numbers
+at the edges</value>
+  </data>
+</root>
