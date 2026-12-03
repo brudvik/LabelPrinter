@@ -6,8 +6,14 @@ namespace LabelPrinter;
 /// </summary>
 public static class DirectUsbPrinter
 {
-    /// <summary>The driver's print density. Higher is darker.</summary>
+    /// <summary>
+    /// The driver's print density, which Phomemo's own app calls "Normal". Higher is darker:
+    /// the printer takes <see cref="MinDensity"/> (lightest) to <see cref="MaxDensity"/> (thickest).
+    /// </summary>
     public const byte DefaultDensity = 6;
+
+    /// <summary>The density range the printer accepts, as in Phomemo's app: 1 lightest to 15 thickest.</summary>
+    public const byte MinDensity = 1, MaxDensity = 15;
 
     /// <summary>
     /// The printer commands for a job, byte for byte as the driver builds them:
@@ -124,10 +130,10 @@ public static class DirectUsbPrinter
 
     /// <summary>Sends labels to the printer as one job, one label per bitmap, in order.</summary>
     public static Task PrintAsync(IReadOnlyList<Bitmap> labels, float widthMm, float heightMm, float offsetXMm,
-        CancellationToken ct = default)
+        CancellationToken ct = default, byte density = DefaultDensity)
     {
         float leftMm = LabelPrintService.DefaultLeftMm(widthMm) + offsetXMm;
-        return SendAsync(BuildJob(labels, leftMm, heightMm), ct);
+        return SendAsync(BuildJob(labels, leftMm, heightMm, ClampDensity(density)), ct);
     }
 
     /// <summary>
@@ -135,11 +141,14 @@ public static class DirectUsbPrinter
     /// it is needed and disposing it after; see <see cref="BuildJob(int, Func{int, Bitmap}, float, float, byte)"/>.
     /// </summary>
     public static Task PrintAsync(int count, Func<int, Bitmap> labelAt, float widthMm, float heightMm, float offsetXMm,
-        CancellationToken ct = default)
+        CancellationToken ct = default, byte density = DefaultDensity)
     {
         float leftMm = LabelPrintService.DefaultLeftMm(widthMm) + offsetXMm;
-        return SendAsync(BuildJob(count, labelAt, leftMm, heightMm), ct);
+        return SendAsync(BuildJob(count, labelAt, leftMm, heightMm, ClampDensity(density)), ct);
     }
+
+    /// <summary>A density the printer accepts: values outside its range are moved to the nearest end.</summary>
+    internal static byte ClampDensity(int density) => (byte)Math.Clamp(density, MinDensity, MaxDensity);
 
     /// <summary>Sends a finished job over USB. Throws with a message for the user if it cannot.</summary>
     private static async Task SendAsync(byte[] job, CancellationToken ct)

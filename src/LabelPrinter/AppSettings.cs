@@ -13,6 +13,12 @@ public sealed class AppSettings
     /// </summary>
     public decimal LabelOffsetMm { get; set; }
 
+    /// <summary>
+    /// How dark direct USB printing is, 1–15 (6 = normal, as the driver prints). A setting of this PC and
+    /// printer, like the offset, not of a label: it depends on the label roll and the printer's wear.
+    /// </summary>
+    public int Density { get; set; } = DirectUsbPrinter.DefaultDensity;
+
     /// <summary>UI language code ("nb", "en"); null = follow Windows.</summary>
     public string? Language { get; set; }
 

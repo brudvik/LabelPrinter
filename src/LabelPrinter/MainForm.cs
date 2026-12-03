@@ -126,6 +126,8 @@ public sealed class MainForm : Form
     /// <summary>The number {counter} has on the first label printed; enabled only when the label uses a counter.</summary>
     private readonly NumericUpDown _counterStart = Num(0, 999999, 1, 0);
     private readonly NumericUpDown _offsetX = Num(-10, 10, 0, 1);
+    /// <summary>Print darkness for direct USB; disabled while a Windows driver prints (it has its own).</summary>
+    private readonly NumericUpDown _density = Num(DirectUsbPrinter.MinDensity, DirectUsbPrinter.MaxDensity, DirectUsbPrinter.DefaultDensity, 0);
     private readonly List<ToolStripItem> _customSizeItems = [];
 
     // Toolbar: text
@@ -326,6 +328,7 @@ public sealed class MainForm : Form
         var copies = Host(_copies, 50, Strings.CopiesTip);
         var counterStart = Host(_counterStart, 64, Strings.CounterStartTip);
         var offset = Host(_offsetX, 56, Strings.OffsetTip);
+        var density = Host(_density, 46, Strings.DensityTip);
         var calibrate = new ToolStripButton(Strings.CalTitle, _icons.Ruler())
         {
             DisplayStyle = ToolStripItemDisplayStyle.Image, ToolTipText = Strings.CalibrationTip,
@@ -365,6 +368,9 @@ public sealed class MainForm : Form
         bar.Items.Add(new ToolStripLabel(Strings.Offset));
         bar.Items.Add(offset);
         bar.Items.Add(calibrate);
+        bar.Items.Add(new ToolStripSeparator());
+        bar.Items.Add(new ToolStripLabel(Strings.Density) { ToolTipText = Strings.DensityTip });
+        bar.Items.Add(density);
         return bar;
     }
 
@@ -832,6 +838,8 @@ public sealed class MainForm : Form
         _printer.SelectedIndex = Math.Max(0, p);
 
         _offsetX.Value = Clamp(s.LabelOffsetMm, _offsetX);
+        _density.Value = Clamp(s.Density, _density);
+        _density.Enabled = PrintsDirect;
         _showDots.Checked = s.ShowDots;
 
         if (s.WindowBounds is [int x, int y, int w, int h]
@@ -865,6 +873,7 @@ public sealed class MainForm : Form
         s.Printer = PrintsDirect ? DirectUsbKey : _printer.SelectedItem as string;
         s.ShowDots = _showDots.Checked;
         s.LabelOffsetMm = _offsetX.Value;
+        s.Density = (int)_density.Value;
         s.Session = _discardOnClose && _savedDocument is not null ? _savedDocument : CurrentDocument();
         s.CurrentFile = _currentFile;
         s.SplitterDistance = _split.SplitterDistance;
@@ -1146,6 +1155,8 @@ public sealed class MainForm : Form
         _showDots.Changed += () => _preview.Invalidate();
         _size.SelectedIndexChanged += (_, _) => { if (!_loading) { ApplySizeChoice(); UpdateTitle(); } };
         _offsetX.ValueChanged += (_, _) => { if (!_loading) { _settings.LabelOffsetMm = _offsetX.Value; _settings.Save(); } };
+        _density.ValueChanged += (_, _) => { if (!_loading) { _settings.Density = (int)_density.Value; _settings.Save(); } };
+        _printer.SelectedIndexChanged += (_, _) => _density.Enabled = PrintsDirect;
 
         _preview.Paint += PaintPreview;
         _preview.Resize += (_, _) => _preview.Invalidate();
@@ -1452,7 +1463,8 @@ public sealed class MainForm : Form
                 await _usb.WaitAsync();
                 try
                 {
-                    await Task.Run(() => DirectUsbPrinter.PrintAsync(count, labelAt, widthMm, heightMm, offsetMm));
+                    byte density = (byte)_density.Value; // read here: the job is built off the window's thread
+                    await Task.Run(() => DirectUsbPrinter.PrintAsync(count, labelAt, widthMm, heightMm, offsetMm, density: density));
                 }
                 finally
                 {

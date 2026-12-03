@@ -532,4 +532,12 @@ Av: skarpt svart-hvitt, bra for logoer og tegninger.</value>
   <data name="PictureNotAPicture" xml:space="preserve">
     <value>Filen er ikke et bilde programmet kan lese.</value>
   </data>
+  <data name="Density" xml:space="preserve">
+    <value>Sverting</value>
+  </data>
+  <data name="DensityTip" xml:space="preserve">
+    <value>Hvor mørkt skriveren skriver: 1 lysest, 6 normal, 15 mørkest.
+Mørkere bruker mer batteri og kan gjøre fine detaljer uskarpe.
+Bare ved utskrift direkte via USB; en Windows-skriverdriver har sin egen innstilling.</value>
+  </data>
 </root>

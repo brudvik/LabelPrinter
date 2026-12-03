@@ -84,6 +84,23 @@ public class DirectUsbPrinterTests
         }
     }
 
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(10, 10)]
+    [InlineData(0, 1)]      // below the range: lightest
+    [InlineData(40, 15)]    // above the range: darkest
+    public void Density_goes_into_every_label_and_stays_in_range(int asked, int sent)
+    {
+        using var label = LabelRenderer.Render(40, 30, Content());
+        byte[] job = DirectUsbPrinter.BuildJob(label, 8.5f, 30, copies: 2, DirectUsbPrinter.ClampDensity(asked));
+
+        // The density command 1B 4E 04 <n>, once per label.
+        var found = Enumerable.Range(0, job.Length - 3)
+            .Where(i => job[i] == 0x1B && job[i + 1] == 0x4E && job[i + 2] == 0x04)
+            .Select(i => (int)job[i + 3]).ToList();
+        Assert.Equal([sent, sent], found);
+    }
+
     [Fact]
     public void Job_has_set_up_image_and_end_commands()
     {

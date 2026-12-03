@@ -532,4 +532,12 @@ Off: sharp black and white, good for logos and drawings.</value>
   <data name="PictureNotAPicture" xml:space="preserve">
     <value>The file is not a picture this program can read.</value>
   </data>
+  <data name="Density" xml:space="preserve">
+    <value>Darkness</value>
+  </data>
+  <data name="DensityTip" xml:space="preserve">
+    <value>How dark the printer prints: 1 lightest, 6 normal, 15 darkest.
+Darker uses more battery and can smudge fine detail.
+Only when printing directly over USB; a Windows printer driver has its own setting.</value>
+  </data>
 </root>
