@@ -368,4 +368,39 @@ ved kantene</value>
   <data name="CodeDoesNotFit" xml:space="preserve">
     <value>Koden får ikke plass på etiketten. Bruk en større etikett eller mindre tekst i koden.</value>
   </data>
+  <data name="CodeHeader" xml:space="preserve">
+    <value>Kode</value>
+  </data>
+  <data name="CodeNone" xml:space="preserve">
+    <value>Ingen</value>
+  </data>
+  <data name="CodeQr" xml:space="preserve">
+    <value>QR-kode</value>
+  </data>
+  <data name="CodeCode128" xml:space="preserve">
+    <value>Code 128</value>
+  </data>
+  <data name="CodeEan13" xml:space="preserve">
+    <value>EAN-13</value>
+  </data>
+  <data name="CodeTypeTip" xml:space="preserve">
+    <value>Type kode</value>
+  </data>
+  <data name="CodeDataQr" xml:space="preserve">
+    <value>Nettadresse eller tekst</value>
+  </data>
+  <data name="CodeDataCode128" xml:space="preserve">
+    <value>Bokstaver A–Z og sifre</value>
+  </data>
+  <data name="CodeDataEan13" xml:space="preserve">
+    <value>12 eller 13 sifre</value>
+  </data>
+  <data name="CodeProblemTitle" xml:space="preserve">
+    <value>Koden kan ikke skrives ut</value>
+  </data>
+  <data name="CodeProblemPrint" xml:space="preserve">
+    <value>{0}
+
+Vil du skrive ut etiketten uten koden?</value>
+  </data>
 </root>

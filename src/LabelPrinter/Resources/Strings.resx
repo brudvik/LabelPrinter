@@ -368,4 +368,39 @@ at the edges</value>
   <data name="CodeDoesNotFit" xml:space="preserve">
     <value>The code does not fit on the label. Use a larger label, or less text in the code.</value>
   </data>
+  <data name="CodeHeader" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="CodeNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="CodeQr" xml:space="preserve">
+    <value>QR code</value>
+  </data>
+  <data name="CodeCode128" xml:space="preserve">
+    <value>Code 128</value>
+  </data>
+  <data name="CodeEan13" xml:space="preserve">
+    <value>EAN-13</value>
+  </data>
+  <data name="CodeTypeTip" xml:space="preserve">
+    <value>Kind of code</value>
+  </data>
+  <data name="CodeDataQr" xml:space="preserve">
+    <value>Web address or text</value>
+  </data>
+  <data name="CodeDataCode128" xml:space="preserve">
+    <value>Letters A–Z and digits</value>
+  </data>
+  <data name="CodeDataEan13" xml:space="preserve">
+    <value>12 or 13 digits</value>
+  </data>
+  <data name="CodeProblemTitle" xml:space="preserve">
+    <value>The code cannot be printed</value>
+  </data>
+  <data name="CodeProblemPrint" xml:space="preserve">
+    <value>{0}
+
+Print the label without the code?</value>
+  </data>
 </root>

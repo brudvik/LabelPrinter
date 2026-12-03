@@ -22,19 +22,44 @@ public sealed record LabelDocument
     public decimal HeightMm { get; init; } = 30;
 
     /// <summary>The text, with line breaks as \n.</summary>
+    /// <summary>The label text, lines separated by a plain newline (LF) whatever the platform.</summary>
     public string Text { get; init; } = "";
+
+    /// <summary>Font family name. If it is not installed when the file is opened, Arial is used instead.</summary>
     public string FontFamily { get; init; } = "Arial";
+
+    /// <summary>Font size in points; used only when <see cref="AutoFit"/> is off.</summary>
     public decimal FontSizePt { get; init; } = 14;
+
+    /// <summary>Make the text as large as fits on the label.</summary>
     public bool AutoFit { get; init; } = true;
+
     public bool Bold { get; init; } = true;
+
     /// <summary>0 = left, 1 = centre, 2 = right.</summary>
     public int HAlign { get; init; } = 1;
+
     /// <summary>0 = top, 1 = middle, 2 = bottom.</summary>
     public int VAlign { get; init; } = 1;
+
+    /// <summary>White margin inside the label edge, in mm.</summary>
     public decimal PaddingMm { get; init; } = 1.5m;
+
+    /// <summary>A thin line around the label.</summary>
     public bool Border { get; init; }
+
+    /// <summary>Text and code turned a quarter, running along the label.</summary>
     public bool Rotate90 { get; init; }
+
+    /// <summary>White on black.</summary>
     public bool Invert { get; init; }
+
+    /// <summary>A QR code or barcode on the label. Stored by name ("QrCode"), so the file stays readable.</summary>
+    [JsonConverter(typeof(JsonStringEnumConverter<CodeType>))]
+    public CodeType CodeType { get; init; } = CodeType.None;
+
+    /// <summary>What the code holds. Kept when the type is None, so switching back restores it.</summary>
+    public string CodeData { get; init; } = "";
 
     private static readonly JsonSerializerOptions Json = new()
     {

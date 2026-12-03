@@ -25,6 +25,8 @@ public sealed class LabelDocumentTests : IDisposable
         Border = true,
         Rotate90 = true,
         Invert = true,
+        CodeType = CodeType.QrCode,
+        CodeData = "https://example.com/syltetøy",
     };
 
     [Fact]
@@ -45,6 +47,7 @@ public sealed class LabelDocumentTests : IDisposable
         string json = File.ReadAllText(path);
         Assert.Contains("Blåbærsyltetøy", json);           // not escaped as \u00e5
         Assert.Contains("\"FormatVersion\": 1", json);
+        Assert.Contains("\"CodeType\": \"QrCode\"", json);  // by name, not a number
     }
 
     [Fact]
@@ -83,6 +86,7 @@ public sealed class LabelDocumentTests : IDisposable
         Assert.Equal("Bare tekst", doc.Text);
         Assert.Equal(new LabelDocument().LabelSize, doc.LabelSize);
         Assert.True(doc.AutoFit);
+        Assert.Equal(CodeType.None, doc.CodeType);         // files from before codes existed
     }
 
     [Theory]

@@ -5,6 +5,12 @@ namespace LabelPrinter;
 
 public sealed class MainForm : Form
 {
+    /// <summary>An entry in the code type list.</summary>
+    private sealed record CodeChoice(CodeType Type, string Name)
+    {
+        public override string ToString() => Name;
+    }
+
     private sealed record SizeChoice(string Name, float WidthMm, float HeightMm)
     {
         public bool IsCustom => WidthMm <= 0;
@@ -84,6 +90,12 @@ public sealed class MainForm : Form
         Multiline = true, AcceptsReturn = true, ScrollBars = ScrollBars.None, Dock = DockStyle.Fill,
         BorderStyle = BorderStyle.None, Font = new Font("Segoe UI", 12f),
     };
+    // The code section under the text: kind of code, what it holds, and what is wrong with it if anything.
+    private readonly SearchDropDown _codeType = new() { Dock = DockStyle.Fill, Margin = new Padding(0, 2, 0, 4) };
+    private readonly TextBox _codeData = new() { Dock = DockStyle.Fill, BorderStyle = BorderStyle.FixedSingle, Margin = new Padding(0, 0, 0, 2) };
+    private readonly Label _codeProblem = new() { AutoSize = true, Visible = false, Margin = new Padding(0, 4, 0, 0) };
+    private string? _codeProblemText;             // why the code is not on the label, if it is not
+
     private readonly PictureBox _preview = new() { Dock = DockStyle.Fill, BackColor = Color.FromArgb(70, 70, 70) };
     private readonly SplitContainer _split = new() { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1, SplitterWidth = 5 };
 
@@ -367,6 +379,60 @@ public sealed class MainForm : Form
         return strip;
     }
 
+    /// <summary>
+    /// The code section at the bottom of the text column:
+    /// a "Code" header, the kind of code, a field for what it holds, and a message when it cannot be drawn.
+    /// </summary>
+    private Control BuildCodeSection()
+    {
+        var section = new TableLayoutPanel
+        {
+            Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 1,
+            Padding = new Padding(10, 0, 10, 12), BackColor = SystemColors.Window,
+        };
+        section.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        section.Controls.Add(new Label
+        {
+            Text = Strings.CodeHeader, AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(0, 8, 0, 4),
+        });
+
+        _codeType.Items.AddRange([
+            new CodeChoice(CodeType.None, Strings.CodeNone),
+            new CodeChoice(CodeType.QrCode, Strings.CodeQr),
+            new CodeChoice(CodeType.Code128, Strings.CodeCode128),
+            new CodeChoice(CodeType.Ean13, Strings.CodeEan13),
+        ]);
+        _codeType.SelectedIndex = 0;
+        _codeType.Height = _codeData.PreferredHeight;
+        new ToolTip().SetToolTip(_codeType, Strings.CodeTypeTip);
+        section.Controls.Add(_codeType);
+
+        _codeData.BackColor = SystemColors.Window;
+        section.Controls.Add(_codeData);
+
+        // Orange-red that reads on both light and dark backgrounds.
+        bool dark = SystemColors.Window.GetBrightness() < 0.5f;
+        _codeProblem.ForeColor = dark ? Color.FromArgb(255, 160, 100) : Color.FromArgb(190, 60, 0);
+        section.Controls.Add(_codeProblem);
+        section.Resize += (_, _) => _codeProblem.MaximumSize = new Size(Math.Max(50, section.ClientSize.Width - section.Padding.Horizontal), 0);
+        return section;
+    }
+
+    private CodeType SelectedCodeType => (_codeType.SelectedItem as CodeChoice)?.Type ?? CodeType.None;
+
+    /// <summary>The data field is only usable with a code type, and hints at what that type takes.</summary>
+    private void UpdateCodeField()
+    {
+        _codeData.Enabled = SelectedCodeType != CodeType.None;
+        _codeData.PlaceholderText = SelectedCodeType switch
+        {
+            CodeType.QrCode => Strings.CodeDataQr,
+            CodeType.Code128 => Strings.CodeDataCode128,
+            CodeType.Ean13 => Strings.CodeDataEan13,
+            _ => "",
+        };
+    }
+
     private void BuildBody()
     {
         var header = new Label
@@ -378,7 +444,9 @@ public sealed class MainForm : Form
         textHolder.Controls.Add(_text);
         _text.BackColor = SystemColors.Window; // dark mode gives text boxes their own shade; keep the column one colour
         _split.Panel1.BackColor = SystemColors.Window;
+        // Docking order: the filling text first, then the code section at the bottom, then the header on top.
         _split.Panel1.Controls.Add(textHolder);
+        _split.Panel1.Controls.Add(BuildCodeSection());
         _split.Panel1.Controls.Add(header);
         _split.Panel1MinSize = 180;
         _split.Panel2.Controls.Add(_preview);
@@ -514,6 +582,8 @@ public sealed class MainForm : Form
         Border = _border.Checked,
         Rotate90 = _rotate.Checked,
         Invert = _invert.Checked,
+        CodeType = SelectedCodeType,
+        CodeData = _codeData.Text.Trim(),
     };
 
     /// <summary>Shows a label in the window. Returns a warning if something could not be used as saved.</summary>
@@ -543,6 +613,10 @@ public sealed class MainForm : Form
             _border.Checked = d.Border;
             _rotate.Checked = d.Rotate90;
             _invert.Checked = d.Invert;
+            // An unknown type (a file from a newer version) shows as no code rather than failing.
+            _codeType.SelectedItem = _codeType.Items.Cast<CodeChoice>().FirstOrDefault(c => c.Type == d.CodeType) ?? _codeType.Items[0];
+            _codeData.Text = d.CodeData;
+            UpdateCodeField();
             _hAlign.Select(d.HAlign, notify: false);
             _vAlign.Select(d.VAlign, notify: false);
             _text.Text = LabelDocument.ForTextBox(d.Text);
@@ -732,6 +806,8 @@ public sealed class MainForm : Form
         }
 
         _text.TextChanged += (_, _) => Changed();
+        _codeType.SelectedIndexChanged += (_, _) => { UpdateCodeField(); Changed(); };
+        _codeData.TextChanged += (_, _) => Changed();
         _font.SelectedIndexChanged += (_, _) => Changed();
         foreach (var n in new[] { _widthMm, _heightMm, _fontSize, _padding })
             n.ValueChanged += (_, _) => Changed();
@@ -807,7 +883,9 @@ public sealed class MainForm : Form
         PaddingMm: (float)_padding.Value,
         Border: _border.Checked,
         Invert: _invert.Checked,
-        Rotate90: _rotate.Checked);
+        Rotate90: _rotate.Checked,
+        CodeType: SelectedCodeType,
+        CodeData: _codeData.Text);
 
     // ---------- preview ----------
 
@@ -815,8 +893,10 @@ public sealed class MainForm : Form
     {
         if (_font.SelectedItem is null) return;
         var old = _label;
-        _label = LabelRenderer.Render((float)_widthMm.Value, (float)_heightMm.Value, CurrentContent());
+        _label = LabelRenderer.Render((float)_widthMm.Value, (float)_heightMm.Value, CurrentContent(), out _codeProblemText);
         old?.Dispose();
+        _codeProblem.Text = _codeProblemText ?? "";
+        _codeProblem.Visible = _codeProblemText is not null;
         _sizeLabel.Text = string.Format(Strings.SizeStatus, _widthMm.Value.ToString("0.#"), _heightMm.Value.ToString("0.#"),
             _label.Width, _label.Height);
         _preview.Invalidate();
@@ -939,7 +1019,13 @@ public sealed class MainForm : Form
 
     private async Task PrintClicked()
     {
-        if (_label is null || !await ReadyToPrint()) return;
+        if (_label is null) return;
+        // Printing would silently leave the code out: say so first.
+        if (_codeProblemText is not null
+            && !MessageDialog.Confirm(this, string.Format(Strings.CodeProblemPrint, _codeProblemText), Strings.CodeProblemTitle,
+                Strings.PrintAnyway, Strings.Cancel, DialogKind.Warning))
+            return;
+        if (!await ReadyToPrint()) return;
         if (await SendToPrinter(_label, (float)_widthMm.Value, (float)_heightMm.Value, (int)_copies.Value, (float)_offsetX.Value))
             _messageLabel.Text = string.Format(Strings.SentLabels, _copies.Value, DateTime.Now.ToString("HH:mm"));
     }
