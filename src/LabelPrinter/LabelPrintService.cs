@@ -38,8 +38,16 @@ public static class LabelPrintService
     /// <param name="offsetXMm">Fine adjustment to the right (+) or left (-).</param>
     /// <param name="printToFile">For diagnosis: write what the driver produces to this file instead of the printer.</param>
     public static void Print(string printerName, Bitmap label, float widthMm, float heightMm, int copies,
+        float offsetXMm = 0, string? printToFile = null) =>
+        Print(printerName, Enumerable.Repeat(label, Math.Max(1, copies)).ToList(), widthMm, heightMm, offsetXMm, printToFile);
+
+    /// <summary>
+    /// Prints labels that differ from copy to copy (e.g. a counter) as one job: one page per bitmap, in order.
+    /// </summary>
+    public static void Print(string printerName, IReadOnlyList<Bitmap> labels, float widthMm, float heightMm,
         float offsetXMm = 0, string? printToFile = null)
     {
+        if (labels.Count == 0) return;
         using var doc = new PrintDocument();
         doc.DocumentName = Strings.PrintDocumentName;
         doc.PrintController = new StandardPrintController(); // no "Printing page 1" dialog
@@ -70,7 +78,7 @@ public static class LabelPrintService
         float drawW = Math.Min(widthMm, HeadWidthMm);
         float leftMm = DefaultLeftMm(drawW) + offsetXMm;
 
-        int remaining = Math.Max(1, copies);
+        int page = 0;
         doc.PrintPage += (_, e) =>
         {
             var g = e.Graphics!;
@@ -78,10 +86,10 @@ public static class LabelPrintService
             g.TranslateTransform(-e.PageSettings.HardMarginX, -e.PageSettings.HardMarginY);
             g.InterpolationMode = InterpolationMode.NearestNeighbor;
             g.PixelOffsetMode = PixelOffsetMode.Half;
-            g.DrawImage(label, new RectangleF(Hi(leftMm), 0, Hi(drawW), Hi(heightMm)));
+            g.DrawImage(labels[page], new RectangleF(Hi(leftMm), 0, Hi(drawW), Hi(heightMm)));
 
-            remaining--;
-            e.HasMorePages = remaining > 0;
+            page++;
+            e.HasMorePages = page < labels.Count;
         };
 
         doc.Print();

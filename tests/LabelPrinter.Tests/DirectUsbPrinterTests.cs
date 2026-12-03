@@ -34,6 +34,30 @@ public class DirectUsbPrinterTests
     }
 
     [Fact]
+    public void Copies_that_differ_match_the_driver_too()
+    {
+        Assert.SkipUnless(LabelPrintService.InstalledPrinters().Contains(LabelPrintService.DefaultPrinterName),
+            $"The printer driver '{LabelPrintService.DefaultPrinterName}' is not installed.");
+
+        // Three numbered labels, as {nr} produces them: each copy is its own image.
+        var labels = Enumerable.Range(1, 3).Select(n => LabelRenderer.Render(40, 30, Content($"Nr {n}"))).ToList();
+        string file = Path.Combine(Path.GetTempPath(), $"labelprinter-direct-{Guid.NewGuid():N}.prn");
+        try
+        {
+            LabelPrintService.Print(LabelPrintService.DefaultPrinterName, labels, 40, 30, printToFile: file);
+            byte[] driver = DriverOutputTests.WaitForFile(file);
+            byte[] ours = DirectUsbPrinter.BuildJob(labels, LabelPrintService.DefaultLeftMm(40), 30);
+
+            Assert.Equal(Convert.ToHexString(driver), Convert.ToHexString(ours));
+        }
+        finally
+        {
+            File.Delete(file);
+            labels.ForEach(l => l.Dispose());
+        }
+    }
+
+    [Fact]
     public void Job_has_set_up_image_and_end_commands()
     {
         using var label = LabelRenderer.Render(40, 30, Content());

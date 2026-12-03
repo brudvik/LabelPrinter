@@ -20,13 +20,23 @@ public static class DirectUsbPrinter
     /// </summary>
     /// <param name="label">The label at 203 dpi, black and white.</param>
     /// <param name="leftMm">Where on the 48 mm head the label's left edge goes.</param>
-    public static byte[] BuildJob(Bitmap label, float leftMm, float heightMm, int copies, byte density = DefaultDensity)
+    public static byte[] BuildJob(Bitmap label, float leftMm, float heightMm, int copies, byte density = DefaultDensity) =>
+        BuildJob(Enumerable.Repeat(label, Math.Max(1, copies)).ToList(), leftMm, heightMm, density);
+
+    /// <summary>
+    /// As above, for labels that differ from copy to copy (e.g. a counter): one label printed per bitmap,
+    /// in order. The same bitmap appearing several times is converted only once.
+    /// </summary>
+    public static byte[] BuildJob(IReadOnlyList<Bitmap> labels, float leftMm, float heightMm, byte density = DefaultDensity)
     {
-        byte[] raster = Raster(label, leftMm, heightMm, out int widthBytes, out int lines);
+        var rasters = new Dictionary<Bitmap, byte[]>(ReferenceEqualityComparer.Instance);
+        int widthBytes = 0, lines = 0;
 
         using var job = new MemoryStream();
-        for (int copy = 0; copy < Math.Max(1, copies); copy++)
+        foreach (var label in labels)
         {
+            if (!rasters.TryGetValue(label, out var raster))
+                rasters[label] = raster = Raster(label, leftMm, heightMm, out widthBytes, out lines);
             job.Write([0x1F, 0x11, 0x23, 0x05]);
             job.Write([0x1B, 0x4E, 0x04, density]);
             job.Write([0x1F, 0x11, 0x0A]);
@@ -82,11 +92,16 @@ public static class DirectUsbPrinter
     }
 
     /// <summary>Sends a label to the printer. Throws with a message for the user if it cannot.</summary>
-    public static async Task PrintAsync(Bitmap label, float widthMm, float heightMm, int copies, float offsetXMm,
+    public static Task PrintAsync(Bitmap label, float widthMm, float heightMm, int copies, float offsetXMm,
+        CancellationToken ct = default) =>
+        PrintAsync(Enumerable.Repeat(label, Math.Max(1, copies)).ToList(), widthMm, heightMm, offsetXMm, ct);
+
+    /// <summary>Sends labels to the printer as one job, one label per bitmap, in order.</summary>
+    public static async Task PrintAsync(IReadOnlyList<Bitmap> labels, float widthMm, float heightMm, float offsetXMm,
         CancellationToken ct = default)
     {
         float leftMm = LabelPrintService.DefaultLeftMm(widthMm) + offsetXMm;
-        byte[] job = BuildJob(label, leftMm, heightMm, copies);
+        byte[] job = BuildJob(labels, leftMm, heightMm);
 
         var (usb, problem) = UsbPrinterConnection.Open();
         if (usb is null)
