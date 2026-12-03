@@ -9,6 +9,10 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <RootNamespace>LabelPrinter</RootNamespace>
     <AssemblyTitle>Label Printer</AssemblyTitle>
+    <Product>Label Printer</Product>
+    <Description>Prints labels on M110S / BT-M110 label printers over USB.</Description>
+    <Version>1.0.0</Version>
+    <ApplicationIcon>app.ico</ApplicationIcon>
     <!-- English is the built-in language; other languages come as satellite assemblies (e.g. nb\). -->
     <NeutralLanguage>en</NeutralLanguage>
     <SatelliteResourceLanguages>en;nb</SatelliteResourceLanguages>

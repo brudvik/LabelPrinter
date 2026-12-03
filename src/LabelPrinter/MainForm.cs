@@ -128,6 +128,7 @@ public sealed class MainForm : Form
         ClientSize = new Size(1180, 720);
         MinimumSize = new Size(800, 500);
         Font = new Font("Segoe UI", 9f);
+        if (Environment.ProcessPath is string exe) Icon = Icon.ExtractAssociatedIcon(exe);
 
         _iconPx = (int)Math.Round(16 * DeviceDpi / 96f);
         _icons = new Icons(_iconPx);
@@ -691,7 +692,8 @@ public sealed class MainForm : Form
     private void ShowAbout()
     {
         string fw = _firmware ?? Strings.AboutFirmwareUnknown;
-        MessageBox.Show(this, string.Format(Strings.AboutText, fw, @"%APPDATA%\LabelPrinter\settings.json"),
+        string version = Application.ProductVersion.Split('+')[0]; // drop the source revision suffix
+        MessageBox.Show(this, string.Format(Strings.AboutText, fw, @"%APPDATA%\LabelPrinter\settings.json", version),
             Strings.MenuAbout.Replace("&", ""), MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 }

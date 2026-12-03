@@ -1,0 +1,58 @@
+# Label Printer
+
+A Windows app for printing labels on the **M110S / BT-M110** thermal label printer over USB
+(sold by Clas Ohlson as *Etikettskriver Bluetooth BT-M110*). Norwegian and English user interface.
+
+- Text labels with any installed font, automatic sizing, alignment, border, rotation and inversion
+- Preview that matches the printout, with an optional view of the printer's actual dots
+- Live printer status over USB: on/off, battery, labels loaded, lid open, firmware
+- Labels narrower than the 48 mm print head are placed where the cassette holds them
+
+## Requirements
+
+- Windows 10 or 11, 64-bit
+- The printer's Windows driver installed (the printer then appears as *M110S Printer*)
+
+## Build, test and publish
+
+Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+
+```powershell
+dotnet build                     # build the app and the tests
+dotnet test --solution LabelPrinter.slnx
+dotnet run --project src/LabelPrinter
+
+# One self-contained exe (no .NET needed on the target PC) in publish\win-x64\
+dotnet publish src/LabelPrinter -p:PublishProfile=win-x64
+```
+
+The driver test prints to a file, not to paper, and is skipped on PCs without the M110S driver.
+
+## Project layout
+
+| Path | What |
+|---|---|
+| `src/LabelPrinter/` | The app (Windows Forms) |
+| `src/LabelPrinter/Resources/Strings*.resx` | UI text: `Strings.resx` English, `Strings.nb.resx` Norwegian |
+| `tests/LabelPrinter.Tests/` | xUnit tests |
+
+To add a language, copy `Strings.nb.resx` to `Strings.<code>.resx`, translate the values,
+and add the language to `Localization.Languages`.
+
+## Printer notes
+
+Found by testing an M110S with firmware 2.2.6:
+
+- Print head: 48 mm, 384 dots at 203 dpi. A 40 mm label sits at about 8.5–48 mm of the head.
+- The printer stays visible to Windows when switched off (it charges over USB), but then it does
+  not answer status queries. That is how the app tells on from off.
+- Status queries (`1F 11 xx`) and replies (`1A xx yy`):
+
+  | Query | Reply | Meaning |
+  |---|---|---|
+  | `1F 11 08` | `1A 04 nn` | battery, `nn` = percent |
+  | `1F 11 11` | `1A 06 89` / `88` | labels loaded / no labels (also while the lid is open) |
+  | `1F 11 12` | `1A 05 98` / `99` | lid closed / open |
+  | `1F 11 07` | `1A 07 a b c` | firmware version a.b.c |
+
+  `1F 11 0A`, `0B` and `26` **set** the paper type and must not be sent as queries.

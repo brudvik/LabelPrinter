@@ -198,7 +198,7 @@ Print anyway?</value>
     <value>Label</value>
   </data>
   <data name="AboutText" xml:space="preserve">
-    <value>Label Printer
+    <value>Label Printer {2}
 
 Prints labels on the M110S / BT-M110 over USB.
 

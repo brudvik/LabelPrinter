@@ -198,7 +198,7 @@ Skrive ut likevel?</value>
     <value>Etikett</value>
   </data>
   <data name="AboutText" xml:space="preserve">
-    <value>Etikettskriver
+    <value>Etikettskriver {2}
 
 Skriver ut etiketter på M110S / BT-M110 over USB.
 
