@@ -418,8 +418,11 @@ public sealed class MainForm : Form
     {
         var s = _settings;
 
-        // Direct USB unless a Windows printer was chosen; index 0 is the direct choice.
-        int p = s.Printer is null or DirectUsbKey ? 0 : _printer.Items.IndexOf(s.Printer);
+        // Direct USB (index 0) is the default. The M110S through its Windows driver also starts as direct,
+        // since both send the same; only another Windows printer is kept as chosen.
+        bool keepWindowsPrinter = s.Printer is not (null or DirectUsbKey)
+            && !s.Printer.Contains("M110", StringComparison.OrdinalIgnoreCase);
+        int p = keepWindowsPrinter ? _printer.Items.IndexOf(s.Printer) : 0;
         _printer.SelectedIndex = Math.Max(0, p);
 
         _offsetX.Value = Clamp(s.LabelOffsetMm, _offsetX);
