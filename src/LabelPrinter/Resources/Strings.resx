@@ -450,4 +450,7 @@ The counter starts at "From no." and carries on where it left off after each pri
 The names are English in every language, so a label means the same to everyone.
 Type {{ and }} for ordinary braces.</value>
   </data>
+  <data name="DataEmpty" xml:space="preserve">
+    <value>The file has no columns. The first line should name them, e.g. name;price.</value>
+  </data>
 </root>

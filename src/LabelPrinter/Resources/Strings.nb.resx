@@ -450,4 +450,7 @@ Navnene er engelske, så etiketten betyr det samme for alle. Datoer skrives like
 Telleren starter på «Fra nr» og fortsetter der den slapp etter hver utskrift.
 Skriv {{ og }} for vanlige klammeparenteser.</value>
   </data>
+  <data name="DataEmpty" xml:space="preserve">
+    <value>Filen har ingen kolonner. Første linje skal gi navnene, f.eks. navn;pris.</value>
+  </data>
 </root>
