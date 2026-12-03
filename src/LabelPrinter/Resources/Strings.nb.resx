@@ -323,4 +323,16 @@ ved kantene</value>
   <data name="PrintTimeout" xml:space="preserve">
     <value>Skriveren sluttet å ta imot data. Sjekk at den er på, og prøv igjen.</value>
   </data>
+  <data name="MenuTheme" xml:space="preserve">
+    <value>&amp;Utseende</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>&amp;Som Windows</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>&amp;Lyst</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>&amp;Mørkt</value>
+  </data>
 </root>

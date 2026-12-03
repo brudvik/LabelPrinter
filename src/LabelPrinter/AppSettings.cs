@@ -16,6 +16,9 @@ public sealed class AppSettings
     /// <summary>UI language code ("nb", "en"); null = follow Windows.</summary>
     public string? Language { get; set; }
 
+    /// <summary>"light", "dark", or null = follow Windows.</summary>
+    public string? Theme { get; set; }
+
     /// <summary>The label on screen when the app was closed.</summary>
     public LabelDocument? Session { get; set; }
 

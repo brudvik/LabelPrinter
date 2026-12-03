@@ -7,17 +7,32 @@ internal static class Program
     {
         ApplicationConfiguration.Initialize();
 
-        // Changing the language closes the window and opens it again in the new language;
+        // Changing the language or appearance closes the window and opens it again in the new language;
         // text and choices carry over through the saved settings.
         // A .label file given on the command line (e.g. double-clicked in Explorer) opens at start.
         string? open = args.FirstOrDefault(a => a.EndsWith(LabelDocument.FileExtension, StringComparison.OrdinalIgnoreCase));
         while (true)
         {
-            Localization.Apply(AppSettings.Load().Language);
+            var settings = AppSettings.Load();
+            Localization.Apply(settings.Language);
+            ApplyTheme(settings.Theme);
             using var form = new MainForm(open);
             open = null;
             Application.Run(form);
-            if (!form.ReopenForLanguageChange) break;
+            if (!form.ReopenWindow) break;
         }
+    }
+
+    /// <summary>Light, dark, or as Windows is set. Takes effect for windows opened afterwards.</summary>
+    private static void ApplyTheme(string? theme)
+    {
+#pragma warning disable WFO5001 // dark mode is marked experimental in WinForms
+        Application.SetColorMode(theme switch
+        {
+            "light" => SystemColorMode.Classic,
+            "dark" => SystemColorMode.Dark,
+            _ => SystemColorMode.System,
+        });
+#pragma warning restore WFO5001
     }
 }

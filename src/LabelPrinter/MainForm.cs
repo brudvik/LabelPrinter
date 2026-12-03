@@ -111,8 +111,8 @@ public sealed class MainForm : Form
 
     // ---------- state ----------
 
-    /// <summary>Set when the user picked another language: Program opens the window again.</summary>
-    public bool ReopenForLanguageChange { get; private set; }
+    /// <summary>Set when the user picked another language or appearance: Program opens the window again.</summary>
+    public bool ReopenWindow { get; private set; }
 
     private Bitmap? _label;
     private bool _loading = true;
@@ -228,6 +228,7 @@ public sealed class MainForm : Form
         }) { ShortcutKeys = Keys.F5 });
         view.DropDownItems.Add(new ToolStripSeparator());
         view.DropDownItems.Add(BuildLanguageMenu());
+        view.DropDownItems.Add(BuildThemeMenu());
 
         var help = new ToolStripMenuItem(Strings.MenuHelp);
         help.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuAbout, _icons.Glyph(Icons.Info), (_, _) => ShowAbout()));
@@ -250,8 +251,28 @@ public sealed class MainForm : Form
             {
                 if (_settings.Language == code) return;
                 _settings.Language = code;
-                ReopenForLanguageChange = true;
+                ReopenWindow = true;
                 Close(); // FormClosing saves everything; Program opens the window again
+            };
+            menu.DropDownItems.Add(item);
+        }
+        return menu;
+    }
+
+    /// <summary>View → Appearance: as Windows, light or dark. Picking one reopens the window.</summary>
+    private ToolStripMenuItem BuildThemeMenu()
+    {
+        var menu = new ToolStripMenuItem(Strings.MenuTheme);
+        foreach (var (theme, name) in new (string?, string)[]
+                 { (null, Strings.ThemeSystem), ("light", Strings.ThemeLight), ("dark", Strings.ThemeDark) })
+        {
+            var item = new ToolStripMenuItem(name) { Checked = _settings.Theme == theme };
+            item.Click += (_, _) =>
+            {
+                if (_settings.Theme == theme) return;
+                _settings.Theme = theme;
+                ReopenWindow = true;
+                Close();
             };
             menu.DropDownItems.Add(item);
         }
@@ -340,10 +361,9 @@ public sealed class MainForm : Form
     {
         var strip = new StatusStrip { ImageScalingSize = IconSize, SizingGrip = true };
         _stateLabel.Image = _icons.Dot(SystemColors.GrayText);
-        _stateLabel.BorderSides = ToolStripStatusLabelBorderSides.Right;
-        _firmwareLabel.BorderSides = ToolStripStatusLabelBorderSides.Right;
-        _sizeLabel.BorderSides = ToolStripStatusLabelBorderSides.Left;
-        strip.Items.AddRange([_stateLabel, _firmwareLabel, _messageLabel, _sizeLabel]);
+        // Separators rather than label borders: those are drawn glaring white in dark mode.
+        strip.Items.AddRange([_stateLabel, new ToolStripSeparator(), _firmwareLabel, new ToolStripSeparator(),
+            _messageLabel, new ToolStripSeparator(), _sizeLabel]);
         return strip;
     }
 
@@ -356,6 +376,7 @@ public sealed class MainForm : Form
         };
         var textHolder = new Panel { Dock = DockStyle.Fill, Padding = new Padding(10, 4, 10, 10), BackColor = SystemColors.Window };
         textHolder.Controls.Add(_text);
+        _text.BackColor = SystemColors.Window; // dark mode gives text boxes their own shade; keep the column one colour
         _split.Panel1.BackColor = SystemColors.Window;
         _split.Panel1.Controls.Add(textHolder);
         _split.Panel1.Controls.Add(header);
@@ -744,7 +765,7 @@ public sealed class MainForm : Form
         FormClosing += (_, e) =>
         {
             // A label that is not a file yet is kept as the session, so only files are asked about.
-            if (!ReopenForLanguageChange && IsModified)
+            if (!ReopenWindow && IsModified)
             {
                 var answer = MessageBox.Show(this, string.Format(Strings.SaveChangesText, DocumentName), Strings.AppTitle,
                     MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);

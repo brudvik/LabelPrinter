@@ -323,4 +323,16 @@ at the edges</value>
   <data name="PrintTimeout" xml:space="preserve">
     <value>The printer stopped receiving data. Check that it is switched on and try again.</value>
   </data>
+  <data name="MenuTheme" xml:space="preserve">
+    <value>&amp;Appearance</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>&amp;System default</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>&amp;Light</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>&amp;Dark</value>
+  </data>
 </root>
