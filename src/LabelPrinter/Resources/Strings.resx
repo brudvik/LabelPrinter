@@ -501,4 +501,35 @@ Type {{ and }} for ordinary braces.</value>
   <data name="ConfirmManyText" xml:space="preserve">
     <value>{0} labels will be printed. Continue?</value>
   </data>
+  <data name="PictureHeader" xml:space="preserve">
+    <value>Picture</value>
+  </data>
+  <data name="PictureOpen" xml:space="preserve">
+    <value>Choose picture…</value>
+  </data>
+  <data name="PictureRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="PictureNone" xml:space="preserve">
+    <value>No picture. Add a logo or photo; it is printed in black and white.</value>
+  </data>
+  <data name="PictureInfo" xml:space="preserve">
+    <value>{0} × {1} pixels</value>
+  </data>
+  <data name="PictureDither" xml:space="preserve">
+    <value>Shades of grey as dots (photos)</value>
+  </data>
+  <data name="PictureDitherTip" xml:space="preserve">
+    <value>On: grey becomes a pattern of dots, good for photos.
+Off: sharp black and white, good for logos and drawings.</value>
+  </data>
+  <data name="PictureFilter" xml:space="preserve">
+    <value>Pictures (*.png;*.jpg;*.jpeg;*.bmp;*.gif)|*.png;*.jpg;*.jpeg;*.bmp;*.gif|All files (*.*)|*.*</value>
+  </data>
+  <data name="PictureOpenFailed" xml:space="preserve">
+    <value>Could not open the picture</value>
+  </data>
+  <data name="PictureNotAPicture" xml:space="preserve">
+    <value>The file is not a picture this program can read.</value>
+  </data>
 </root>

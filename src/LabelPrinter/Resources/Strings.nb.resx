@@ -501,4 +501,35 @@ Skriv {{ og }} for vanlige klammeparenteser.</value>
   <data name="ConfirmManyText" xml:space="preserve">
     <value>{0} etiketter skal skrives ut. Vil du fortsette?</value>
   </data>
+  <data name="PictureHeader" xml:space="preserve">
+    <value>Bilde</value>
+  </data>
+  <data name="PictureOpen" xml:space="preserve">
+    <value>Velg bilde…</value>
+  </data>
+  <data name="PictureRemove" xml:space="preserve">
+    <value>Fjern</value>
+  </data>
+  <data name="PictureNone" xml:space="preserve">
+    <value>Ingen bilde. Legg til en logo eller et bilde; det skrives ut i svart-hvitt.</value>
+  </data>
+  <data name="PictureInfo" xml:space="preserve">
+    <value>{0} × {1} piksler</value>
+  </data>
+  <data name="PictureDither" xml:space="preserve">
+    <value>Gråtoner som prikker (foto)</value>
+  </data>
+  <data name="PictureDitherTip" xml:space="preserve">
+    <value>På: grått blir et prikkmønster, bra for foto.
+Av: skarpt svart-hvitt, bra for logoer og tegninger.</value>
+  </data>
+  <data name="PictureFilter" xml:space="preserve">
+    <value>Bilder (*.png;*.jpg;*.jpeg;*.bmp;*.gif)|*.png;*.jpg;*.jpeg;*.bmp;*.gif|Alle filer (*.*)|*.*</value>
+  </data>
+  <data name="PictureOpenFailed" xml:space="preserve">
+    <value>Kunne ikke åpne bildet</value>
+  </data>
+  <data name="PictureNotAPicture" xml:space="preserve">
+    <value>Filen er ikke et bilde programmet kan lese.</value>
+  </data>
 </root>

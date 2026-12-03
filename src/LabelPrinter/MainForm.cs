@@ -97,6 +97,13 @@ public sealed class MainForm : Form
     private string? _codeProblemText;             // why the code is not on the label, if it is not
     private TextBox _insertTarget;                // where the Variables menu inserts: the text, or the code field
 
+    // The picture section: a logo or photo, kept as the PNG stored in the .label file and as an image to draw.
+    private string? _pictureData;                 // base64 PNG, as saved; null for none
+    private Image? _picture;                      // _pictureData decoded
+    private readonly CheckBox _pictureDither = new() { AutoSize = true, Checked = true, Margin = new Padding(0, 4, 0, 0) };
+    private readonly Label _pictureInfo = new() { AutoSize = true, Margin = new Padding(0, 4, 0, 0) };
+    private readonly Button _pictureRemove = new() { AutoSize = true };
+
     // The list section: a CSV file to print one label per row from.
     private LabelData? _data;                     // the list, if one is open and could be read
     private string? _dataFile;                    // its file (kept even if it could not be read, to show why)
@@ -500,6 +507,104 @@ public sealed class MainForm : Form
     }
 
     /// <summary>
+    /// The picture section under the code: choose or remove a logo or photo, and how it becomes black and white.
+    /// </summary>
+    private Control BuildPictureSection()
+    {
+        var section = new TableLayoutPanel
+        {
+            Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 1,
+            Padding = new Padding(10, 0, 10, 4), BackColor = SystemColors.Window,
+        };
+        section.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        section.Controls.Add(new Label
+        {
+            Text = Strings.PictureHeader, AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(0, 4, 0, 4),
+        });
+
+        var open = new Button { Text = Strings.PictureOpen, AutoSize = true, Margin = new Padding(0, 0, 6, 0) };
+        open.Click += (_, _) => ChoosePicture();
+        _pictureRemove.Text = Strings.PictureRemove;
+        _pictureRemove.Margin = Padding.Empty;
+        _pictureRemove.Click += (_, _) => SetPicture(null);
+        var buttons = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+        buttons.Controls.AddRange([open, _pictureRemove]);
+        section.Controls.Add(buttons);
+
+        _pictureDither.Text = Strings.PictureDither;
+        new ToolTip().SetToolTip(_pictureDither, Strings.PictureDitherTip);
+        section.Controls.Add(_pictureDither);
+
+        _pictureInfo.ForeColor = SystemColors.GrayText;
+        section.Controls.Add(_pictureInfo);
+        section.Resize += (_, _) => _pictureInfo.MaximumSize = new Size(Math.Max(50, section.ClientSize.Width - section.Padding.Horizontal), 0);
+        UpdatePictureSection();
+        return section;
+    }
+
+    /// <summary>Lets the user pick a picture file; it is shrunk and kept in the label.</summary>
+    private void ChoosePicture()
+    {
+        using var dlg = new OpenFileDialog
+        {
+            Filter = Strings.PictureFilter,
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
+        };
+        if (dlg.ShowDialog(this) != DialogResult.OK) return;
+        try
+        {
+            SetPicture(Convert.ToBase64String(ImageDithering.ForLabel(dlg.FileName)));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            MessageDialog.Error(this, ex.Message, Strings.PictureOpenFailed);
+        }
+        catch (Exception ex) when (ex is ArgumentException or OutOfMemoryException or System.Runtime.InteropServices.ExternalException)
+        {
+            // GDI+ reports a file it cannot decode as one of these, without a useful message.
+            MessageDialog.Error(this, Strings.PictureNotAPicture, Strings.PictureOpenFailed);
+        }
+    }
+
+    /// <summary>
+    /// Uses this picture (base64 PNG; null removes it). A stored picture that cannot be decoded is dropped,
+    /// so a damaged file still opens.
+    /// </summary>
+    private void SetPicture(string? data)
+    {
+        // The old picture is left to the garbage collector, not disposed: a print running in the
+        // background may still be drawing it.
+        _picture = null;
+        _pictureData = null;
+        if (data is not null)
+        {
+            try
+            {
+                // Image.FromStream needs its stream for the image's lifetime; a Bitmap copy does not.
+                using var stream = new MemoryStream(Convert.FromBase64String(data));
+                using var decoded = Image.FromStream(stream);
+                _picture = new Bitmap(decoded);
+                _pictureData = data;
+            }
+            catch (Exception ex) when (ex is FormatException or ArgumentException) { }
+        }
+        UpdatePictureSection();
+        if (!_loading)
+        {
+            UpdatePreview();
+            UpdateTitle();
+        }
+    }
+
+    /// <summary>Shows whether there is a picture, and its size.</summary>
+    private void UpdatePictureSection()
+    {
+        _pictureRemove.Enabled = _picture is not null;
+        _pictureDither.Enabled = _picture is not null;
+        _pictureInfo.Text = _picture is null ? Strings.PictureNone : string.Format(Strings.PictureInfo, _picture.Width, _picture.Height);
+    }
+
+    /// <summary>
     /// The list section at the bottom of the text column: open or remove a CSV list, what it holds,
     /// and arrows to page through its rows in the preview.
     /// </summary>
@@ -650,10 +755,11 @@ public sealed class MainForm : Form
         textHolder.Controls.Add(_text);
         _text.BackColor = SystemColors.Window; // dark mode gives text boxes their own shade; keep the column one colour
         _split.Panel1.BackColor = SystemColors.Window;
-        // Docking order: the filling text first, then the code and list sections (the list lowest),
+        // Docking order: the filling text first, then the code, picture and list sections (the list lowest),
         // then the header on top.
         _split.Panel1.Controls.Add(textHolder);
         _split.Panel1.Controls.Add(BuildCodeSection());
+        _split.Panel1.Controls.Add(BuildPictureSection());
         _split.Panel1.Controls.Add(BuildDataSection());
         _split.Panel1.Controls.Add(header);
         _split.Panel1MinSize = 180;
@@ -794,6 +900,8 @@ public sealed class MainForm : Form
         CodeData = _codeData.Text.Trim(),
         CounterNext = (int)_counterStart.Value,
         DataFile = _dataFile,
+        Picture = _pictureData,
+        PictureDither = _pictureDither.Checked,
     };
 
     /// <summary>Shows a label in the window. Returns a warning if something could not be used as saved.</summary>
@@ -830,6 +938,8 @@ public sealed class MainForm : Form
             UpdateCodeField();
             _counterStart.Value = Clamp(d.CounterNext, _counterStart);
             SetDataFile(LabelDocument.ResolveDataFile(d.DataFile, labelPath));
+            SetPicture(d.Picture);
+            _pictureDither.Checked = d.PictureDither;
             _hAlign.Select(d.HAlign, notify: false);
             _vAlign.Select(d.VAlign, notify: false);
             _text.Text = LabelDocument.ForTextBox(d.Text);
@@ -1022,6 +1132,7 @@ public sealed class MainForm : Form
         _codeType.SelectedIndexChanged += (_, _) => { UpdateCodeField(); Changed(); };
         _codeData.TextChanged += (_, _) => Changed();
         _counterStart.ValueChanged += (_, _) => Changed();
+        _pictureDither.CheckedChanged += (_, _) => Changed();
         _text.Enter += (_, _) => _insertTarget = _text;
         _codeData.Enter += (_, _) => _insertTarget = _codeData;
         _font.SelectedIndexChanged += (_, _) => Changed();
@@ -1123,7 +1234,9 @@ public sealed class MainForm : Form
         Invert: _invert.Checked,
         Rotate90: _rotate.Checked,
         CodeType: SelectedCodeType,
-        CodeData: _codeData.Text);
+        CodeData: _codeData.Text,
+        Picture: _picture,
+        Dither: _pictureDither.Checked);
 
     // ---------- preview ----------
 
