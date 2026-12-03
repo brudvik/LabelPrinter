@@ -260,4 +260,61 @@ Settings: {1}</value>
     <value>Read the numbers
 at the edges</value>
   </data>
+  <data name="MenuOpen" xml:space="preserve">
+    <value>&amp;Open …</value>
+  </data>
+  <data name="MenuSave" xml:space="preserve">
+    <value>&amp;Save</value>
+  </data>
+  <data name="MenuSaveAs" xml:space="preserve">
+    <value>Save &amp;as …</value>
+  </data>
+  <data name="MenuRecent" xml:space="preserve">
+    <value>Recent &amp;files</value>
+  </data>
+  <data name="MenuClearRecent" xml:space="preserve">
+    <value>&amp;Clear list</value>
+  </data>
+  <data name="RecentEmpty" xml:space="preserve">
+    <value>(none)</value>
+  </data>
+  <data name="NewTip" xml:space="preserve">
+    <value>New label (Ctrl+N)</value>
+  </data>
+  <data name="OpenTip" xml:space="preserve">
+    <value>Open (Ctrl+O)</value>
+  </data>
+  <data name="SaveTip" xml:space="preserve">
+    <value>Save (Ctrl+S)</value>
+  </data>
+  <data name="FileFilter" xml:space="preserve">
+    <value>Labels (*.label)|*.label|All files (*.*)|*.*</value>
+  </data>
+  <data name="Untitled" xml:space="preserve">
+    <value>Untitled</value>
+  </data>
+  <data name="SaveChangesText" xml:space="preserve">
+    <value>Do you want to save the changes to {0}?</value>
+  </data>
+  <data name="OpenFailed" xml:space="preserve">
+    <value>Could not open the label</value>
+  </data>
+  <data name="SaveFailed" xml:space="preserve">
+    <value>Could not save the label</value>
+  </data>
+  <data name="FileNotFound" xml:space="preserve">
+    <value>The file {0} no longer exists. It has been removed from the list.</value>
+  </data>
+  <data name="FontMissing" xml:space="preserve">
+    <value>The font “{0}” is not installed on this PC, so {1} is used.</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Saved {0}.</value>
+  </data>
+  <data name="Opened" xml:space="preserve">
+    <value>Opened {0}.</value>
+  </data>
+  <data name="InvalidLabelFile" xml:space="preserve">
+    <value>The file is not a label file, or it is damaged.</value>
+  </data>
 </root>

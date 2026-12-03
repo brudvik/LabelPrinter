@@ -4,6 +4,7 @@ A Windows app for printing labels on the **M110S / BT-M110** thermal label print
 (sold by Clas Ohlson as *Etikettskriver Bluetooth BT-M110*). Norwegian and English user interface.
 
 - Text labels with any installed font, automatic sizing, alignment, border, rotation and inversion
+- Save and open labels as `.label` files (readable JSON), recent files, drag and drop
 - Preview that matches the printout, with an optional view of the printer's actual dots
 - Live printer status over USB: on/off, battery, labels loaded, lid open, firmware
 - Labels narrower than the 48 mm print head are placed where the cassette holds them

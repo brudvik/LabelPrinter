@@ -121,8 +121,15 @@ public sealed class MainForm : Form
     private readonly SemaphoreSlim _usb = new(1, 1);   // one conversation with the printer at a time
     private DateTime _quietUntil = DateTime.MinValue;   // no status queries while a job is being sent
 
-    public MainForm()
+    private string? _currentFile;                // the .label file on screen, if any
+    private LabelDocument? _savedDocument;       // that file's content as last opened or saved
+    private bool _discardOnClose;                // "don't save" was chosen when closing
+    private readonly string? _openAtStart;       // a file given on the command line
+    private readonly ToolStripMenuItem _recentMenu = new();
+
+    public MainForm(string? openAtStart = null)
     {
+        _openAtStart = openAtStart;
         Text = Strings.AppTitle;
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(1180, 720);
@@ -170,6 +177,7 @@ public sealed class MainForm : Form
 
         _loading = false;
         ApplySizeChoice();
+        UpdateTitle();
     }
 
     // ---------- building the window ----------
@@ -179,8 +187,19 @@ public sealed class MainForm : Form
         var menu = new MenuStrip { ImageScalingSize = IconSize };
 
         var file = new ToolStripMenuItem(Strings.MenuFile);
-        file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuNewLabel, _icons.Glyph(Icons.NewDoc), (_, _) => { _text.Clear(); _text.Focus(); })
+        file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuNewLabel, _icons.Glyph(Icons.NewDoc), (_, _) => NewLabel())
             { ShortcutKeys = Keys.Control | Keys.N });
+        file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuOpen, _icons.Glyph(Icons.Open), (_, _) => OpenLabel())
+            { ShortcutKeys = Keys.Control | Keys.O });
+        file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuSave, _icons.Glyph(Icons.Save), (_, _) => Save())
+            { ShortcutKeys = Keys.Control | Keys.S });
+        file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuSaveAs, null, (_, _) => SaveAs())
+            { ShortcutKeys = Keys.Control | Keys.Shift | Keys.S });
+        _recentMenu.Text = Strings.MenuRecent;
+        _recentMenu.Image = _icons.Glyph(Icons.History);
+        _recentMenu.DropDown.ShowItemToolTips = true;
+        file.DropDownItems.Add(_recentMenu);
+        RebuildRecentMenu();
         file.DropDownItems.Add(new ToolStripSeparator());
         file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuPrint, _icons.Glyph(Icons.Print), async (_, _) => await PrintClicked())
             { ShortcutKeys = Keys.Control | Keys.P });
@@ -264,6 +283,16 @@ public sealed class MainForm : Form
             new ToolStripLabel("mm"),
         ]);
 
+        ToolStripButton IconButton(char glyph, string tip, Action click)
+        {
+            var b = new ToolStripButton(tip, _icons.Glyph(glyph)) { DisplayStyle = ToolStripItemDisplayStyle.Image, ToolTipText = tip };
+            b.Click += (_, _) => click();
+            return b;
+        }
+        bar.Items.Add(IconButton(Icons.NewDoc, Strings.NewTip, NewLabel));
+        bar.Items.Add(IconButton(Icons.Open, Strings.OpenTip, OpenLabel));
+        bar.Items.Add(IconButton(Icons.Save, Strings.SaveTip, () => Save()));
+        bar.Items.Add(new ToolStripSeparator());
         bar.Items.Add(print);
         bar.Items.Add(new ToolStripSeparator());
         bar.Items.Add(new ToolStripLabel(Strings.Printer));
@@ -387,30 +416,8 @@ public sealed class MainForm : Form
         if (p < 0) p = _printer.Items.Cast<string>().ToList().FindIndex(n => n.Contains("M110", StringComparison.OrdinalIgnoreCase));
         _printer.SelectedIndex = p >= 0 ? p : (_printer.Items.Count > 0 ? 0 : -1);
 
-        // Custom size is stored as "custom", so it is found whatever the language.
-        var size = _size.Items.Cast<SizeChoice>().FirstOrDefault(c => s.LabelSize == (c.IsCustom ? "custom" : c.Name));
-        _size.SelectedItem = size ?? _size.Items[0];
-        _widthMm.Value = Math.Clamp(s.CustomWidthMm, _widthMm.Minimum, _widthMm.Maximum);
-        _heightMm.Value = Math.Clamp(s.CustomHeightMm, _heightMm.Minimum, _heightMm.Maximum);
-
-        int f = _font.Items.IndexOf(s.FontFamily);
-        if (f < 0) f = _font.Items.IndexOf("Arial");
-        _font.SelectedIndex = Math.Max(0, f);
-        _fontSize.Value = Math.Clamp(s.FontSizePt, _fontSize.Minimum, _fontSize.Maximum);
-        _padding.Value = Math.Clamp(s.PaddingMm, _padding.Minimum, _padding.Maximum);
-        _offsetX.Value = Math.Clamp(s.LabelOffsetMm, _offsetX.Minimum, _offsetX.Maximum);
-
-        _autoFit.Checked = s.AutoFit;
-        _bold.Checked = s.Bold;
-        _border.Checked = s.Border;
-        _rotate.Checked = s.Rotate90;
-        _invert.Checked = s.Invert;
+        _offsetX.Value = Clamp(s.LabelOffsetMm, _offsetX);
         _showDots.Checked = s.ShowDots;
-        _hAlign.Select(s.HAlign, notify: false);
-        _vAlign.Select(s.VAlign, notify: false);
-
-        string? saved = Localization.IsSampleText(s.Text?.Replace("\r\n", "\n")) ? null : s.Text;
-        _text.Text = (saved ?? Strings.SampleText).Replace("\r\n", "\n").Replace("\n", "\r\n");
 
         if (s.WindowBounds is [int x, int y, int w, int h]
             && new Rectangle(x, y, w, h) is var b
@@ -420,33 +427,31 @@ public sealed class MainForm : Form
             Bounds = b;
         }
         if (s.WindowMaximized) WindowState = FormWindowState.Maximized;
-        _text.SelectionStart = _text.TextLength;
         _split.SplitterDistance = Math.Clamp(s.SplitterDistance, 180, 600);
-        _fontSize.Enabled = !_autoFit.Checked;
+
+        // The label from last time, still tied to its file if it had one.
+        // An untouched sample text is replaced by the sample in the current language.
+        var session = s.Session ?? new LabelDocument { Text = Strings.SampleText };
+        if (Localization.IsSampleText(session.Text))
+            session = session with { Text = Strings.SampleText };
+        ApplyDocument(session);
+
+        if (s.CurrentFile is string file && File.Exists(file))
+        {
+            _currentFile = file;
+            try { _savedDocument = LabelDocument.Load(file); }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { _savedDocument = null; }
+        }
     }
 
     private void SaveSettings()
     {
         var s = _settings;
         s.Printer = _printer.SelectedItem as string;
-        s.LabelSize = _size.SelectedItem is SizeChoice c ? (c.IsCustom ? "custom" : c.Name) : null;
-        s.CustomWidthMm = _widthMm.Value;
-        s.CustomHeightMm = _heightMm.Value;
-        s.FontFamily = _font.SelectedItem as string ?? "Arial";
-        s.FontSizePt = _fontSize.Value;
-        s.AutoFit = _autoFit.Checked;
-        s.Bold = _bold.Checked;
-        s.HAlign = _hAlign.Selected;
-        s.VAlign = _vAlign.Selected;
-        s.PaddingMm = _padding.Value;
-        s.Border = _border.Checked;
-        s.Rotate90 = _rotate.Checked;
-        s.Invert = _invert.Checked;
         s.ShowDots = _showDots.Checked;
         s.LabelOffsetMm = _offsetX.Value;
-        // An untouched sample text is not saved, so it follows the language.
-        string text = _text.Text.Replace("\r\n", "\n");
-        s.Text = Localization.IsSampleText(text) ? null : text;
+        s.Session = _discardOnClose && _savedDocument is not null ? _savedDocument : CurrentDocument();
+        s.CurrentFile = _currentFile;
         s.SplitterDistance = _split.SplitterDistance;
         s.WindowMaximized = WindowState == FormWindowState.Maximized;
         var wb = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
@@ -454,9 +459,246 @@ public sealed class MainForm : Form
         s.Save();
     }
 
+    private static decimal Clamp(decimal value, NumericUpDown n) => Math.Clamp(value, n.Minimum, n.Maximum);
+
+    /// <summary>How a size choice is stored: preset name, or "custom" whatever the language.</summary>
+    private static string SizeKey(SizeChoice c) => c.IsCustom ? LabelDocument.CustomSize : c.Name;
+
+    /// <summary>The label as the window shows it now.</summary>
+    private LabelDocument CurrentDocument() => new()
+    {
+        LabelSize = _size.SelectedItem is SizeChoice c ? SizeKey(c) : new LabelDocument().LabelSize,
+        WidthMm = _widthMm.Value,
+        HeightMm = _heightMm.Value,
+        Text = LabelDocument.NormalizeText(_text.Text),
+        FontFamily = _font.SelectedItem as string ?? "Arial",
+        FontSizePt = _fontSize.Value,
+        AutoFit = _autoFit.Checked,
+        Bold = _bold.Checked,
+        HAlign = _hAlign.Selected,
+        VAlign = _vAlign.Selected,
+        PaddingMm = _padding.Value,
+        Border = _border.Checked,
+        Rotate90 = _rotate.Checked,
+        Invert = _invert.Checked,
+    };
+
+    /// <summary>Shows a label in the window. Returns a warning if something could not be used as saved.</summary>
+    private string? ApplyDocument(LabelDocument d)
+    {
+        string? warning = null;
+        bool wasLoading = _loading;
+        _loading = true;
+        try
+        {
+            var size = _size.Items.Cast<SizeChoice>().FirstOrDefault(c => SizeKey(c) == d.LabelSize);
+            _size.SelectedItem = size ?? _size.Items[0];
+            _widthMm.Value = Clamp(d.WidthMm, _widthMm);
+            _heightMm.Value = Clamp(d.HeightMm, _heightMm);
+
+            int f = _font.Items.IndexOf(d.FontFamily);
+            if (f < 0)
+            {
+                f = Math.Max(0, _font.Items.IndexOf("Arial"));
+                warning = string.Format(Strings.FontMissing, d.FontFamily, _font.Items[f]);
+            }
+            _font.SelectedIndex = f;
+            _fontSize.Value = Clamp(d.FontSizePt, _fontSize);
+            _padding.Value = Clamp(d.PaddingMm, _padding);
+            _autoFit.Checked = d.AutoFit;
+            _bold.Checked = d.Bold;
+            _border.Checked = d.Border;
+            _rotate.Checked = d.Rotate90;
+            _invert.Checked = d.Invert;
+            _hAlign.Select(d.HAlign, notify: false);
+            _vAlign.Select(d.VAlign, notify: false);
+            _text.Text = LabelDocument.ForTextBox(d.Text);
+            _text.SelectionStart = _text.TextLength;
+            _fontSize.Enabled = !_autoFit.Checked;
+        }
+        finally
+        {
+            _loading = wasLoading;
+        }
+        if (!_loading) ApplySizeChoice(); // also redraws the preview
+        return warning;
+    }
+
+    // ---------- files ----------
+
+    private bool IsModified => _currentFile is not null && _savedDocument != CurrentDocument();
+
+    private string DocumentName => _currentFile is null ? Strings.Untitled : Path.GetFileNameWithoutExtension(_currentFile);
+
+    private void UpdateTitle() =>
+        Text = $"{DocumentName}{(IsModified ? " *" : "")} – {Strings.AppTitle}";
+
+    /// <summary>
+    /// Before replacing the label: offers to save unsaved work. Returns false if the user cancelled.
+    /// A label that is not a file yet counts as unsaved once it has text of its own.
+    /// </summary>
+    private bool ConfirmDiscard()
+    {
+        bool unsaved = _currentFile is null
+            ? !string.IsNullOrWhiteSpace(_text.Text) && !Localization.IsSampleText(_text.Text)
+            : IsModified;
+        if (!unsaved) return true;
+
+        var answer = MessageBox.Show(this, string.Format(Strings.SaveChangesText, DocumentName), Strings.AppTitle,
+            MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+        return answer switch
+        {
+            DialogResult.Yes => Save(),
+            DialogResult.No => true,
+            _ => false,
+        };
+    }
+
+    /// <summary>A new, empty label with the same size and formatting.</summary>
+    private void NewLabel()
+    {
+        if (!ConfirmDiscard()) return;
+        _currentFile = null;
+        _savedDocument = null;
+        _text.Clear();
+        UpdateTitle();
+        _text.Focus();
+    }
+
+    private void OpenLabel()
+    {
+        if (!ConfirmDiscard()) return;
+        using var dlg = new OpenFileDialog { Filter = Strings.FileFilter, InitialDirectory = SuggestedFolder() };
+        if (dlg.ShowDialog(this) == DialogResult.OK)
+            OpenFile(dlg.FileName);
+    }
+
+    /// <summary>Opens a label file. Call ConfirmDiscard first.</summary>
+    private void OpenFile(string path)
+    {
+        if (!File.Exists(path))
+        {
+            _settings.RecentFiles.RemoveAll(f => string.Equals(f, path, StringComparison.OrdinalIgnoreCase));
+            RebuildRecentMenu();
+            MessageBox.Show(this, string.Format(Strings.FileNotFound, path), Strings.OpenFailed,
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        LabelDocument doc;
+        try
+        {
+            doc = LabelDocument.Load(path);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(this, ex.Message, Strings.OpenFailed, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+
+        string? warning = ApplyDocument(doc);
+        _currentFile = path;
+        _savedDocument = CurrentDocument(); // as shown, e.g. after a missing font was replaced
+        _settings.AddRecentFile(path);
+        RebuildRecentMenu();
+        UpdateTitle();
+        _messageLabel.Text = warning ?? string.Format(Strings.Opened, Path.GetFileName(path));
+    }
+
+    private bool Save() => _currentFile is null ? SaveAs() : SaveTo(_currentFile);
+
+    private bool SaveAs()
+    {
+        using var dlg = new SaveFileDialog
+        {
+            Filter = Strings.FileFilter,
+            DefaultExt = LabelDocument.FileExtension.TrimStart('.'),
+            AddExtension = true,
+            InitialDirectory = SuggestedFolder(),
+            FileName = _currentFile is null ? SuggestedFileName() : Path.GetFileName(_currentFile),
+        };
+        return dlg.ShowDialog(this) == DialogResult.OK && SaveTo(dlg.FileName);
+    }
+
+    private bool SaveTo(string path)
+    {
+        try
+        {
+            var doc = CurrentDocument();
+            doc.Save(path);
+            _currentFile = path;
+            _savedDocument = doc;
+            _settings.AddRecentFile(path);
+            RebuildRecentMenu();
+            UpdateTitle();
+            _messageLabel.Text = string.Format(Strings.Saved, Path.GetFileName(path));
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(this, ex.Message, Strings.SaveFailed, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return false;
+        }
+    }
+
+    /// <summary>The first line of the text, made safe as a file name.</summary>
+    private string SuggestedFileName()
+    {
+        string first = LabelDocument.NormalizeText(_text.Text).Split((char)10)[0].Trim();
+        foreach (char c in Path.GetInvalidFileNameChars())
+            first = first.Replace(c.ToString(), "");
+        if (first.Length > 40) first = first[..40].Trim();
+        return first.Length > 0 ? first : Strings.Untitled;
+    }
+
+    private string SuggestedFolder()
+    {
+        string? recent = _currentFile ?? _settings.RecentFiles.FirstOrDefault();
+        string? folder = recent is null ? null : Path.GetDirectoryName(recent);
+        return folder is not null && Directory.Exists(folder)
+            ? folder
+            : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+    }
+
+    private void RebuildRecentMenu()
+    {
+        _recentMenu.DropDownItems.Clear();
+        var files = _settings.RecentFiles;
+        if (files.Count == 0)
+        {
+            _recentMenu.DropDownItems.Add(new ToolStripMenuItem(Strings.RecentEmpty) { Enabled = false });
+            return;
+        }
+        for (int i = 0; i < files.Count; i++)
+        {
+            string path = files[i];
+            var item = new ToolStripMenuItem($"&{i + 1}  {Path.GetFileNameWithoutExtension(path)}") { ToolTipText = path };
+            item.Click += (_, _) => { if (ConfirmDiscard()) OpenFile(path); };
+            _recentMenu.DropDownItems.Add(item);
+        }
+        _recentMenu.DropDownItems.Add(new ToolStripSeparator());
+        _recentMenu.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuClearRecent, null, (_, _) =>
+        {
+            _settings.RecentFiles.Clear();
+            RebuildRecentMenu();
+        }));
+    }
+
+    /// <summary>The .label file being dragged onto the window, if it is one.</summary>
+    private static string? DraggedLabelFile(DragEventArgs e) =>
+        e.Data?.GetData(DataFormats.FileDrop) is string[] { Length: > 0 } files
+        && files[0].EndsWith(LabelDocument.FileExtension, StringComparison.OrdinalIgnoreCase)
+            ? files[0]
+            : null;
+
     private void WireEvents()
     {
-        void Changed() { if (!_loading) UpdatePreview(); }
+        void Changed()
+        {
+            if (_loading) return;
+            UpdatePreview();
+            UpdateTitle();
+        }
 
         _text.TextChanged += (_, _) => Changed();
         _font.SelectedIndexChanged += (_, _) => Changed();
@@ -468,15 +710,45 @@ public sealed class MainForm : Form
         _vAlign.Changed += Changed;
         _autoFit.Changed += () => { _fontSize.Enabled = !_autoFit.Checked; Changed(); };
         _showDots.Changed += () => _preview.Invalidate();
-        _size.SelectedIndexChanged += (_, _) => { if (!_loading) ApplySizeChoice(); };
+        _size.SelectedIndexChanged += (_, _) => { if (!_loading) { ApplySizeChoice(); UpdateTitle(); } };
         _offsetX.ValueChanged += (_, _) => { if (!_loading) { _settings.LabelOffsetMm = _offsetX.Value; _settings.Save(); } };
 
         _preview.Paint += PaintPreview;
         _preview.Resize += (_, _) => _preview.Invalidate();
 
+        // Drop a .label file anywhere on the window to open it.
+        AllowDrop = _text.AllowDrop = _preview.AllowDrop = true;
+        foreach (var c in new Control[] { this, _text, _preview })
+        {
+            c.DragEnter += (_, e) => e.Effect = DraggedLabelFile(e) is null ? DragDropEffects.None : DragDropEffects.Copy;
+            c.DragDrop += (_, e) => { if (DraggedLabelFile(e) is string f && ConfirmDiscard()) OpenFile(f); };
+        }
+
         _statusTimer.Tick += async (_, _) => await RefreshPrinterState();
-        Shown += async (_, _) => { _text.Focus(); await RefreshPrinterState(); _statusTimer.Start(); };
-        FormClosing += (_, _) => { _statusTimer.Stop(); SaveSettings(); };
+        Shown += async (_, _) =>
+        {
+            _text.Focus();
+            if (_openAtStart is not null && ConfirmDiscard()) OpenFile(_openAtStart);
+            await RefreshPrinterState();
+            _statusTimer.Start();
+        };
+        FormClosing += (_, e) =>
+        {
+            // A label that is not a file yet is kept as the session, so only files are asked about.
+            if (!ReopenForLanguageChange && IsModified)
+            {
+                var answer = MessageBox.Show(this, string.Format(Strings.SaveChangesText, DocumentName), Strings.AppTitle,
+                    MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+                if (answer == DialogResult.Cancel || (answer == DialogResult.Yes && !Save()))
+                {
+                    e.Cancel = true;
+                    return;
+                }
+                _discardOnClose = answer == DialogResult.No;
+            }
+            _statusTimer.Stop();
+            SaveSettings();
+        };
     }
 
     private void ApplySizeChoice()

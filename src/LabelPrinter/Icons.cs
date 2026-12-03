@@ -24,6 +24,9 @@ public sealed class Icons
     public const char Refresh = '\uE72C';
     public const char Info = '\uE946';
     public const char Exit = '\uE7E8';
+    public const char Open = '\uE8E5';
+    public const char Save = '\uE74E';
+    public const char History = '\uE81C';
     public const char NewDoc = '\uE8A5';
 
     private readonly int _size;

@@ -260,4 +260,61 @@ Innstillinger: {1}</value>
     <value>Les av tallene
 ved kantene</value>
   </data>
+  <data name="MenuOpen" xml:space="preserve">
+    <value>&amp;Åpne …</value>
+  </data>
+  <data name="MenuSave" xml:space="preserve">
+    <value>&amp;Lagre</value>
+  </data>
+  <data name="MenuSaveAs" xml:space="preserve">
+    <value>Lagre &amp;som …</value>
+  </data>
+  <data name="MenuRecent" xml:space="preserve">
+    <value>&amp;Nylig brukte</value>
+  </data>
+  <data name="MenuClearRecent" xml:space="preserve">
+    <value>&amp;Tøm listen</value>
+  </data>
+  <data name="RecentEmpty" xml:space="preserve">
+    <value>(ingen)</value>
+  </data>
+  <data name="NewTip" xml:space="preserve">
+    <value>Ny etikett (Ctrl+N)</value>
+  </data>
+  <data name="OpenTip" xml:space="preserve">
+    <value>Åpne (Ctrl+O)</value>
+  </data>
+  <data name="SaveTip" xml:space="preserve">
+    <value>Lagre (Ctrl+S)</value>
+  </data>
+  <data name="FileFilter" xml:space="preserve">
+    <value>Etiketter (*.label)|*.label|Alle filer (*.*)|*.*</value>
+  </data>
+  <data name="Untitled" xml:space="preserve">
+    <value>Uten navn</value>
+  </data>
+  <data name="SaveChangesText" xml:space="preserve">
+    <value>Vil du lagre endringene i {0}?</value>
+  </data>
+  <data name="OpenFailed" xml:space="preserve">
+    <value>Kunne ikke åpne etiketten</value>
+  </data>
+  <data name="SaveFailed" xml:space="preserve">
+    <value>Kunne ikke lagre etiketten</value>
+  </data>
+  <data name="FileNotFound" xml:space="preserve">
+    <value>Filen {0} finnes ikke lenger. Den er fjernet fra listen.</value>
+  </data>
+  <data name="FontMissing" xml:space="preserve">
+    <value>Skriften «{0}» er ikke installert på denne PC-en, så {1} brukes.</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Lagret {0}.</value>
+  </data>
+  <data name="Opened" xml:space="preserve">
+    <value>Åpnet {0}.</value>
+  </data>
+  <data name="InvalidLabelFile" xml:space="preserve">
+    <value>Filen er ikke en etikettfil, eller den er skadet.</value>
+  </data>
 </root>

@@ -1,0 +1,74 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace LabelPrinter;
+
+/// <summary>
+/// Everything that describes one label: what is saved in a .label file and kept between runs.
+/// Printer choice and offset belong to the PC, not to the label, so they are not in here.
+/// A record, so two documents compare equal when every value is the same (used to spot unsaved changes).
+/// </summary>
+public sealed record LabelDocument
+{
+    public const string FileExtension = ".label";
+    public const int CurrentFormatVersion = 1;
+
+    /// <summary>"custom" for a custom size, otherwise a preset such as "40 × 30 mm".</summary>
+    public const string CustomSize = "custom";
+
+    public int FormatVersion { get; init; } = CurrentFormatVersion;
+    public string LabelSize { get; init; } = "40 × 30 mm";
+    public decimal WidthMm { get; init; } = 40;
+    public decimal HeightMm { get; init; } = 30;
+
+    /// <summary>The text, with line breaks as \n.</summary>
+    public string Text { get; init; } = "";
+    public string FontFamily { get; init; } = "Arial";
+    public decimal FontSizePt { get; init; } = 14;
+    public bool AutoFit { get; init; } = true;
+    public bool Bold { get; init; } = true;
+    /// <summary>0 = left, 1 = centre, 2 = right.</summary>
+    public int HAlign { get; init; } = 1;
+    /// <summary>0 = top, 1 = middle, 2 = bottom.</summary>
+    public int VAlign { get; init; } = 1;
+    public decimal PaddingMm { get; init; } = 1.5m;
+    public bool Border { get; init; }
+    public bool Rotate90 { get; init; }
+    public bool Invert { get; init; }
+
+    private static readonly JsonSerializerOptions Json = new()
+    {
+        WriteIndented = true,
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping, // keep æøå readable
+        DefaultIgnoreCondition = JsonIgnoreCondition.Never,
+    };
+
+    /// <summary>Reads a label file.</summary>
+    /// <exception cref="InvalidDataException">The file is not a label file.</exception>
+    public static LabelDocument Load(string path)
+    {
+        try
+        {
+            var doc = JsonSerializer.Deserialize<LabelDocument>(File.ReadAllText(path), Json)
+                ?? throw new InvalidDataException(Strings.InvalidLabelFile);
+            return doc with { Text = NormalizeText(doc.Text) };
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidDataException(Strings.InvalidLabelFile, ex);
+        }
+    }
+
+    /// <summary>Writes the label file, via a temporary file so a failed save never leaves half a file.</summary>
+    public void Save(string path)
+    {
+        string temp = path + ".tmp";
+        File.WriteAllText(temp, JsonSerializer.Serialize(this with { FormatVersion = CurrentFormatVersion }, Json));
+        File.Move(temp, path, overwrite: true);
+    }
+
+    public static string NormalizeText(string? text) => (text ?? "").Replace("\r\n", "\n").Replace('\r', '\n');
+
+    /// <summary>The text with Windows line breaks, as a TextBox wants it.</summary>
+    public static string ForTextBox(string? text) => NormalizeText(text).Replace("\n", "\r\n");
+}
