@@ -14,6 +14,8 @@ namespace LabelPrinter;
 /// <item><term><c>{counter}</c></term><description>a number that goes up by one per copy</description></item>
 /// <item><term><c>{counter:000}</c></term><description>the number in any .NET number format, e.g. 007</description></item>
 /// <item><term><c>{{</c> and <c>}}</c></term><description>a literal { or }</description></item>
+/// <item><term><c>{name}</c>, <c>{Best før}</c></term><description>a column of the list being printed
+/// (see <see cref="LabelData"/>): that row's value, as it is in the file</description></item>
 /// </list>
 /// The names are English in every language, so a label file means the same to everyone; case does not matter.
 /// Dates and numbers are still written the user's way (Norwegian month names, decimal comma).
@@ -38,7 +40,11 @@ public static class LabelVariables
     /// <param name="now">The date and time to use (the same for every copy of one print).</param>
     /// <param name="counter">The number for <c>{counter}</c>: the first copy's number, plus one per copy after it.</param>
     /// <param name="culture">How dates and numbers are written; the user's regional settings by default.</param>
-    public static string Expand(string? text, DateTime now, int counter, CultureInfo? culture = null)
+    /// <param name="fields">The current row of a list, by column name (case ignored). A column wins over a
+    /// built-in variable of the same name, so a list with a "date" column prints its own dates.
+    /// Values go in as they are: a value that looks like a variable is not filled in again.</param>
+    public static string Expand(string? text, DateTime now, int counter, CultureInfo? culture = null,
+        IReadOnlyDictionary<string, string>? fields = null)
     {
         if (string.IsNullOrEmpty(text) || (text.IndexOf('{') < 0 && text.IndexOf('}') < 0))
             return text ?? "";
@@ -63,7 +69,10 @@ public static class LabelVariables
             }
 
             string token = text.Substring(i + 1, end - i - 1);
-            result.Append(TryExpand(token, now, counter, culture) ?? text.Substring(i, end - i + 1));
+            string? value = fields is not null && fields.TryGetValue(token.Trim(), out var field)
+                ? field
+                : TryExpand(token, now, counter, culture);
+            result.Append(value ?? text.Substring(i, end - i + 1));
             i = end;
         }
         return result.ToString();

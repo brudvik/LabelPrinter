@@ -54,4 +54,31 @@ public class LabelVariablesTests
     [InlineData("", false)]
     public void Knows_when_copies_differ(string text, bool expected) =>
         Assert.Equal(expected, LabelVariables.UsesCounter(text));
+
+    private static readonly Dictionary<string, string> Row = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Navn"] = "Blåbærsyltetøy",
+        ["Best før"] = "1. mars",
+        ["date"] = "fra lista",
+        ["notat"] = "{counter}",
+    };
+
+    private static string ExpandRow(string text) => LabelVariables.Expand(text, Now, 1, Norwegian, Row);
+
+    [Theory]
+    [InlineData("{Navn}", "Blåbærsyltetøy")]
+    [InlineData("{navn}", "Blåbærsyltetøy")]                 // case ignored
+    [InlineData("Best før {Best før}", "Best før 1. mars")]   // names may have spaces
+    [InlineData("{ Navn }", "Blåbærsyltetøy")]
+    public void List_columns_are_variables(string text, string expected) => Assert.Equal(expected, ExpandRow(text));
+
+    [Fact]
+    public void A_column_wins_over_a_built_in_variable() => Assert.Equal("fra lista", ExpandRow("{date}"));
+
+    [Fact]
+    public void Values_are_not_filled_in_again() => Assert.Equal("{counter}", ExpandRow("{notat}"));
+
+    [Fact]
+    public void Built_in_variables_still_work_next_to_columns() =>
+        Assert.Equal("Blåbærsyltetøy 14.07.2026", ExpandRow("{Navn} {time:dd.MM.yyyy}"));
 }
