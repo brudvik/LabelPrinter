@@ -32,7 +32,8 @@ public sealed partial class MainForm
                 string file = Path.Combine(dir, parts[0] == "menu" ? $"{prefix}-menu{arg}.png" : $"{prefix}-{parts[0]}.png");
                 switch (parts[0])
                 {
-                    case var m when m.StartsWith("main"): SaveWindow(file); break; // main, main2 … (the window at that point)
+                    case var m when m.StartsWith("main"): SaveWindow(file); break;
+                    case var m when m.StartsWith("status"): SaveStatusBar(file); break; // status, status2 … // main, main2 … (the window at that point)
                     case "wait": await Task.Delay(int.Parse(arg)); break;
                     case "list": SetDataFile(arg); break;
                     case "picture": SetPicture(Convert.ToBase64String(ImageDithering.ForLabel(arg))); break;
@@ -50,6 +51,17 @@ public sealed partial class MainForm
                         break;
                     case "zoom": SetZoom(arg == "fit" ? null : float.Parse(arg, System.Globalization.CultureInfo.InvariantCulture)); break;
                     case "dots": _showDots.Checked = arg != "off"; break;
+                    case "state": // shows a made-up printer state, to see every colour without the printer in that state
+                        _statusTimer.Stop();
+                        ShowState(arg switch
+                        {
+                            "lid" => new PrinterState(PrinterPower.On, 80, PaperOk: false, CoverOpen: true),
+                            "paper" => new PrinterState(PrinterPower.On, 60, PaperOk: false, CoverOpen: false),
+                            "low" => new PrinterState(PrinterPower.On, 9, PaperOk: true, CoverOpen: false),
+                            "off" => new PrinterState(PrinterPower.Off),
+                            _ => new PrinterState(PrinterPower.Unknown),
+                        });
+                        break;
                     case "settings": await CaptureDropDown(_printerSettingsButton!, file); break;
                     case "menu": await CaptureDropDown((ToolStripDropDownItem)MainMenuStrip!.Items[int.Parse(arg)], file); break;
                     default: OnSnapshotStep(parts[0], arg, file); break;
@@ -121,6 +133,21 @@ public sealed partial class MainForm
             g.DrawImage(bar, at.X + frame.X - Left, at.Y + frame.Y - Top);
         }
         bmp.Save(file, System.Drawing.Imaging.ImageFormat.Png);
+    }
+
+    /// <summary>Draws the status bar alone, at twice the size, to check it closely.</summary>
+    private void SaveStatusBar(string file)
+    {
+        var strip = Controls.OfType<StatusStrip>().First();
+        using var bmp = new Bitmap(strip.Width, strip.Height);
+        strip.DrawToBitmap(bmp, new Rectangle(Point.Empty, strip.Size));
+        using var big = new Bitmap(Math.Min(bmp.Width, 700) * 2, bmp.Height * 2);
+        using (var g = Graphics.FromImage(big))
+        {
+            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;
+            g.DrawImage(bmp, new Rectangle(0, 0, big.Width, big.Height), new Rectangle(0, 0, big.Width / 2, bmp.Height), GraphicsUnit.Pixel);
+        }
+        big.Save(file, System.Drawing.Imaging.ImageFormat.Png);
     }
 
     /// <summary>Draws a window (its client area, as the user sees it inside the frame) to a PNG file.</summary>

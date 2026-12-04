@@ -164,8 +164,10 @@ public sealed partial class MainForm : Form
     private readonly Choice _hAlign, _vAlign;
 
     // Status bar
-    private readonly ToolStripStatusLabel _stateLabel = new() { Text = Strings.CheckingPrinter };
-    private readonly ToolStripStatusLabel _firmwareLabel = new() { ForeColor = SystemColors.GrayText };
+    private readonly StatusPill _stateLabel = new() { Text = Strings.PillChecking, ToolTipText = Strings.CheckingPrinter };
+    private readonly ToolStripStatusLabel _connectionLabel = new() { ToolTipText = Strings.ConnTip };
+    private readonly ToolStripStatusLabel _batteryLabel = new() { ToolTipText = Strings.BatteryTip, Visible = false, Margin = new Padding(8, 3, 0, 2) };
+    private readonly ToolStripStatusLabel _firmwareLabel = new() { ForeColor = Theme.TextSecondary };
     private readonly ToolStripStatusLabel _messageLabel = new() { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
 
     // While a print job runs: the commands that start one are disabled and a moving bar shows it is busy.
@@ -181,7 +183,7 @@ public sealed partial class MainForm : Form
     private readonly List<ToolStripItem> _printCommands = [];
     private ToolStripButton _printButton = null!;
     private readonly ToolStripProgressBar _printProgress = new() { Style = ProgressBarStyle.Marquee, Visible = false, MarqueeAnimationSpeed = 30 };
-    private readonly ToolStripStatusLabel _sizeLabel = new() { ForeColor = SystemColors.GrayText };
+    private readonly ToolStripStatusLabel _sizeLabel = new() { ForeColor = Theme.TextSecondary };
 
     // ---------- state ----------
 
@@ -252,6 +254,7 @@ public sealed partial class MainForm : Form
         LoadFonts();
         LoadSizes();
         ApplySettings();
+        UpdateConnectionLabel(); // the printer from last time is chosen now
         ResetUndo(); // the label from last time is where undo starts
         WireEvents();
 
@@ -588,10 +591,18 @@ public sealed partial class MainForm : Form
     private StatusStrip BuildStatusBar()
     {
         var strip = new StatusStrip { ImageScalingSize = IconSize, SizingGrip = false, Font = Font, BackColor = Theme.Surface };
-        _stateLabel.Image = _icons.Dot(SystemColors.GrayText);
-        // Separators rather than label borders: those are drawn glaring white in dark mode.
-        strip.Items.AddRange([_stateLabel, new ToolStripSeparator(), _firmwareLabel, new ToolStripSeparator(),
-            _messageLabel, _printProgress, new ToolStripSeparator(), _sizeLabel]);
+        strip.ShowItemToolTips = true; // the pill's tooltip has the printer's full state
+        // A status bar uses its own system renderer unless told otherwise (in dark mode as well): use the app's.
+        strip.RenderMode = ToolStripRenderMode.ManagerRenderMode;
+        // The fields' own background is the system control colour, a lighter box in dark mode: use the bar's.
+        foreach (var field in new ToolStripItem[] { _connectionLabel, _batteryLabel, _firmwareLabel, _messageLabel, _sizeLabel, _printProgress })
+            field.BackColor = Theme.Surface;
+        strip.Padding = new Padding(Px(6), Px(2), Px(10), Px(2));
+        // State pill, connection and battery together at the left; separators rather than label borders
+        // (those are drawn glaring white in dark mode).
+        strip.Items.AddRange([_stateLabel, _connectionLabel, _batteryLabel, new ToolStripSeparator(), _firmwareLabel,
+            new ToolStripSeparator(), _messageLabel, _printProgress, new ToolStripSeparator(), _sizeLabel]);
+        UpdateConnectionLabel();
         return strip;
     }
 
@@ -1460,6 +1471,7 @@ public sealed partial class MainForm : Form
         _printer.SelectedIndexChanged += async (_, _) =>
         {
             _density.Enabled = PrintsDirect;
+            UpdateConnectionLabel();
             if (_loading) return;
             // Another printer: show its state straight away, not the last one's.
             _firmware = null;
@@ -1613,22 +1625,49 @@ public sealed partial class MainForm : Form
 
     private void ShowState(PrinterState state)
     {
-        var color = state.Power switch
+        // The pill: one short word and a colour; the full description in its tooltip.
+        var (word, color) = state.Power switch
         {
-            PrinterPower.On when state.CoverOpen == true || state.PaperOk == false => Color.DarkOrange,
-            PrinterPower.On => Color.ForestGreen,
-            PrinterPower.Off => Color.Firebrick,
-            _ => SystemColors.GrayText,
+            PrinterPower.On when state.CoverOpen == true => (Strings.PillLidOpen, Theme.Caution),
+            PrinterPower.On when state.PaperOk == false => (Strings.PillNoLabels, Theme.Caution),
+            PrinterPower.On => (Strings.PillReady, Theme.Success),
+            PrinterPower.Off => (Strings.PillOff, Theme.Critical),
+            _ => (Strings.PillUnknown, Theme.TextSecondary),
         };
-        var oldImage = _stateLabel.Image;
-        _stateLabel.Image = _icons.Dot(color);
-        oldImage?.Dispose();
-        _stateLabel.Text = state.ToString();
-        _stateLabel.ForeColor = state.Power == PrinterPower.On && color == Color.ForestGreen ? SystemColors.ControlText : color;
+        _stateLabel.Text = word;
+        _stateLabel.PillColor = color;
+        _stateLabel.ToolTipText = state.ToString();
+
+        // The battery, while the printer is on and says its level: the icon fills with the charge, red when low.
+        _batteryLabel.Visible = state is { Power: PrinterPower.On, BatteryPercent: not null };
+        if (state is { Power: PrinterPower.On, BatteryPercent: int percent })
+        {
+            var oldBattery = _batteryLabel.Image;
+            bool low = percent < 15;
+            _batteryLabel.Image = _icons.Glyph(Icons.Battery(percent), low ? Theme.Critical : Theme.TextSecondary);
+            oldBattery?.Dispose();
+            _batteryLabel.Text = $"{percent} %";
+            _batteryLabel.ForeColor = low ? Theme.Critical : Theme.TextSecondary;
+        }
+        UpdateConnectionLabel();
 
         if (state.Firmware is not null) _firmware = state.Firmware;
         _firmwareLabel.Text = _firmware is null ? "" : string.Format(Strings.FirmwareStatus, _firmware);
         _firmwareLabel.Visible = _firmware is not null;
+    }
+
+    /// <summary>The status bar's connection field: an icon and a word for how the app reaches the printer.</summary>
+    private void UpdateConnectionLabel()
+    {
+        var (glyph, text) = _printer.SelectedItem is BluetoothChoice ? (Icons.Bluetooth, Strings.ConnBluetooth)
+            : _printer.SelectedIndex == 0 ? (Icons.Usb, Strings.ConnUsb)
+            : (Icons.Print, Strings.ConnWindows);
+        if (_connectionLabel.Text == text) return;
+        var old = _connectionLabel.Image;
+        _connectionLabel.Image = _icons.Glyph(glyph, Theme.TextSecondary);
+        old?.Dispose();
+        _connectionLabel.Text = text;
+        _connectionLabel.ForeColor = Theme.TextSecondary;
     }
 
     /// <summary>Checks the printer before sending a job. Returns false if the user should act first.</summary>

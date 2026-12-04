@@ -199,7 +199,12 @@ public sealed class ModernRenderer : ToolStripProfessionalRenderer
 
     protected override void OnRenderLabelBackground(ToolStripItemRenderEventArgs e)
     {
-        // Labels (including status bar fields) sit directly on the surface.
+        // Labels sit directly on the surface.
+    }
+
+    protected override void OnRenderToolStripStatusLabelBackground(ToolStripItemRenderEventArgs e)
+    {
+        // Status bar fields too (the base draws them in the control colour, a lighter box in dark mode).
     }
 
     protected override void OnRenderStatusStripSizingGrip(ToolStripRenderEventArgs e)

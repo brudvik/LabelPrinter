@@ -687,4 +687,37 @@ A printer that is not paired yet must be approved in Windows once.</value>
   <data name="BtNotPairedState" xml:space="preserve">
     <value>Not paired yet</value>
   </data>
+  <data name="PillReady" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="PillLidOpen" xml:space="preserve">
+    <value>Lid open</value>
+  </data>
+  <data name="PillNoLabels" xml:space="preserve">
+    <value>Out of labels</value>
+  </data>
+  <data name="PillOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="PillUnknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="PillChecking" xml:space="preserve">
+    <value>Checking…</value>
+  </data>
+  <data name="ConnUsb" xml:space="preserve">
+    <value>USB</value>
+  </data>
+  <data name="ConnBluetooth" xml:space="preserve">
+    <value>Bluetooth</value>
+  </data>
+  <data name="ConnWindows" xml:space="preserve">
+    <value>Windows driver</value>
+  </data>
+  <data name="ConnTip" xml:space="preserve">
+    <value>How the app reaches the printer</value>
+  </data>
+  <data name="BatteryTip" xml:space="preserve">
+    <value>Printer battery</value>
+  </data>
 </root>

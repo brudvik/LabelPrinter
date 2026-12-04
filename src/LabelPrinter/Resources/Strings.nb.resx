@@ -687,4 +687,37 @@ En skriver som ikke er paret ennå, må godkjennes i Windows én gang.</value>
   <data name="BtNotPairedState" xml:space="preserve">
     <value>Ikke paret ennå</value>
   </data>
+  <data name="PillReady" xml:space="preserve">
+    <value>Klar</value>
+  </data>
+  <data name="PillLidOpen" xml:space="preserve">
+    <value>Lokket er åpent</value>
+  </data>
+  <data name="PillNoLabels" xml:space="preserve">
+    <value>Tom for etiketter</value>
+  </data>
+  <data name="PillOff" xml:space="preserve">
+    <value>Avslått</value>
+  </data>
+  <data name="PillUnknown" xml:space="preserve">
+    <value>Ukjent</value>
+  </data>
+  <data name="PillChecking" xml:space="preserve">
+    <value>Sjekker…</value>
+  </data>
+  <data name="ConnUsb" xml:space="preserve">
+    <value>USB</value>
+  </data>
+  <data name="ConnBluetooth" xml:space="preserve">
+    <value>Bluetooth</value>
+  </data>
+  <data name="ConnWindows" xml:space="preserve">
+    <value>Windows-driver</value>
+  </data>
+  <data name="ConnTip" xml:space="preserve">
+    <value>Hvordan appen når skriveren</value>
+  </data>
+  <data name="BatteryTip" xml:space="preserve">
+    <value>Skriverens batteri</value>
+  </data>
 </root>
