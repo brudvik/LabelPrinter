@@ -19,7 +19,8 @@ and English. Code, names and comments are in English.
   | `Controls/` | Reusable controls drawn in the app's style (cards, buttons, drop-downs, status pill) |
   | `Dialogs/` | Dialog windows, all based on `AppDialog` |
   | `Theming/` | Colours, fonts, icons, the toolbar/menu renderer, the window frame |
-  | `Labels/` | The label: document, content, variables, rendering, codes, pictures, undo |
+  | `Labels/` | The label: document and its elements, the app's layout, variables, rendering, codes, pictures, undo |
+  | `Canvas/` | Working on the label in the preview: what a click touches, moving, sizing, lining up (no UI code) |
   | `Printing/` | Talking to printers: USB, Bluetooth, Windows driver, status, print runs |
 
   A new area gets a new folder (and a line in this table and in `CodebaseRulesTests`).

@@ -75,6 +75,7 @@ The driver test prints to a file, not to paper, and is skipped on PCs without th
 | `src/LabelPrinter/MainWindow/` | The main window, a partial class with one file per area (menu, toolbars, cards, preview, printing …) |
 | `src/LabelPrinter/Controls/`, `Dialogs/` | Controls drawn in the app's style; dialog windows |
 | `src/LabelPrinter/Theming/` | Colours, fonts and text size for light/dark mode, icons, how toolbars and menus are drawn, the window frame |
+| `src/LabelPrinter/Canvas/` | Working on the label in the preview: what a click touches, moving and sizing, lining up |
 | `src/LabelPrinter/Labels/` | The label: document (.label files) and its elements, the app's own layout, variables, rendering, QR codes and barcodes, pictures, undo |
 | `src/LabelPrinter/Printing/` | Talking to the printer over USB, Bluetooth or a Windows driver; status; print runs |
 | `src/LabelPrinter/Resources/Strings*.resx` | UI text: `Strings.resx` English, `Strings.nb.resx` Norwegian |
