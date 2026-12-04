@@ -37,11 +37,11 @@ public class MotifsTests
         Assert.NotNull(image);
         Assert.Equal(image!.Width, image.Height);
 
-        var content = new LabelDocument { Text = "Til Ola", Picture = Motifs.PictureData("gift"), PictureDither = false }
-            .ToContent(DateTime.Now);
-        using var label = LabelRenderer.Render(40, 30, content, out var problem);
+        var doc = new LabelDocument().WithMain(new TextElement { Text = "Til Ola" }, null,
+            new PictureElement { Picture = Motifs.PictureData("gift")!, Dither = false });
+        using var label = LabelRenderer.Render(doc.ToScene(DateTime.Now), out var problem);
         Assert.Null(problem);
-        content.Picture?.Dispose();
+        Assert.Single(doc.ToScene(DateTime.Now).Items.OfType<ScenePicture>());
     }
 
     [Theory]
@@ -49,11 +49,11 @@ public class MotifsTests
     [InlineData(true)]
     public void The_preview_draws_a_motif_smoothly_and_as_dark_as_it_prints(bool invert)
     {
-        var content = new LabelDocument { Text = "", Picture = Motifs.PictureData("gift"), PictureDither = false, Invert = invert }
-            .ToContent(DateTime.Now);
-        using var printed = LabelRenderer.Render(40, 30, content);
-        using var preview = LabelRenderer.Render(40, 30, content, LabelRenderer.Dpi * 3, forPrinter: false);
-        content.Picture?.Dispose();
+        var scene = new LabelDocument { Invert = invert }
+            .WithMain(new TextElement(), null, new PictureElement { Picture = Motifs.PictureData("gift")!, Dither = false })
+            .ToScene(DateTime.Now);
+        using var printed = LabelRenderer.Render(scene, out _);
+        using var preview = LabelRenderer.Render(scene, out _, LabelRenderer.Dpi * 3, forPrinter: false);
 
         // Ink where the printer prints: black, or white on an inverted label.
         double ink = Share(printed, v => invert ? v > 128 : v < 128);

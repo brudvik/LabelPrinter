@@ -9,11 +9,8 @@ public sealed class LabelDocumentTests : IDisposable
 
     private string PathFor(string name) => Path.Combine(_dir, name);
 
-    private static LabelDocument Sample() => new()
+    private static readonly TextElement SampleText = new()
     {
-        LabelSize = LabelDocument.CustomSize,
-        WidthMm = 35.5m,
-        HeightMm = 25,
         Text = "Blåbærsyltetøy\n2026",
         FontFamily = "Segoe UI",
         FontSizePt = 22,
@@ -21,15 +18,22 @@ public sealed class LabelDocumentTests : IDisposable
         Bold = false,
         HAlign = 0,
         VAlign = 2,
+    };
+
+    private static readonly CodeElement SampleCode = new() { CodeType = CodeType.QrCode, Data = "https://example.com/syltetøy" };
+
+    private static LabelDocument Sample() => new LabelDocument
+    {
+        LabelSize = LabelDocument.CustomSize,
+        WidthMm = 35.5m,
+        HeightMm = 25,
         PaddingMm = 2.5m,
         Border = true,
         Rotate90 = true,
         Invert = true,
-        CodeType = CodeType.QrCode,
-        CodeData = "https://example.com/syltetøy",
         CounterNext = 42,
         DataFile = @"C:\lister\syltetøy.csv",
-    };
+    }.WithMain(SampleText, SampleCode, null);
 
     [Fact]
     public void Saved_label_reads_back_identical()
@@ -48,8 +52,9 @@ public sealed class LabelDocumentTests : IDisposable
 
         string json = File.ReadAllText(path);
         Assert.Contains("Blåbærsyltetøy", json);           // not escaped as \u00e5
-        Assert.Contains("\"FormatVersion\": 1", json);
+        Assert.Contains("\"FormatVersion\": 2", json);
         Assert.Contains("\"CodeType\": \"QrCode\"", json);  // by name, not a number
+        Assert.Contains("\"Kind\": \"Text\"", json);
     }
 
     [Fact]
@@ -66,8 +71,8 @@ public sealed class LabelDocumentTests : IDisposable
     public void Any_change_makes_documents_differ()
     {
         Assert.Equal(Sample(), Sample());
-        Assert.NotEqual(Sample(), Sample() with { Text = "Jordbær" });
-        Assert.NotEqual(Sample(), Sample() with { Bold = true });
+        Assert.NotEqual(Sample(), Sample().WithMain(SampleText with { Text = "Jordbær" }, SampleCode, null));
+        Assert.NotEqual(Sample(), Sample().WithMain(SampleText with { Bold = true }, SampleCode, null));
         Assert.NotEqual(Sample(), Sample() with { PaddingMm = 3 });
     }
 
@@ -85,10 +90,10 @@ public sealed class LabelDocumentTests : IDisposable
         File.WriteAllText(path, """{ "Text": "Bare tekst" }""");
 
         var doc = LabelDocument.Load(path);
-        Assert.Equal("Bare tekst", doc.Text);
+        Assert.Equal("Bare tekst", doc.MainText!.Text);
         Assert.Equal(new LabelDocument().LabelSize, doc.LabelSize);
-        Assert.True(doc.AutoFit);
-        Assert.Equal(CodeType.None, doc.CodeType);         // files from before codes existed
+        Assert.True(doc.MainText.AutoFit);
+        Assert.Null(doc.MainCode);                          // files from before codes existed
     }
 
     [Theory]
@@ -109,7 +114,7 @@ public sealed class LabelDocumentTests : IDisposable
         string path = PathFor("crlf.label");
         File.WriteAllText(path, """{ "Text": "a\r\nb" }""");
 
-        Assert.Equal("a\nb", LabelDocument.Load(path).Text);
+        Assert.Equal("a\nb", LabelDocument.Load(path).MainText!.Text);
         Assert.Equal("a\r\nb", LabelDocument.ForTextBox("a\nb"));
     }
 

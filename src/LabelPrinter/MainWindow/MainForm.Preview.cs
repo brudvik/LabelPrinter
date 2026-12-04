@@ -215,8 +215,7 @@ public sealed partial class MainForm
             }
             else
             {
-                using var smooth = LabelRenderer.Render((float)_widthMm.Value, (float)_heightMm.Value,
-                    CurrentContent(), LabelRenderer.Dpi * scale, forPrinter: false);
+                using var smooth = LabelRenderer.Render(CurrentScene(out _), out _, LabelRenderer.Dpi * scale, forPrinter: false);
                 g.DrawImage(smooth, new Rectangle(0, 0, w, h), new Rectangle(0, 0, smooth.Width, smooth.Height), GraphicsUnit.Pixel);
             }
         }

@@ -25,46 +25,29 @@ public sealed partial class MainForm
     /// The label as it will print: variables filled in for the given copy's counter, moment and list row
     /// (by default: the previewed row's first copy, now).
     /// </summary>
-    private LabelContent CurrentContent(int? counter = null, DateTime? now = null,
+    /// <param name="codeProblem">Why the code is not on the label when the app arranges it, or null.</param>
+    private LabelScene CurrentScene(out string? codeProblem, int? counter = null, DateTime? now = null,
         IReadOnlyDictionary<string, string>? row = null)
     {
         // The preview shows the row being browsed, numbered as that row's first copy will be.
         int nr = counter ?? (int)_counterStart.Value + _dataRow * (int)_copies.Value;
-        var when = now ?? DateTime.Now;
-        row ??= PreviewRow;
-        return RawContent() with
-        {
-            Text = LabelVariables.Expand(LabelDocument.NormalizeText(_text.Text), when, nr, fields: row),
-            CodeData = LabelVariables.Expand(_codeData.Text, when, nr, fields: row),
-        };
+        return CurrentDocument().ToScene(now ?? DateTime.Now, nr, row ?? PreviewRow, out codeProblem);
     }
 
-    /// <summary>True if the text or the code has {counter}, so every copy is different.</summary>
-    private bool UsesCounter => LabelVariables.UsesCounter(_text.Text) || LabelVariables.UsesCounter(_codeData.Text);
-
-    /// <summary>The label settings as typed, variables not yet filled in.</summary>
-    private LabelContent RawContent() => new(
-        Text: _text.Text.Replace("\r\n", "\n"),
-        FontFamily: _font.SelectedItem as string ?? "Arial",
-        Bold: _bold.Checked,
-        FontSizePt: (float)_fontSize.Value,
-        AutoFit: _autoFit.Checked,
-        HAlign: (StringAlignment)_hAlign.Selected,
-        VAlign: (StringAlignment)_vAlign.Selected,
-        PaddingMm: (float)_padding.Value,
-        Border: _border.Checked,
-        Invert: _invert.Checked,
-        Rotate90: _rotate.Checked,
-        CodeType: SelectedCodeType,
-        CodeData: _codeData.Text,
-        Picture: _picture,
-        Dither: _pictureDither.Checked);
+    /// <summary>True if a text or code on the label has {counter}, so every copy is different.</summary>
+    private bool UsesCounter => CurrentDocument().Elements.Any(e => e switch
+    {
+        TextElement t => LabelVariables.UsesCounter(t.Text),
+        CodeElement c => LabelVariables.UsesCounter(c.Data),
+        _ => false,
+    });
 
     private void UpdatePreview()
     {
         if (_font.SelectedItem is null) return;
         var old = _label;
-        _label = LabelRenderer.Render((float)_widthMm.Value, (float)_heightMm.Value, CurrentContent(), out _codeProblemText);
+        _label = LabelRenderer.Render(CurrentScene(out var layoutProblem), out var drawProblem);
+        _codeProblemText = layoutProblem ?? drawProblem;
         old?.Dispose();
         _counterStart.Enabled = UsesCounter;
         _codeProblem.Text = _codeProblemText ?? "";

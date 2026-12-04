@@ -7,9 +7,10 @@ public class UndoHistoryTests
 
     /// <summary>Text-only changes count as typing, as in the window.</summary>
     private static UndoHistory<LabelDocument> History(LabelDocument start) =>
-        new(start, (a, b) => a with { Text = b.Text } == b);
+        new(start, LabelDocument.DiffersOnlyInTyping);
 
-    private static LabelDocument Doc(string text, bool bold = true) => new() { Text = text, Bold = bold };
+    private static LabelDocument Doc(string text, bool bold = true) =>
+        new LabelDocument().WithMain(new TextElement { Text = text, Bold = bold }, null, null);
 
     [Fact]
     public void Undo_and_redo_walk_back_and_forth()

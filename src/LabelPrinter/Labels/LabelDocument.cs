@@ -7,58 +7,47 @@ namespace LabelPrinter;
 /// Everything that describes one label: what is saved in a .label file and kept between runs.
 /// Printer choice and offset belong to the PC, not to the label, so they are not in here.
 /// A record, so two documents compare equal when every value is the same (used to spot unsaved changes).
+/// <para>
+/// Format 2 (this one) keeps what is on the label as <see cref="Elements"/>; format 1 had one text, one code
+/// and one picture as plain fields, and is read into elements (see LabelDocument.Legacy.cs).
+/// </para>
 /// </summary>
-public sealed record LabelDocument
+public sealed partial record LabelDocument
 {
     public const string FileExtension = ".label";
-    public const int CurrentFormatVersion = 1;
+    public const int CurrentFormatVersion = 2;
 
     /// <summary>"custom" for a custom size, otherwise a preset such as "40 × 30 mm".</summary>
     public const string CustomSize = "custom";
 
-    public int FormatVersion { get; init; } = CurrentFormatVersion;
+    /// <summary>The format the file was written in; a label in memory is always the current format.</summary>
+    public int FormatVersion { get => _formatVersion; init => _formatVersion = value; }
+    private int _formatVersion = CurrentFormatVersion;
     public string LabelSize { get; init; } = "40 × 30 mm";
     public decimal WidthMm { get; init; } = 40;
     public decimal HeightMm { get; init; } = 30;
 
-    /// <summary>The label text, lines separated by a plain newline (LF) whatever the platform.</summary>
-    public string Text { get; init; } = "";
-
-    /// <summary>Font family name. If it is not installed when the file is opened, Arial is used instead.</summary>
-    public string FontFamily { get; init; } = "Arial";
-
-    /// <summary>Font size in points; used only when <see cref="AutoFit"/> is off.</summary>
-    public decimal FontSizePt { get; init; } = 14;
-
-    /// <summary>Make the text as large as fits on the label.</summary>
-    public bool AutoFit { get; init; } = true;
-
-    public bool Bold { get; init; } = true;
-
-    /// <summary>0 = left, 1 = centre, 2 = right.</summary>
-    public int HAlign { get; init; } = 1;
-
-    /// <summary>0 = top, 1 = middle, 2 = bottom.</summary>
-    public int VAlign { get; init; } = 1;
-
-    /// <summary>White margin inside the label edge, in mm.</summary>
+    /// <summary>White margin inside the label edge, in mm: kept free by the automatic layout.</summary>
     public decimal PaddingMm { get; init; } = 1.5m;
 
     /// <summary>A thin line around the label.</summary>
     public bool Border { get; init; }
 
-    /// <summary>Text and code turned a quarter, running along the label.</summary>
-    public bool Rotate90 { get; init; }
-
     /// <summary>White on black.</summary>
     public bool Invert { get; init; }
 
-    /// <summary>A QR code or barcode on the label. Stored by name ("QrCode"), so the file stays readable.</summary>
-    [JsonConverter(typeof(JsonStringEnumConverter<CodeType>))]
-    public CodeType CodeType { get; init; } = CodeType.None;
+    /// <summary>
+    /// The app places the text, code and picture itself (as it always has), until the user moves or sizes
+    /// something on the label; then every element keeps the place it was given.
+    /// </summary>
+    public bool AutoArrange { get; init; } = true;
 
-    /// <summary>What the code holds. Kept when the type is None, so switching back restores it.</summary>
-    public string CodeData { get; init; } = "";
+    /// <summary>With <see cref="AutoArrange"/>: the layout runs along the label, everything turned a quarter.</summary>
+    public bool Rotate90 { get; init; }
+
+    /// <summary>What is on the label, in drawing order. A new label has one empty text.</summary>
+    public ElementList Elements { get => _elements; init => _elements = value; }
+    private ElementList _elements = new([new TextElement()]); // a field, so a label from an older file can be filled in after reading
 
     /// <summary>
     /// The number the next printed label gets for {counter}. Moves on after each print, so numbering carries on
@@ -72,16 +61,6 @@ public sealed record LabelDocument
     /// and its list can be moved or shared together.
     /// </summary>
     public string? DataFile { get; init; }
-
-    /// <summary>
-    /// A logo or photo on the label, as a PNG in base64; null for none. Stored in the file itself, so a label
-    /// can be moved or shared without losing it. Shrunk on import (see <see cref="ImageDithering.ForLabel"/>), so
-    /// files stay small.
-    /// </summary>
-    public string? Picture { get; init; }
-
-    /// <summary>Picture as dot patterns (photos) rather than a plain threshold (logos).</summary>
-    public bool PictureDither { get; init; } = true;
 
     private static readonly JsonSerializerOptions Json = new()
     {
@@ -108,9 +87,8 @@ public sealed record LabelDocument
     {
         try
         {
-            var doc = JsonSerializer.Deserialize<LabelDocument>(File.ReadAllText(path), Json)
+            return JsonSerializer.Deserialize<LabelDocument>(File.ReadAllText(path), Json)
                 ?? throw new InvalidDataException(Strings.InvalidLabelFile);
-            return doc with { Text = NormalizeText(doc.Text) };
         }
         catch (JsonException ex)
         {
@@ -126,29 +104,7 @@ public sealed record LabelDocument
         File.Move(temp, path, overwrite: true);
     }
 
-    /// <summary>
-    /// What the label shows, with the variables filled in for <paramref name="now"/> and the first counter
-    /// number, for drawing it without the window (as the template picker does). A list's columns stay as
-    /// typed ({name}), since no list is open. The caller disposes the picture, if there is one.
-    /// </summary>
-    public LabelContent ToContent(DateTime now) => new(
-        Text: LabelVariables.Expand(NormalizeText(Text), now, CounterNext),
-        FontFamily: FontFamily,
-        Bold: Bold,
-        FontSizePt: (float)FontSizePt,
-        AutoFit: AutoFit,
-        HAlign: (StringAlignment)Math.Clamp(HAlign, 0, 2),
-        VAlign: (StringAlignment)Math.Clamp(VAlign, 0, 2),
-        PaddingMm: (float)PaddingMm,
-        Border: Border,
-        Invert: Invert,
-        Rotate90: Rotate90,
-        CodeType: CodeType,
-        CodeData: LabelVariables.Expand(CodeData, now, CounterNext),
-        Picture: DecodePicture(Picture),
-        Dither: PictureDither);
-
-    /// <summary>The stored picture as an image, or null if there is none or it cannot be read.</summary>
+    /// <summary>A picture stored in a label (base64 PNG) as a new image, or null if it cannot be read. The caller owns it.</summary>
     public static Bitmap? DecodePicture(string? base64)
     {
         if (base64 is null) return null;

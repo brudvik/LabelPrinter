@@ -14,8 +14,6 @@ public sealed partial class TemplateLibrary
     /// <summary>The blank label, then the built-in templates, by group (holidays first; see TemplateLibrary.Holidays.cs).</summary>
     public static IReadOnlyList<LabelTemplate> BuiltIn()
     {
-        // Starting point for each: the defaults of a new label (Arial, bold, as large as fits, centred).
-        var label = new LabelDocument();
         return
         [
             new("builtin:blank", Strings.TplBlank, TemplateCategory.None, Strings.TplBlankDesc, null),
@@ -23,33 +21,42 @@ public sealed partial class TemplateLibrary
             .. HolidayTemplates(),
 
             new("builtin:address", Strings.TplAddress, TemplateCategory.Home, Strings.TplAddressDesc,
-                label with { Text = Lines(Strings.TplAddressText), Bold = false, HAlign = 0 }),
+                Label(Strings.TplAddressText, bold: false, hAlign: 0)),
             new("builtin:wifi", Strings.TplWifi, TemplateCategory.Home, Strings.TplWifiDesc,
-                label with { Text = Lines(Strings.TplWifiText), CodeType = CodeType.QrCode, CodeData = Strings.TplWifiCode }),
+                Label(Strings.TplWifiText, code: new CodeElement { CodeType = CodeType.QrCode, Data = Strings.TplWifiCode })),
 
             new("builtin:freezer", Strings.TplFreezer, TemplateCategory.Kitchen, Strings.TplFreezerDesc,
-                label with { Text = Lines(Strings.TplFreezerText), Border = true }),
+                Label(Strings.TplFreezerText, border: true)),
             new("builtin:jar", Strings.TplJar, TemplateCategory.Kitchen, Strings.TplJarDesc,
-                label with { Text = Lines(Strings.TplJarText) }),
+                Label(Strings.TplJarText)),
 
             new("builtin:folder", Strings.TplFolder, TemplateCategory.Office, Strings.TplFolderDesc,
-                label with { Text = Lines(Strings.TplFolderText) }),
+                Label(Strings.TplFolderText)),
             new("builtin:asset", Strings.TplAsset, TemplateCategory.Office, Strings.TplAssetDesc,
-                label with { Text = Lines(Strings.TplAssetText), CodeType = CodeType.Code128, CodeData = "INV-{counter:0000}" }),
+                Label(Strings.TplAssetText, code: new CodeElement { CodeType = CodeType.Code128, Data = "INV-{counter:0000}" })),
 
             new("builtin:shelf", Strings.TplShelf, TemplateCategory.Storage, Strings.TplShelfDesc,
-                label with { Text = Lines(Strings.TplShelfText) }),
+                Label(Strings.TplShelfText)),
             new("builtin:box", Strings.TplBox, TemplateCategory.Storage, Strings.TplBoxDesc,
-                label with { Text = Lines(Strings.TplBoxText), Border = true }),
+                Label(Strings.TplBoxText, border: true)),
 
             new("builtin:price", Strings.TplPrice, TemplateCategory.Shop, Strings.TplPriceDesc,
-                label with { Text = Lines(Strings.TplPriceText) }),
+                Label(Strings.TplPriceText)),
             new("builtin:product", Strings.TplProduct, TemplateCategory.Shop, Strings.TplProductDesc,
-                label with { Text = Lines(Strings.TplProductText), CodeType = CodeType.Ean13, CodeData = SampleEan }),
+                Label(Strings.TplProductText, code: new CodeElement { CodeType = CodeType.Ean13, Data = SampleEan })),
             new("builtin:list", Strings.TplList, TemplateCategory.Shop, Strings.TplListDesc,
-                label with { Text = Lines(Strings.TplListText) }),
+                Label(Strings.TplListText)),
         ];
     }
+
+    /// <summary>
+    /// A template's label: one text (Arial, as large as fits, centred unless told otherwise), maybe a code
+    /// and a picture, placed by the app. Starts from the defaults of a new label.
+    /// </summary>
+    private static LabelDocument Label(string text, bool bold = true, int hAlign = 1, bool border = false,
+        CodeElement? code = null, PictureElement? picture = null, int counterNext = 1) =>
+        new LabelDocument { Border = border, CounterNext = counterNext }
+            .WithMain(new TextElement { Text = Lines(text), Bold = bold, HAlign = hAlign }, code, picture);
 
     /// <summary>Line breaks as a label stores them (the text files may hold Windows line breaks).</summary>
     private static string Lines(string text) => LabelDocument.NormalizeText(text);

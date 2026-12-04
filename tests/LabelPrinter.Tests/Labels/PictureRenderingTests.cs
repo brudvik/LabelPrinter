@@ -96,7 +96,8 @@ public class PictureRenderingTests
             using (var stored = Image.FromStream(new MemoryStream(png)))
                 Assert.Equal(new Size(ImageDithering.StoredMaxPixels, ImageDithering.StoredMaxPixels), stored.Size);
 
-            var doc = new LabelDocument { Picture = Convert.ToBase64String(png), PictureDither = false };
+            var doc = new LabelDocument().WithMain(new TextElement(), null,
+                new PictureElement { Picture = Convert.ToBase64String(png), Dither = false });
             string labelFile = Path.Combine(dir, "logo.label");
             doc.Save(labelFile);
             Assert.Equal(doc, LabelDocument.Load(labelFile));

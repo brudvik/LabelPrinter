@@ -64,9 +64,9 @@ public sealed partial class MainForm
 
         // The label from last time, still tied to its file if it had one.
         // An untouched sample text is replaced by the sample in the current language.
-        var session = s.Session ?? new LabelDocument { Text = Strings.SampleText };
-        if (Localization.IsSampleText(session.Text))
-            session = session with { Text = Strings.SampleText };
+        var session = s.Session ?? new LabelDocument().WithMain(new TextElement { Text = Strings.SampleText }, null, null);
+        if (session.MainText is { } sample && Localization.IsSampleText(sample.Text))
+            session = session.WithMain(sample with { Text = Strings.SampleText }, session.MainCode, session.MainPicture);
         ApplyDocument(session, s.CurrentFile);
 
         if (s.CurrentFile is string file && File.Exists(file))

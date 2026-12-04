@@ -12,30 +12,41 @@ public sealed partial class MainForm
     private readonly List<ToolStripItem> _undoCommands = [];
     private readonly List<ToolStripItem> _redoCommands = [];
 
+    // The label last shown in the window: its elements (with their boxes) and whether the app arranges them.
+    // The window's controls edit its main text, code and picture; everything else on it is kept as it is.
+    private LabelDocument _arrangement = new();
+
     /// <summary>The label as the window shows it now.</summary>
-    private LabelDocument CurrentDocument() => new()
+    private LabelDocument CurrentDocument()
     {
-        LabelSize = _size.SelectedItem is SizeChoice c ? SizeKey(c) : new LabelDocument().LabelSize,
-        WidthMm = _widthMm.Value,
-        HeightMm = _heightMm.Value,
-        Text = LabelDocument.NormalizeText(_text.Text),
-        FontFamily = _font.SelectedItem as string ?? "Arial",
-        FontSizePt = _fontSize.Value,
-        AutoFit = _autoFit.Checked,
-        Bold = _bold.Checked,
-        HAlign = _hAlign.Selected,
-        VAlign = _vAlign.Selected,
-        PaddingMm = _padding.Value,
-        Border = _border.Checked,
-        Rotate90 = _rotate.Checked,
-        Invert = _invert.Checked,
-        CodeType = SelectedCodeType,
-        CodeData = _codeData.Text.Trim(),
-        CounterNext = (int)_counterStart.Value,
-        DataFile = _dataFile,
-        Picture = _pictureData,
-        PictureDither = _pictureDither.Checked,
-    };
+        var basis = _arrangement with
+        {
+            LabelSize = _size.SelectedItem is SizeChoice c ? SizeKey(c) : new LabelDocument().LabelSize,
+            WidthMm = _widthMm.Value,
+            HeightMm = _heightMm.Value,
+            PaddingMm = _padding.Value,
+            Border = _border.Checked,
+            Rotate90 = _rotate.Checked,
+            Invert = _invert.Checked,
+            CounterNext = (int)_counterStart.Value,
+            DataFile = _dataFile,
+        };
+        var text = (basis.MainText ?? new TextElement()) with
+        {
+            Text = LabelDocument.NormalizeText(_text.Text),
+            FontFamily = _font.SelectedItem as string ?? "Arial",
+            FontSizePt = _fontSize.Value,
+            AutoFit = _autoFit.Checked,
+            Bold = _bold.Checked,
+            HAlign = _hAlign.Selected,
+            VAlign = _vAlign.Selected,
+        };
+        var code = SelectedCodeType == CodeType.None ? null
+            : (basis.MainCode ?? new CodeElement()) with { CodeType = SelectedCodeType, Data = _codeData.Text.Trim() };
+        var picture = _pictureData is null ? null
+            : (basis.MainPicture ?? new PictureElement()) with { Picture = _pictureData, Dither = _pictureDither.Checked };
+        return basis.WithMain(text, code, picture);
+    }
 
     /// <summary>Shows a label in the window. Returns a warning if something could not be used as saved.</summary>
     /// <param name="labelPath">The .label file the document came from, to find a list moved along with it.</param>
@@ -44,6 +55,8 @@ public sealed partial class MainForm
         string? warning = null;
         bool wasLoading = _loading;
         _loading = true;
+        _arrangement = d;
+        var text = d.MainText ?? new TextElement();
         try
         {
             var size = _size.Items.Cast<SizeChoice>().FirstOrDefault(c => SizeKey(c) == d.LabelSize);
@@ -51,33 +64,35 @@ public sealed partial class MainForm
             _widthMm.Value = Clamp(d.WidthMm, _widthMm);
             _heightMm.Value = Clamp(d.HeightMm, _heightMm);
 
-            int f = _font.Items.IndexOf(d.FontFamily);
+            int f = _font.Items.IndexOf(text.FontFamily);
             if (f < 0)
             {
                 f = Math.Max(0, _font.Items.IndexOf("Arial"));
-                warning = string.Format(Strings.FontMissing, d.FontFamily, _font.Items[f]);
+                warning = string.Format(Strings.FontMissing, text.FontFamily, _font.Items[f]);
             }
             _font.SelectedIndex = f;
-            _fontSize.Value = Clamp(d.FontSizePt, _fontSize);
+            _fontSize.Value = Clamp(text.FontSizePt, _fontSize);
             _padding.Value = Clamp(d.PaddingMm, _padding);
-            _autoFit.Checked = d.AutoFit;
-            _bold.Checked = d.Bold;
+            _autoFit.Checked = text.AutoFit;
+            _bold.Checked = text.Bold;
             _border.Checked = d.Border;
             _rotate.Checked = d.Rotate90;
             _invert.Checked = d.Invert;
             // An unknown type (a file from a newer version) shows as no code rather than failing.
             // A QR code holding a Wi-Fi network shows as the Wi-Fi form.
-            bool wifi = d.CodeType == CodeType.QrCode && WifiCode.IsWifi(d.CodeData);
-            _codeType.SelectedItem = _codeType.Items.Cast<CodeChoice>().FirstOrDefault(c => c.Type == d.CodeType && c.Wifi == wifi) ?? _codeType.Items[0];
-            _codeData.Text = d.CodeData;
+            var code = d.MainCode;
+            var codeType = code?.CodeType ?? CodeType.None;
+            bool wifi = codeType == CodeType.QrCode && WifiCode.IsWifi(code!.Data);
+            _codeType.SelectedItem = _codeType.Items.Cast<CodeChoice>().FirstOrDefault(c => c.Type == codeType && c.Wifi == wifi) ?? _codeType.Items[0];
+            _codeData.Text = code?.Data ?? "";
             UpdateCodeField();
             _counterStart.Value = Clamp(d.CounterNext, _counterStart);
             SetDataFile(LabelDocument.ResolveDataFile(d.DataFile, labelPath));
-            SetPicture(d.Picture);
-            _pictureDither.Checked = d.PictureDither;
-            _hAlign.Select(d.HAlign, notify: false);
-            _vAlign.Select(d.VAlign, notify: false);
-            _text.Text = LabelDocument.ForTextBox(d.Text);
+            SetPicture(d.MainPicture?.Picture);
+            _pictureDither.Checked = d.MainPicture?.Dither ?? true;
+            _hAlign.Select(text.HAlign, notify: false);
+            _vAlign.Select(text.VAlign, notify: false);
+            _text.Text = LabelDocument.ForTextBox(text.Text);
             _text.SelectionStart = _text.TextLength;
             _fontSize.Enabled = !_autoFit.Checked;
         }
@@ -118,7 +133,7 @@ public sealed partial class MainForm
         var now = CurrentDocument();
         if (_history is null)
             // Only the text and code typed count as typing, which is merged into one step per word or so.
-            _history = new UndoHistory<LabelDocument>(now, (a, b) => a with { Text = b.Text, CodeData = b.CodeData } == b);
+            _history = new UndoHistory<LabelDocument>(now, LabelDocument.DiffersOnlyInTyping);
         else
             _history.Reset(now);
         UpdateUndoCommands();

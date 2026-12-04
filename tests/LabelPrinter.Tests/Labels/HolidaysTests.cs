@@ -97,7 +97,7 @@ public sealed class HolidaysTests : IDisposable
     public void Holiday_templates_carry_their_motif_as_a_crisp_picture()
     {
         var gift = TemplateLibrary.BuiltIn().Single(t => t.Id == "builtin:giftblank").Document!;
-        Assert.Equal(Motifs.PictureData("gift"), gift.Picture);
-        Assert.False(gift.PictureDither);
+        Assert.Equal(Motifs.PictureData("gift"), gift.MainPicture!.Picture);
+        Assert.False(gift.MainPicture.Dither);
     }
 }

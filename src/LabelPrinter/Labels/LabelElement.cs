@@ -1,0 +1,124 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace LabelPrinter;
+
+/// <summary>
+/// One thing on a label: a text, a code or a picture, in a box in millimetres from the label's top left
+/// corner, turned clockwise about the box's centre. Saved in the .label file by kind ("Kind": "Text").
+/// Variables such as {date} stay as typed; they are filled in when the label is drawn.
+/// </summary>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "Kind")]
+[JsonDerivedType(typeof(TextElement), "Text")]
+[JsonDerivedType(typeof(CodeElement), "Code")]
+[JsonDerivedType(typeof(PictureElement), "Picture")]
+public abstract record LabelElement
+{
+    public decimal X { get; init; }
+    public decimal Y { get; init; }
+    public decimal Width { get; init; }
+    public decimal Height { get; init; }
+
+    /// <summary>Degrees clockwise. A code turns only by whole quarters when drawn, so it scans.</summary>
+    public decimal Rotation { get; init; }
+
+    /// <summary>The box as the renderer takes it.</summary>
+    [JsonIgnore]
+    public RectangleF Bounds => new((float)X, (float)Y, (float)Width, (float)Height);
+
+    /// <summary>The same element in another box (millimetres, rounded to a hundredth of a dot's worth).</summary>
+    public LabelElement Placed(RectangleF bounds, float rotation) => this with
+    {
+        X = Round(bounds.X), Y = Round(bounds.Y), Width = Round(bounds.Width), Height = Round(bounds.Height),
+        Rotation = Round(rotation),
+    };
+
+    // Four decimals: far finer than a printer dot (0.125 mm), and a box made from whole dots reads back to the same dots.
+    private static decimal Round(float value) => Math.Round((decimal)value, 4);
+}
+
+/// <summary>Text in its box, as large as fits or at a fixed size, aligned in the box.</summary>
+public sealed record TextElement : LabelElement
+{
+    /// <summary>Lines separated by a plain newline (LF) whatever the platform.</summary>
+    public string Text { get; init; } = "";
+
+    /// <summary>If it is not installed when the file is opened, Arial is used instead.</summary>
+    public string FontFamily { get; init; } = "Arial";
+
+    /// <summary>Used only when <see cref="AutoFit"/> is off.</summary>
+    public decimal FontSizePt { get; init; } = 14;
+
+    /// <summary>As large as fits in the box.</summary>
+    public bool AutoFit { get; init; } = true;
+
+    public bool Bold { get; init; } = true;
+
+    /// <summary>0 = left, 1 = centre, 2 = right.</summary>
+    public int HAlign { get; init; } = 1;
+
+    /// <summary>0 = top, 1 = middle, 2 = bottom.</summary>
+    public int VAlign { get; init; } = 1;
+}
+
+/// <summary>A QR code or barcode, as large as its box allows on whole printer dots.</summary>
+public sealed record CodeElement : LabelElement
+{
+    /// <summary>Stored by name ("QrCode"), so the file stays readable.</summary>
+    [JsonConverter(typeof(JsonStringEnumConverter<CodeType>))]
+    public CodeType CodeType { get; init; } = CodeType.QrCode;
+
+    /// <summary>What the code holds, e.g. a web address or a product number.</summary>
+    public string Data { get; init; } = "";
+}
+
+/// <summary>
+/// A logo, motif or photo, kept in the file itself as a PNG in base64, so a label can be moved or shared
+/// without losing it. Shrunk on import (see <see cref="ImageDithering.ForLabel"/>), so files stay small.
+/// </summary>
+public sealed record PictureElement : LabelElement
+{
+    public string Picture { get; init; } = "";
+
+    /// <summary>Dot patterns for shading (photos) rather than a plain threshold (logos, motifs).</summary>
+    public bool Dither { get; init; } = true;
+}
+
+/// <summary>
+/// A label's elements in order (later ones on top). Two lists are equal when their elements are, so two
+/// labels compare equal when everything on them is the same (used to spot unsaved changes and for undo).
+/// </summary>
+[JsonConverter(typeof(ElementListConverter))]
+public sealed class ElementList(IEnumerable<LabelElement> elements) : IReadOnlyList<LabelElement>, IEquatable<ElementList>
+{
+    private readonly LabelElement[] _items = [.. elements];
+
+    public static ElementList Empty { get; } = new([]);
+
+    public int Count => _items.Length;
+    public LabelElement this[int index] => _items[index];
+    public IEnumerator<LabelElement> GetEnumerator() => ((IEnumerable<LabelElement>)_items).GetEnumerator();
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => _items.GetEnumerator();
+
+    public bool Equals(ElementList? other) => other is not null && _items.AsSpan().SequenceEqual(other._items);
+    public override bool Equals(object? obj) => Equals(obj as ElementList);
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        foreach (var item in _items) hash.Add(item);
+        return hash.ToHashCode();
+    }
+
+    public static implicit operator ElementList(LabelElement[] elements) => new(elements);
+    public static implicit operator ElementList(List<LabelElement> elements) => new(elements);
+
+    /// <summary>Written and read as a plain JSON array of elements, each with its "Kind".</summary>
+    private sealed class ElementListConverter : JsonConverter<ElementList>
+    {
+        public override ElementList Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+            new(JsonSerializer.Deserialize<LabelElement[]>(ref reader, options) ?? []);
+
+        public override void Write(Utf8JsonWriter writer, ElementList value, JsonSerializerOptions options) =>
+            JsonSerializer.Serialize(writer, value._items, options);
+    }
+}

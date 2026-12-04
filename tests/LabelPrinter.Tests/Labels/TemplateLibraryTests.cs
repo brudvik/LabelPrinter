@@ -37,7 +37,8 @@ public sealed class TemplateLibraryTests : IDisposable
         {
             Assert.False(string.IsNullOrWhiteSpace(t.Name), t.Id);
             Assert.False(string.IsNullOrWhiteSpace(t.Description), t.Id);
-            using var label = LabelRenderer.Render(40, 30, t.Document!.ToContent(DateTime.Now), out var problem);
+            using var label = LabelRenderer.Render(t.DocumentFor("", 40, 30)!.ToScene(DateTime.Now, 1, null, out var layoutProblem), out var problem);
+            problem ??= layoutProblem;
             Assert.True(problem is null, $"{code} {t.Id}: {problem}");
         }
     }
@@ -52,16 +53,16 @@ public sealed class TemplateLibraryTests : IDisposable
 
         Assert.Equal("Freezer label", english.Name);
         Assert.Equal("Frysemerke", norwegian.Name);
-        Assert.StartsWith("Kjøttdeig\n", norwegian.Document!.Text);
+        Assert.StartsWith("Kjøttdeig\n", norwegian.Document!.MainText!.Text);
     }
 
     [Fact]
     public void Variables_are_filled_in_for_the_thumbnail()
     {
         var freezer = TemplateLibrary.BuiltIn().Single(t => t.Id == "builtin:freezer");
-        var content = freezer.Document!.ToContent(new DateTime(2026, 12, 4));
-        Assert.DoesNotContain("{date", content.Text);
-        Assert.Contains(new DateTime(2027, 3, 4).ToString("d"), content.Text); // 90 days on
+        string text = freezer.Document!.ToScene(new DateTime(2026, 12, 4)).Items.OfType<SceneText>().Single().Text;
+        Assert.DoesNotContain("{date", text);
+        Assert.Contains(new DateTime(2027, 3, 4).ToString("d"), text); // 90 days on
     }
 
     [Fact]
@@ -83,7 +84,7 @@ public sealed class TemplateLibraryTests : IDisposable
         var lib = new TemplateLibrary(_folder);
         Assert.Empty(lib.UserTemplates()); // no folder yet
 
-        lib.Save(" Jam ", new LabelDocument { Text = "Jam", CounterNext = 57, DataFile = @"C:\list.csv" });
+        lib.Save(" Jam ", new LabelDocument { CounterNext = 57, DataFile = @"C:\list.csv" }.WithMain(new TextElement { Text = "Jam" }, null, null));
         Assert.True(lib.Exists("Jam"));
 
         var saved = Assert.Single(lib.UserTemplates());

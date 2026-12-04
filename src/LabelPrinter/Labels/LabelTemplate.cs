@@ -56,7 +56,7 @@ public sealed record LabelTemplate(
     public LabelDocument? DocumentFor(string labelSize, decimal widthMm, decimal heightMm) =>
         Document is null ? null
         : IsUser ? Document
-        : Document with { LabelSize = labelSize, WidthMm = widthMm, HeightMm = heightMm };
+        : (Document with { LabelSize = labelSize, WidthMm = widthMm, HeightMm = heightMm }).Arranged();
 
     /// <summary>The group's name in the app's language.</summary>
     public static string CategoryName(TemplateCategory category) => category switch

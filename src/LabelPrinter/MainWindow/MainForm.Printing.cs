@@ -113,10 +113,11 @@ public sealed partial class MainForm
         int total = rows.Count * copies;
         var now = DateTime.Now;
         int first = (int)_counterStart.Value;
-        IReadOnlyList<LabelContent> contents = _data is not null || UsesCounter
-            ? Enumerable.Range(0, total).Select(i => CurrentContent(first + i, now, rows[i / copies])).ToList()
-            : [CurrentContent()]; // every copy the same: one label repeated
-        return new PrintRun((float)_widthMm.Value, (float)_heightMm.Value, contents, total, copies, rows.Count, first,
+        var document = CurrentDocument();
+        IReadOnlyList<LabelScene> scenes = _data is not null || UsesCounter
+            ? Enumerable.Range(0, total).Select(i => document.ToScene(now, first + i, rows[i / copies], out _)).ToList()
+            : [CurrentScene(out _)]; // every copy the same: one label repeated
+        return new PrintRun((float)_widthMm.Value, (float)_heightMm.Value, scenes, total, copies, rows.Count, first,
             UsesCounter, _data is not null);
     }
 
@@ -148,9 +149,9 @@ public sealed partial class MainForm
             problem = null;
             for (int r = 0; r < run.Rows && problem is null; r++)
             {
-                var content = run.ContentAt(r * run.Copies);
-                if (BarcodeEncoder.Encode(content.CodeType, content.CodeData).Error is string error)
-                    problem = string.Format(Strings.DataRowProblem, r + 1, error);
+                foreach (var code in run.SceneAt(r * run.Copies).Items.OfType<SceneCode>())
+                    if (problem is null && BarcodeEncoder.Encode(code.CodeType, code.Data).Error is string error)
+                        problem = string.Format(Strings.DataRowProblem, r + 1, error);
             }
         }
         if (problem is not null

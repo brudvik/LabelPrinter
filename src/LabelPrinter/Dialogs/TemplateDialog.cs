@@ -171,17 +171,9 @@ public sealed partial class TemplateDialog : AppDialog
     /// <summary>A template drawn as it prints: built-in ones at the window's size, a user's at its own.</summary>
     private Bitmap Render(LabelTemplate t, SizeF labelMm)
     {
-        var doc = t.DocumentFor("", (decimal)labelMm.Width, (decimal)labelMm.Height) ?? new LabelDocument { Text = "" };
-        var content = doc.ToContent(_now);
-        try
-        {
-            float w = t.IsUser ? (float)doc.WidthMm : labelMm.Width, h = t.IsUser ? (float)doc.HeightMm : labelMm.Height;
-            return LabelRenderer.Render(w, h, content);
-        }
-        finally
-        {
-            content.Picture?.Dispose();
-        }
+        var doc = t.DocumentFor("", (decimal)labelMm.Width, (decimal)labelMm.Height)
+            ?? new LabelDocument { WidthMm = (decimal)labelMm.Width, HeightMm = (decimal)labelMm.Height };
+        return LabelRenderer.Render(doc.ToScene(_now), out _);
     }
 
     /// <summary>A group in the list: rounded highlight with an accent bar when chosen, as Windows 11 navigation.</summary>

@@ -89,7 +89,7 @@ public sealed partial class MainForm
         // background may still be drawing it.
         _picture = null;
         _pictureData = null;
-        _picture = LabelDocument.DecodePicture(data);
+        _picture = PictureCache.Get(data);
         if (_picture is not null) _pictureData = data;
         UpdatePictureSection();
         if (!_loading)

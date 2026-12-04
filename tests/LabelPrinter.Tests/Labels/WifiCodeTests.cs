@@ -48,6 +48,6 @@ public class WifiCodeTests
     public void The_built_in_wifi_template_is_a_valid_wifi_code()
     {
         var wifi = TemplateLibrary.BuiltIn().Single(t => t.Id == "builtin:wifi");
-        Assert.NotNull(WifiCode.Parse(wifi.Document!.CodeData));
+        Assert.NotNull(WifiCode.Parse(wifi.Document!.MainCode!.Data));
     }
 }

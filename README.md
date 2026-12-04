@@ -19,7 +19,8 @@ including the one Clas Ohlson sells as *Etikettskriver Bluetooth BT-M110*. Norwe
 - Print darkness 1–15 for direct USB printing (6 = normal, as the driver)
 - Print preview of every label in a job (each list row and counter value) before printing
 - Undo and redo (Ctrl+Z / Ctrl+Y) for every change to the label; typing is undone a word at a time
-- Save and open labels as `.label` files (readable JSON), recent files, drag and drop
+- Save and open labels as `.label` files (readable JSON: the label's elements – texts, codes, pictures – each
+  in a box in mm with its turn), recent files, drag and drop; files from earlier versions open as before
 - Preview that matches the printout, with an optional view of the printer's actual dots
 - Prints straight over USB or Bluetooth without any driver (the same commands the driver sends), or through a Windows printer
 - Bluetooth: find and pair the printer from the app (Windows asks for approval once), then print and see its status without a cable
@@ -74,7 +75,7 @@ The driver test prints to a file, not to paper, and is skipped on PCs without th
 | `src/LabelPrinter/MainWindow/` | The main window, a partial class with one file per area (menu, toolbars, cards, preview, printing …) |
 | `src/LabelPrinter/Controls/`, `Dialogs/` | Controls drawn in the app's style; dialog windows |
 | `src/LabelPrinter/Theming/` | Colours, fonts and text size for light/dark mode, icons, how toolbars and menus are drawn, the window frame |
-| `src/LabelPrinter/Labels/` | The label: document (.label files), content, variables, rendering, QR codes and barcodes, pictures, undo |
+| `src/LabelPrinter/Labels/` | The label: document (.label files) and its elements, the app's own layout, variables, rendering, QR codes and barcodes, pictures, undo |
 | `src/LabelPrinter/Printing/` | Talking to the printer over USB, Bluetooth or a Windows driver; status; print runs |
 | `src/LabelPrinter/Resources/Strings*.resx` | UI text: `Strings.resx` English, `Strings.nb.resx` Norwegian |
 | `src/LabelPrinter/Resources/Fonts/` | Icon fonts: [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) © Microsoft, MIT licence (see the licence file there), cut down to the icons used |
