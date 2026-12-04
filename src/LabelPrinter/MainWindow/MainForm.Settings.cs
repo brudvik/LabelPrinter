@@ -8,7 +8,8 @@ namespace LabelPrinter;
 /// </summary>
 public sealed partial class MainForm
 {
-    private sealed record SizeChoice(string Name, float WidthMm, float HeightMm)
+    /// <summary>A size in the size list: one sold for the printer, one the user saved, or "Custom" (no measurements).</summary>
+    private sealed record SizeChoice(string Name, float WidthMm, float HeightMm, bool Saved = false)
     {
         public bool IsCustom => WidthMm <= 0;
         public override string ToString() => Name;
@@ -25,7 +26,7 @@ public sealed partial class MainForm
     }
 
     /// <summary>
-    /// The label sizes sold for <paramref name="model"/> (the M110 at first), then "Custom". Each is as wide as
+    /// The label sizes sold for <paramref name="model"/> (the M110 at first), the user's own that fit it, then "Custom". Each is as wide as
     /// it prints: a 50 mm label on the M110's 48 mm head gets 48 mm. The size chosen stays chosen if the new
     /// list has it, otherwise the label keeps its measurements as a custom size.
     /// </summary>
@@ -36,6 +37,8 @@ public sealed partial class MainForm
         _size.Items.Clear();
         foreach (var stock in model.Stock)
             _size.Items.Add(new SizeChoice(stock.Name, model.PrintWidthMm(stock.WidthMm), stock.HeightMm));
+        foreach (var saved in SavedSizeChoices(model))
+            _size.Items.Add(saved);
         _size.Items.Add(new SizeChoice(Strings.SizeCustom, 0, 0));
         if (chosen is not null)
             _size.SelectedItem = _size.Items.Cast<SizeChoice>().FirstOrDefault(c => SizeKey(c) == chosen) ?? CustomSizeChoice;

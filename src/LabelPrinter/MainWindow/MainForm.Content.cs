@@ -11,6 +11,8 @@ public sealed partial class MainForm
         if (_size.SelectedItem is not SizeChoice s) return;
         foreach (var item in _customSizeItems)
             item.Visible = s.IsCustom;
+        // A saved size can be removed; only a custom one saved.
+        _removeSizeButton!.Visible = s.Saved;
         if (!s.IsCustom)
         {
             _loading = true;

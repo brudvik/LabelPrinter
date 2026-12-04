@@ -29,11 +29,12 @@ public sealed partial class MainForm
     private readonly Toggle _autoFit, _bold, _italic, _underline, _border, _rotate, _invert, _showDots, _textOnBlack;
     private readonly Choice _hAlign, _vAlign;
 
-    /// <summary>The fields that show only for a size of the user's own: width and height.</summary>
+    /// <summary>The fields that show only for a size of the user's own: width and height, and saving them as a size.</summary>
     private void BuildCustomSizeItems() => _customSizeItems.AddRange([
         new ToolStripLabel(Strings.WidthShort), Host(_widthMm, 56, Strings.WidthTip),
         new ToolStripLabel(Strings.HeightShort), Host(_heightMm, 56, Strings.HeightTip),
         new ToolStripLabel("mm"),
+        .. BuildSavedSizeButtons(),
     ]);
 
     /// <summary>

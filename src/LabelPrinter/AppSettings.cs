@@ -58,6 +58,9 @@ public sealed class AppSettings
     /// its Windows driver. A printer not listed gets one guessed from its name (see <see cref="PrinterModel"/>).
     /// </summary>
     public Dictionary<string, string> PrinterModels { get; set; } = [];
+
+    /// <summary>Label sizes of the user's own, saved under a name, shown after the sizes sold for the printer.</summary>
+    public List<SavedLabelSize> LabelSizes { get; set; } = [];
     public bool ShowDots { get; set; }
 
     /// <summary>Rulers in millimetres along the label's edges (View › Rulers); on unless turned off.</summary>
@@ -122,6 +125,12 @@ public sealed class AppSettings
 /// <param name="Address">As 95:4A:DE:51:3B:1F.</param>
 /// <param name="Name">The name it gave itself, e.g. Q199E63C4380820.</param>
 public sealed record SavedBluetoothPrinter(string Address, string Name);
+
+/// <summary>A label size the user saved.</summary>
+/// <param name="Name">What they called it, e.g. "Glass 35 × 25"; also the key a label file stores.</param>
+/// <param name="WidthMm">How wide it prints, in millimetres.</param>
+/// <param name="HeightMm">How tall it is.</param>
+public sealed record SavedLabelSize(string Name, float WidthMm, float HeightMm);
 
 /// <summary>A label open in a tab when the app closed: as it was, and the .label file it belongs to, if any.</summary>
 public sealed class SavedTab

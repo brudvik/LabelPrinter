@@ -1691,4 +1691,37 @@ lille Emma!</value>
   <data name="ModelUntestedNote" xml:space="preserve">
     <value>{0} er ikke testet med denne appen ennå. Skriv ut én etikett først for å se hvor den havner.</value>
   </data>
+  <data name="SizeSave" xml:space="preserve">
+    <value>Lagre størrelse…</value>
+  </data>
+  <data name="SizeSaveTip" xml:space="preserve">
+    <value>Lagre denne bredden og høyden som en størrelse i listen</value>
+  </data>
+  <data name="SizeRemove" xml:space="preserve">
+    <value>Fjern størrelse</value>
+  </data>
+  <data name="SizeRemoveTip" xml:space="preserve">
+    <value>Fjern denne lagrede størrelsen fra listen (etiketten beholder størrelsen)</value>
+  </data>
+  <data name="SizeSaveTitle" xml:space="preserve">
+    <value>Lagre etikettstørrelse</value>
+  </data>
+  <data name="SizeSavePrompt" xml:space="preserve">
+    <value>Navn på størrelsen:</value>
+  </data>
+  <data name="SizeSaveHint" xml:space="preserve">
+    <value>Vises i størrelseslisten, for eksempel «Syltetøyglass 35 × 25».</value>
+  </data>
+  <data name="SizeNameEmpty" xml:space="preserve">
+    <value>Gi størrelsen et navn.</value>
+  </data>
+  <data name="SizeNameTaken" xml:space="preserve">
+    <value>Det finnes allerede en størrelse med det navnet.</value>
+  </data>
+  <data name="SizeSaved" xml:space="preserve">
+    <value>Størrelsen «{0}» er lagret.</value>
+  </data>
+  <data name="SizeRemoved" xml:space="preserve">
+    <value>Størrelsen «{0}» er fjernet fra listen.</value>
+  </data>
 </root>

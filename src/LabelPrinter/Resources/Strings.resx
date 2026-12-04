@@ -1690,4 +1690,37 @@ little Emma!</value>
   <data name="ModelUntestedNote" xml:space="preserve">
     <value>{0} has not been tested with this app yet. Print one label first to check where it lands.</value>
   </data>
+  <data name="SizeSave" xml:space="preserve">
+    <value>Save size…</value>
+  </data>
+  <data name="SizeSaveTip" xml:space="preserve">
+    <value>Save this width and height as a size in the list</value>
+  </data>
+  <data name="SizeRemove" xml:space="preserve">
+    <value>Remove size</value>
+  </data>
+  <data name="SizeRemoveTip" xml:space="preserve">
+    <value>Remove this saved size from the list (the label keeps its size)</value>
+  </data>
+  <data name="SizeSaveTitle" xml:space="preserve">
+    <value>Save label size</value>
+  </data>
+  <data name="SizeSavePrompt" xml:space="preserve">
+    <value>Name of the size:</value>
+  </data>
+  <data name="SizeSaveHint" xml:space="preserve">
+    <value>Shown in the size list, e.g. "Jam jars 35 × 25".</value>
+  </data>
+  <data name="SizeNameEmpty" xml:space="preserve">
+    <value>Give the size a name.</value>
+  </data>
+  <data name="SizeNameTaken" xml:space="preserve">
+    <value>There is already a size with that name.</value>
+  </data>
+  <data name="SizeSaved" xml:space="preserve">
+    <value>Size "{0}" saved.</value>
+  </data>
+  <data name="SizeRemoved" xml:space="preserve">
+    <value>Size "{0}" removed from the list.</value>
+  </data>
 </root>
