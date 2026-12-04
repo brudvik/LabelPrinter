@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices.WindowsRuntime;
+using System.Threading.Channels;
 using Windows.Devices.Bluetooth;
 using Windows.Devices.Bluetooth.Rfcomm;
 using Windows.Networking.Sockets;
@@ -17,12 +18,42 @@ namespace LabelPrinter;
 /// A connection takes about 0.3 s once paired, so one is opened per conversation, as with USB. Straight after
 /// closing one, the printer may refuse the next for a moment: opening is retried once after a short pause.
 /// </para>
+/// <para>
+/// Reading: cancelling a pending read on a Windows <see cref="StreamSocket"/> closes the whole socket, so reads
+/// are never cancelled. One read loop runs while the connection is open and queues what arrives; reading with
+/// a time limit waits on that queue instead.
+/// </para>
 /// </summary>
 public sealed class BluetoothPrinterConnection : IPrinterLink
 {
     private readonly StreamSocket _socket;
+    private readonly Channel<byte[]> _received = Channel.CreateUnbounded<byte[]>(new UnboundedChannelOptions { SingleReader = true });
 
-    private BluetoothPrinterConnection(StreamSocket socket) => _socket = socket;
+    private BluetoothPrinterConnection(StreamSocket socket)
+    {
+        _socket = socket;
+        _ = ReadLoopAsync();
+    }
+
+    /// <summary>Reads everything the printer sends into the queue until the connection closes.</summary>
+    private async Task ReadLoopAsync()
+    {
+        try
+        {
+            while (true)
+            {
+                // Partial: return as soon as anything has arrived, rather than waiting for a full buffer.
+                var buffer = await _socket.InputStream.ReadAsync(new Windows.Storage.Streams.Buffer(256), 256, InputStreamOptions.Partial);
+                if (buffer.Length == 0) break; // closed by the printer
+                _received.Writer.TryWrite(buffer.ToArray());
+            }
+        }
+        catch (Exception ex) when (IsDropped(ex)) { } // closed by us (Dispose) or the link was lost
+        finally
+        {
+            _received.Writer.TryComplete();
+        }
+    }
 
     /// <summary>Connects to the paired printer at <paramref name="address"/>, or tells why it could not.</summary>
     public static async Task<(IPrinterLink? Link, string? Problem)> OpenAsync(ulong address, CancellationToken ct = default)
@@ -84,12 +115,19 @@ public sealed class BluetoothPrinterConnection : IPrinterLink
             {
                 return false;
             }
-            catch (System.Runtime.InteropServices.COMException)
+            catch (Exception ex) when (IsDropped(ex))
             {
                 return false; // the connection dropped: the printer was switched off or went out of range
             }
         }
-        await _socket.OutputStream.FlushAsync().AsTask(ct);
+        try
+        {
+            await _socket.OutputStream.FlushAsync().AsTask(ct);
+        }
+        catch (Exception ex) when (IsDropped(ex))
+        {
+            return false;
+        }
         return true;
     }
 
@@ -97,24 +135,25 @@ public sealed class BluetoothPrinterConnection : IPrinterLink
     public async Task<byte[]> ReadForAsync(TimeSpan time, CancellationToken ct = default)
     {
         var all = new List<byte>();
-        var until = DateTime.UtcNow + time;
-        while (DateTime.UtcNow < until)
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        cts.CancelAfter(time);
+        try
         {
-            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            cts.CancelAfter(Math.Max(1, (int)(until - DateTime.UtcNow).TotalMilliseconds));
-            try
-            {
-                // Partial: return as soon as anything has arrived, rather than waiting for a full buffer.
-                var buffer = await _socket.InputStream.ReadAsync(new Windows.Storage.Streams.Buffer(64), 64, InputStreamOptions.Partial)
-                    .AsTask(cts.Token);
-                if (buffer.Length == 0) break; // closed by the printer
-                all.AddRange(buffer.ToArray());
-            }
-            catch (OperationCanceledException) when (!ct.IsCancellationRequested) { break; }
-            catch (System.Runtime.InteropServices.COMException) { break; }
+            // Waiting on the queue can be cancelled safely; the socket read itself carries on.
+            while (await _received.Reader.WaitToReadAsync(cts.Token))
+                while (_received.Reader.TryRead(out var piece))
+                    all.AddRange(piece);
         }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { } // time is up
         return all.ToArray();
     }
+
+    /// <summary>
+    /// Whether an exception means the connection is gone. Windows reports a socket the printer has closed as
+    /// "disposed" (ObjectDisposedException), and a lost radio link as a COM error.
+    /// </summary>
+    private static bool IsDropped(Exception ex) =>
+        ex is ObjectDisposedException or IOException or System.Runtime.InteropServices.COMException;
 
     /// <inheritdoc/>
     public ValueTask DisposeAsync()

@@ -154,6 +154,7 @@ public sealed class MainForm : Form
     private readonly System.Windows.Forms.Timer _statusTimer = new() { Interval = 4000 };
     private readonly SemaphoreSlim _usb = new(1, 1);   // one conversation with the printer at a time
     private DateTime _quietUntil = DateTime.MinValue;   // no status queries while a job is being sent
+    private int _bluetoothTicks;                        // counts status timer ticks, to poll Bluetooth less often
 
     private string? _currentFile;                // the .label file on screen, if any
     private LabelDocument? _savedDocument;       // that file's content as last opened or saved
@@ -355,6 +356,12 @@ public sealed class MainForm : Form
         bar.Items.Add(new ToolStripSeparator());
         bar.Items.Add(new ToolStripLabel(Strings.Printer));
         bar.Items.Add(_printer);
+        var bluetooth = new ToolStripButton(Strings.BtButtonTip, _icons.Glyph(Icons.Bluetooth))
+        {
+            DisplayStyle = ToolStripItemDisplayStyle.Image, ToolTipText = Strings.BtButtonTip,
+        };
+        bluetooth.Click += (_, _) => ConnectBluetooth();
+        bar.Items.Add(bluetooth);
         bar.Items.Add(new ToolStripSeparator());
         bar.Items.Add(new ToolStripLabel(Strings.Format));
         bar.Items.Add(_size);
@@ -797,15 +804,59 @@ public sealed class MainForm : Form
     /// <summary>How the direct USB choice is stored in the settings (Windows printers by name).</summary>
     private const string DirectUsbKey = "usb";
 
-    /// <summary>First in the list: the M110S straight over USB, no driver needed. Then Windows' printers.</summary>
+    /// <summary>How a Bluetooth printer is stored in the settings: this, then its address.</summary>
+    private const string BluetoothKeyPrefix = "bt:";
+
+    /// <summary>A Bluetooth printer in the printer list.</summary>
+    private sealed record BluetoothChoice(ulong Address, string Name)
+    {
+        public override string ToString() => string.Format(Strings.BtPrinterItem, Name);
+        public string Key => BluetoothKeyPrefix + BluetoothPrinters.FormatAddress(Address);
+    }
+
+    /// <summary>
+    /// First in the list: the M110S straight over USB, no driver needed. Then Bluetooth printers connected
+    /// before, then Windows' printers.
+    /// </summary>
     private void LoadPrinters()
     {
         _printer.Items.Add(Strings.DirectUsbPrinter);
+        foreach (var saved in _settings.BluetoothPrinters)
+            if (BluetoothPrinters.TryParseAddress(saved.Address, out ulong address))
+                _printer.Items.Add(new BluetoothChoice(address, saved.Name));
         foreach (var p in LabelPrintService.InstalledPrinters())
             _printer.Items.Add(p);
     }
 
-    private bool PrintsDirect => _printer.SelectedIndex == 0;
+    /// <summary>Printing without a Windows driver: over USB or Bluetooth, with the app's own printer commands.</summary>
+    private bool PrintsDirect => _printer.SelectedIndex == 0 || _printer.SelectedItem is BluetoothChoice;
+
+    /// <summary>
+    /// Where status queries and direct prints go: the chosen Bluetooth printer, otherwise USB
+    /// (also when a Windows driver prints: it is the same printer on the cable).
+    /// </summary>
+    private PrinterPort CurrentPort => _printer.SelectedItem is BluetoothChoice b ? new PrinterPort(b.Address) : PrinterPort.Usb;
+
+    /// <summary>Finds, pairs and tests a Bluetooth printer, then adds it to the list and selects it.</summary>
+    private void ConnectBluetooth()
+    {
+        using var dlg = new BluetoothDialog();
+        if (dlg.ShowDialog(this) != DialogResult.OK || dlg.Chosen is not { } chosen) return;
+
+        var choice = new BluetoothChoice(chosen.Address, chosen.Name);
+        int index = _printer.Items.FindIndex(i => i is BluetoothChoice b && b.Address == chosen.Address);
+        if (index < 0)
+        {
+            // After USB and the other Bluetooth printers, before Windows' printers.
+            index = 1 + _printer.Items.Count(i => i is BluetoothChoice);
+            _printer.Items.Insert(index, choice);
+            _settings.BluetoothPrinters.Add(new SavedBluetoothPrinter(BluetoothPrinters.FormatAddress(chosen.Address), chosen.Name));
+        }
+        _printer.SelectedIndex = index;
+        _settings.Printer = choice.Key;
+        _settings.Save();
+        _messageLabel.Text = string.Format(Strings.BtConnected, chosen.Name);
+    }
 
     private void LoadFonts()
     {
@@ -834,7 +885,9 @@ public sealed class MainForm : Form
         // since both send the same; only another Windows printer is kept as chosen.
         bool keepWindowsPrinter = s.Printer is not (null or DirectUsbKey)
             && !s.Printer.Contains("M110", StringComparison.OrdinalIgnoreCase);
-        int p = keepWindowsPrinter ? _printer.Items.IndexOf(s.Printer!) : 0;
+        int p = s.Printer?.StartsWith(BluetoothKeyPrefix, StringComparison.Ordinal) == true
+            ? _printer.Items.FindIndex(i => i is BluetoothChoice b && b.Key == s.Printer)
+            : keepWindowsPrinter ? _printer.Items.IndexOf(s.Printer!) : 0;
         _printer.SelectedIndex = Math.Max(0, p);
 
         _offsetX.Value = Clamp(s.LabelOffsetMm, _offsetX);
@@ -870,7 +923,13 @@ public sealed class MainForm : Form
     private void SaveSettings()
     {
         var s = _settings;
-        s.Printer = PrintsDirect ? DirectUsbKey : _printer.SelectedItem as string;
+        s.Printer = _printer.SelectedItem switch
+        {
+            BluetoothChoice b => b.Key,
+            _ when _printer.SelectedIndex == 0 => DirectUsbKey,
+            string windowsPrinter => windowsPrinter,
+            _ => DirectUsbKey,
+        };
         s.ShowDots = _showDots.Checked;
         s.LabelOffsetMm = _offsetX.Value;
         s.Density = (int)_density.Value;
@@ -1156,7 +1215,19 @@ public sealed class MainForm : Form
         _size.SelectedIndexChanged += (_, _) => { if (!_loading) { ApplySizeChoice(); UpdateTitle(); } };
         _offsetX.ValueChanged += (_, _) => { if (!_loading) { _settings.LabelOffsetMm = _offsetX.Value; _settings.Save(); } };
         _density.ValueChanged += (_, _) => { if (!_loading) { _settings.Density = (int)_density.Value; _settings.Save(); } };
-        _printer.SelectedIndexChanged += (_, _) => _density.Enabled = PrintsDirect;
+        _printer.SelectedIndexChanged += async (_, _) =>
+        {
+            _density.Enabled = PrintsDirect;
+            if (_loading) return;
+            // Another printer: show its state straight away, not the last one's.
+            _firmware = null;
+            _quietUntil = DateTime.MinValue;
+            ShowState(new PrinterState(PrinterPower.Unknown));
+            // A Bluetooth printer refuses a new connection for a moment after the last one closed
+            // (e.g. the connect dialog's test): give it that moment.
+            if (CurrentPort.IsBluetooth) await Task.Delay(800);
+            await RefreshPrinterState();
+        };
 
         _preview.Paint += PaintPreview;
         _preview.Resize += (_, _) => _preview.Invalidate();
@@ -1169,7 +1240,13 @@ public sealed class MainForm : Form
             c.DragDrop += (_, e) => { if (DraggedLabelFile(e) is string f && ConfirmDiscard()) OpenFile(f); };
         }
 
-        _statusTimer.Tick += async (_, _) => await RefreshPrinterState();
+        _statusTimer.Tick += async (_, _) =>
+        {
+            // Over Bluetooth every check is a new radio connection, which costs the printer battery:
+            // every fourth tick (16 s) is enough there.
+            if (CurrentPort.IsBluetooth && ++_bluetoothTicks % 4 != 0) return;
+            await RefreshPrinterState();
+        };
         Shown += async (_, _) =>
         {
             _text.Focus();
@@ -1307,7 +1384,9 @@ public sealed class MainForm : Form
         if (DateTime.UtcNow < _quietUntil || !await _usb.WaitAsync(0)) return null;
         try
         {
-            var state = await PrinterStatus.QueryAsync();
+            var port = CurrentPort;
+            var state = await PrinterStatus.QueryAsync(port);
+            if (port != CurrentPort) return null; // the printer was changed meanwhile: this answer is stale
             if (IsDisposed) return state;
             ShowState(state);
             return state;
@@ -1463,8 +1542,10 @@ public sealed class MainForm : Form
                 await _usb.WaitAsync();
                 try
                 {
-                    byte density = (byte)_density.Value; // read here: the job is built off the window's thread
-                    await Task.Run(() => DirectPrinter.PrintAsync(count, labelAt, widthMm, heightMm, offsetMm, density: density));
+                    // Read here: the job is built off the window's thread.
+                    byte density = (byte)_density.Value;
+                    var port = CurrentPort;
+                    await Task.Run(() => DirectPrinter.PrintAsync(count, labelAt, widthMm, heightMm, offsetMm, density: density, port: port));
                 }
                 finally
                 {

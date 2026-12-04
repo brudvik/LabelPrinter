@@ -548,4 +548,47 @@ Only when printing directly over USB; a Windows printer driver has its own setti
   <data name="BtNotReachable" xml:space="preserve">
     <value>No answer from the Bluetooth printer. Is it switched on and nearby, and not connected to a phone?</value>
   </data>
+  <data name="BtTitle" xml:space="preserve">
+    <value>Connect a Bluetooth printer</value>
+  </data>
+  <data name="BtIntro" xml:space="preserve">
+    <value>Switch the printer on and disconnect it from your phone (or turn off the phone's Bluetooth). Pick it below; a Phomemo M110 is called "Q" followed by a number.
+A printer that is not paired yet must be approved in Windows once.</value>
+  </data>
+  <data name="BtConnect" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="BtSearchAgain" xml:space="preserve">
+    <value>Search again</value>
+  </data>
+  <data name="BtSearching" xml:space="preserve">
+    <value>Searching for printers…</value>
+  </data>
+  <data name="BtNoneFound" xml:space="preserve">
+    <value>No Bluetooth printers found. Is the printer on, nearby and not connected to a phone?</value>
+  </data>
+  <data name="BtOff" xml:space="preserve">
+    <value>Bluetooth is off or missing on this PC. Turn it on in Settings → Bluetooth &amp; devices.</value>
+  </data>
+  <data name="BtPairing" xml:space="preserve">
+    <value>Pairing… approve it if Windows asks.</value>
+  </data>
+  <data name="BtTesting" xml:space="preserve">
+    <value>Checking that the printer answers…</value>
+  </data>
+  <data name="BtPairFailed" xml:space="preserve">
+    <value>Pairing failed ({0}). Try again, or pair in Settings → Bluetooth &amp; devices.</value>
+  </data>
+  <data name="BtPairedItem" xml:space="preserve">
+    <value>{0} (paired)</value>
+  </data>
+  <data name="BtPrinterItem" xml:space="preserve">
+    <value>Phomemo M110 – Bluetooth ({0})</value>
+  </data>
+  <data name="BtButtonTip" xml:space="preserve">
+    <value>Connect a Bluetooth printer…</value>
+  </data>
+  <data name="BtConnected" xml:space="preserve">
+    <value>Connected to {0} over Bluetooth</value>
+  </data>
 </root>

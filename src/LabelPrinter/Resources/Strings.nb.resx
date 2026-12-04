@@ -548,4 +548,47 @@ Bare ved utskrift direkte via USB; en Windows-skriverdriver har sin egen innstil
   <data name="BtNotReachable" xml:space="preserve">
     <value>Ingen svar fra Bluetooth-skriveren. Er den slått på og i nærheten, og ikke koblet til en mobil?</value>
   </data>
+  <data name="BtTitle" xml:space="preserve">
+    <value>Koble til Bluetooth-skriver</value>
+  </data>
+  <data name="BtIntro" xml:space="preserve">
+    <value>Slå på skriveren og koble den fra mobilen (eller slå av Bluetooth på mobilen). Velg den nedenfor; en Phomemo M110 heter «Q» og et nummer.
+En skriver som ikke er paret ennå, må godkjennes i Windows én gang.</value>
+  </data>
+  <data name="BtConnect" xml:space="preserve">
+    <value>Koble til</value>
+  </data>
+  <data name="BtSearchAgain" xml:space="preserve">
+    <value>Søk igjen</value>
+  </data>
+  <data name="BtSearching" xml:space="preserve">
+    <value>Søker etter skrivere…</value>
+  </data>
+  <data name="BtNoneFound" xml:space="preserve">
+    <value>Fant ingen Bluetooth-skrivere. Er skriveren slått på, i nærheten og ikke koblet til en mobil?</value>
+  </data>
+  <data name="BtOff" xml:space="preserve">
+    <value>Bluetooth er av eller mangler på denne PC-en. Slå det på i Innstillinger → Bluetooth og enheter.</value>
+  </data>
+  <data name="BtPairing" xml:space="preserve">
+    <value>Parer… godkjenn hvis Windows spør.</value>
+  </data>
+  <data name="BtTesting" xml:space="preserve">
+    <value>Sjekker at skriveren svarer…</value>
+  </data>
+  <data name="BtPairFailed" xml:space="preserve">
+    <value>Paringen mislyktes ({0}). Prøv igjen, eller par i Innstillinger → Bluetooth og enheter.</value>
+  </data>
+  <data name="BtPairedItem" xml:space="preserve">
+    <value>{0} (paret)</value>
+  </data>
+  <data name="BtPrinterItem" xml:space="preserve">
+    <value>Phomemo M110 – Bluetooth ({0})</value>
+  </data>
+  <data name="BtButtonTip" xml:space="preserve">
+    <value>Koble til Bluetooth-skriver…</value>
+  </data>
+  <data name="BtConnected" xml:space="preserve">
+    <value>Koblet til {0} via Bluetooth</value>
+  </data>
 </root>

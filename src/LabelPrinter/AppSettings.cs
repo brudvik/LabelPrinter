@@ -35,7 +35,14 @@ public sealed class AppSettings
     public List<string> RecentFiles { get; set; } = [];
 
     // Window and view.
+    /// <summary>
+    /// The chosen printer: "usb" for direct USB, "bt:" and a Bluetooth address for a Bluetooth printer,
+    /// otherwise a Windows printer's name.
+    /// </summary>
     public string? Printer { get; set; }
+
+    /// <summary>Bluetooth printers connected from this PC, offered in the printer list.</summary>
+    public List<SavedBluetoothPrinter> BluetoothPrinters { get; set; } = [];
     public bool ShowDots { get; set; }
     /// <summary>x, y, width, height of the window in its normal (not maximised) state.</summary>
     public int[]? WindowBounds { get; set; }
@@ -80,3 +87,8 @@ public sealed class AppSettings
         }
     }
 }
+
+/// <summary>A Bluetooth printer remembered in the settings.</summary>
+/// <param name="Address">As 95:4A:DE:51:3B:1F.</param>
+/// <param name="Name">The name it gave itself, e.g. Q199E63C4380820.</param>
+public sealed record SavedBluetoothPrinter(string Address, string Name);
