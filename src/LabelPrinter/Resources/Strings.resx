@@ -2098,4 +2098,27 @@ little Emma!</value>
   <data name="AutoInboxNoTemplate" xml:space="preserve">
     <value>Put the file in the folder of a template (Inbox\&lt;template&gt;), not in the inbox itself.</value>
   </data>
+  <data name="CmdNoValue" xml:space="preserve">
+    <value>{0} needs a value after it.</value>
+  </data>
+  <data name="CmdBadCopies" xml:space="preserve">
+    <value>"{0}" is not a number of copies (1 or more).</value>
+  </data>
+  <data name="CmdBadField" xml:space="preserve">
+    <value>"{0}" is not a field: write Name=Value.</value>
+  </data>
+  <data name="CmdUnknown" xml:space="preserve">
+    <value>Unknown option: {0}</value>
+  </data>
+  <data name="CmdNoTemplate" xml:space="preserve">
+    <value>Say which template to print with --template.</value>
+  </data>
+  <data name="CmdUsage" xml:space="preserve">
+    <value>Usage: LabelPrinter.exe print --template &lt;name or file.label&gt; [--data &lt;list.csv|.xlsx&gt;] [--copies &lt;n&gt;] [--field Name=Value]...
+  --template  one of your templates (File › Save as template), or a .label file
+  --data      a list: one label per row (without it, the template's own list, or the label as it is)
+  --copies    labels per row (default 1)
+  --field     a value for a field; with --data, the same on every row
+The job goes to the job list (Printer › Jobs). Exit code 0: taken; 2: the command was wrong.</value>
+  </data>
 </root>

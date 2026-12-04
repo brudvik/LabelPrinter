@@ -11,16 +11,37 @@ internal static class Program
         // text and choices carry over through the saved settings.
         // A .label file given on the command line (e.g. double-clicked in Explorer) opens at start.
         string? open = args.FirstOrDefault(a => a.EndsWith(LabelDocument.FileExtension, StringComparison.OrdinalIgnoreCase));
-        // One app at a time: with one already open, the file goes there (in a tab) and this start ends.
-        if (!SingleInstance.Claim(open)) return;
+        // "print …": a job for the job list, not a file to open.
+        JobRequest? job = null;
+        if (CommandLineJob.IsPrintCommand(args))
+        {
+            Localization.Apply(AppSettings.Load().Language);
+            job = CommandLineJob.Parse(args, out string? problem);
+            if (job is null)
+            {
+                CommandLineJob.Tell(problem + Environment.NewLine + Environment.NewLine + Strings.CmdUsage);
+                Environment.ExitCode = 2;
+                return;
+            }
+            open = null;
+        }
+        // One app at a time: with one already open, the file (or job) goes there and this start ends.
+        if (!SingleInstance.Claim(open, job is null ? null : CommandLineJob.ToLine(job))) return;
         using var instance = SingleInstance.Current;
         // Printing for other programs runs for as long as the app does (not in tests or snapshot runs, which
         // have no instance of their own); started with --tray at sign-in, the window starts hidden.
         var startSettings = AppSettings.Load();
         Localization.Apply(startSettings.Language);
         ApplyTheme(startSettings.Theme);
-        using var automation = instance is null ? null
-            : AutomationHost.Start(startSettings.Automation, args.Contains(StartWithWindows.TrayArgument));
+        // Started only to print, and with the icon beside the clock to come back by: the window starts hidden.
+        bool hidden = args.Contains(StartWithWindows.TrayArgument)
+            || (job is not null && startSettings.Automation is { TakesJobs: true, KeepRunningInTray: true });
+        using var automation = instance is null ? null : AutomationHost.Start(startSettings.Automation, hidden);
+        if (automation is not null)
+        {
+            instance!.SetJobReceiver(line => { if (CommandLineJob.FromLine(line) is { } request) automation.Queue.Submit(request); });
+            if (job is not null) automation.Queue.Submit(job);
+        }
         while (true)
         {
             var settings = AppSettings.Load();

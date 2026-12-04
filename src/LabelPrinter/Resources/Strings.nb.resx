@@ -2099,4 +2099,28 @@ lille Emma!</value>
   <data name="AutoInboxNoTemplate" xml:space="preserve">
     <value>Legg filen i mappen til en mal (Innboks\&lt;mal&gt;), ikke rett i innboksen.</value>
   </data>
+  <data name="CmdNoValue" xml:space="preserve">
+    <value>{0} må ha en verdi etter seg.</value>
+  </data>
+  <data name="CmdBadCopies" xml:space="preserve">
+    <value>«{0}» er ikke et antall (1 eller flere).</value>
+  </data>
+  <data name="CmdBadField" xml:space="preserve">
+    <value>«{0}» er ikke et felt: skriv Navn=Verdi.</value>
+  </data>
+  <data name="CmdUnknown" xml:space="preserve">
+    <value>Ukjent valg: {0}</value>
+  </data>
+  <data name="CmdNoTemplate" xml:space="preserve">
+    <value>Si hvilken mal som skal skrives ut med --mal.</value>
+  </data>
+  <data name="CmdUsage" xml:space="preserve">
+    <value>Bruk: LabelPrinter.exe skriv-ut --mal &lt;navn eller fil.label&gt; [--liste &lt;liste.csv|.xlsx&gt;] [--antall &lt;n&gt;] [--felt Navn=Verdi]...
+  --mal     en av malene dine (Fil › Lagre som mal), eller en .label-fil
+  --liste   en liste: én etikett per rad (uten den: malens egen liste, eller etiketten slik den er)
+  --antall  etiketter per rad (1 om ikke annet er sagt)
+  --felt    en verdi for et felt; med --liste, den samme på hver rad
+Jobben havner i jobblisten (Skriver › Jobber). Avslutningskode 0: tatt imot; 2: kommandoen var feil.
+(--template, --data, --copies og --field virker også.)</value>
+  </data>
 </root>
