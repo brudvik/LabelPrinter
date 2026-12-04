@@ -66,7 +66,7 @@ public class PictureRenderingTests
     public void Picture_layout_keeps_proportions_and_leaves_the_rest_to_the_text()
     {
         var area = new Rectangle(10, 10, 300, 200);
-        var (picture, text) = LabelRenderer.LayoutPicture(new Size(100, 100), area, hasText: true);
+        var (picture, text) = AutoLayout.LayoutPicture(new Size(100, 100), area, hasText: true);
 
         Assert.Equal(new Rectangle(10, 42, 135, 135), picture);   // 45 % of the width, centred in height
         Assert.True(text.Left > picture.Right && text.Right == area.Right);

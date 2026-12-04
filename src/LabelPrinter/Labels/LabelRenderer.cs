@@ -12,7 +12,7 @@ public static partial class LabelRenderer
     public static int MmToDots(float mm, float dpi = Dpi) => (int)Math.Round(mm / 25.4f * dpi);
 
     /// <summary>The border line: this far in from the label edge, and this thick.</summary>
-    private const float BorderInsetMm = 0.5f, BorderWidthMm = 0.4f;
+    internal const float BorderInsetMm = 0.5f, BorderWidthMm = 0.4f;
 
     /// <summary>Smallest module the printer makes reliably: 2 dots = 0.25 mm.</summary>
     internal const int MinModuleDots = 2;
@@ -27,23 +27,31 @@ public static partial class LabelRenderer
     /// <summary>
     /// As <see cref="Render(float, float, LabelContent, float, bool)"/>, and tells why a code could not be
     /// drawn (invalid data, or too large for the label); null when it was drawn or there is none.
+    /// The label is laid out by <see cref="AutoLayout"/>, as the app has always done it.
     /// </summary>
     public static Bitmap Render(float widthMm, float heightMm, LabelContent c, out string? codeProblem,
         float dpi = Dpi, bool forPrinter = true)
     {
-        int MmToDots(float mm) => LabelRenderer.MmToDots(mm, dpi);
-        int w = MmToDots(widthMm);
-        int h = MmToDots(heightMm);
+        var scene = AutoLayout.Arrange(c, widthMm, heightMm, out var layoutProblem);
+        var bitmap = Render(scene, out var drawProblem, dpi, forPrinter);
+        codeProblem = layoutProblem ?? drawProblem;
+        return bitmap;
+    }
 
-        // With Rotate90 we lay the text out on a canvas with width and height swapped, then rotate it.
-        int cw = c.Rotate90 ? h : w;
-        int ch = c.Rotate90 ? w : h;
-
-        var canvas = new Bitmap(cw, ch, PixelFormat.Format32bppArgb);
+    /// <summary>
+    /// Draws a label: each item in its box, turned about the box's centre, in order. For the printer
+    /// (default) pure black and white at 203 dpi; with forPrinter: false and a higher dpi, smooth for the screen.
+    /// </summary>
+    /// <param name="codeProblem">Why a code could not be drawn (invalid, or too small for its box), or null.</param>
+    public static Bitmap Render(LabelScene scene, out string? codeProblem, float dpi = Dpi, bool forPrinter = true)
+    {
+        int w = MmToDots(scene.WidthMm, dpi);
+        int h = MmToDots(scene.HeightMm, dpi);
+        var canvas = new Bitmap(w, h, PixelFormat.Format32bppArgb);
         canvas.SetResolution(dpi, dpi);
-
-        Color fg = c.Invert ? Color.White : Color.Black;
-        Color bg = c.Invert ? Color.Black : Color.White;
+        Color fg = scene.Invert ? Color.White : Color.Black;
+        Color bg = scene.Invert ? Color.Black : Color.White;
+        codeProblem = null;
 
         using (var g = Graphics.FromImage(canvas))
         {
@@ -54,76 +62,23 @@ public static partial class LabelRenderer
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
 
-            int pad = MmToDots(c.PaddingMm);
-            var area = new RectangleF(pad, pad, cw - 2 * pad, ch - 2 * pad);
-
-            // The code is placed first, in printer dots, and the text gets what is left.
-            var (matrix, problem) = BarcodeEncoder.Encode(c.CodeType, c.CodeData);
-            if (matrix is not null)
+            if (scene.Border)
             {
-                int Dots(float mm) => LabelRenderer.MmToDots(mm);
-                var canvasDots = c.Rotate90 ? new Size(Dots(heightMm), Dots(widthMm)) : new Size(Dots(widthMm), Dots(heightMm));
-                // A border is a black line near the edge: only the white inside it counts as quiet zone.
-                int quietCredit = c.Border ? Math.Max(0, Dots(c.PaddingMm) - Dots(BorderInsetMm + BorderWidthMm)) : Dots(c.PaddingMm);
-                var layout = LayoutCode(matrix, c.CodeType, canvasDots, Dots(c.PaddingMm), !string.IsNullOrWhiteSpace(c.Text), quietCredit);
-                if (layout is CodeLayout l)
-                {
-                    float k = dpi / Dpi; // printer dots to pixels at this resolution
-                    DrawCode(g, matrix, l, k, fg);
-                    area = new RectangleF(l.Text.X * k, l.Text.Y * k, l.Text.Width * k, l.Text.Height * k);
-                }
-                else
-                {
-                    problem = Strings.CodeDoesNotFit;
-                }
-            }
-            codeProblem = problem;
-
-            // The picture takes its part of what the code left, and the text the rest.
-            if (c.Picture is not null && area.Width > 4 && area.Height > 4)
-            {
-                float k = dpi / Dpi;
-                var areaDots = Rectangle.FromLTRB((int)MathF.Ceiling(area.Left / k), (int)MathF.Ceiling(area.Top / k),
-                    (int)(area.Right / k), (int)(area.Bottom / k));
-                var (pictureDots, textDots) = LayoutPicture(c.Picture.Size, areaDots, !string.IsNullOrWhiteSpace(c.Text));
-                if (!pictureDots.IsEmpty)
-                {
-                    DrawPicture(g, c.Picture, pictureDots, k, c.Dither, c.Invert, smooth: !forPrinter && !c.Dither);
-                    area = new RectangleF(textDots.X * k, textDots.Y * k, textDots.Width * k, textDots.Height * k);
-                }
-            }
-
-            if (c.Border)
-            {
-                int bw = Math.Max(1, MmToDots(BorderWidthMm));
-                int inset = MmToDots(BorderInsetMm);
+                int bw = Math.Max(1, MmToDots(BorderWidthMm, dpi));
+                int inset = MmToDots(BorderInsetMm, dpi);
                 using var pen = new Pen(fg, bw) { Alignment = PenAlignment.Inset };
-                g.DrawRectangle(pen, inset, inset, cw - 2 * inset, ch - 2 * inset);
+                g.DrawRectangle(pen, inset, inset, w - 2 * inset, h - 2 * inset);
             }
 
-            if (!string.IsNullOrEmpty(c.Text) && area.Width > 4 && area.Height > 4)
+            foreach (var item in scene.Items)
             {
-                using var fmt = new StringFormat
-                {
-                    Alignment = c.HAlign,
-                    LineAlignment = c.VAlign,
-                    Trimming = StringTrimming.None,
-                };
-                var style = c.Bold ? FontStyle.Bold : FontStyle.Regular;
-                float sizePt = c.AutoFit ? FindFittingSize(g, c.Text, c.FontFamily, style, area, fmt) : c.FontSizePt;
-
-                using var font = CreateFont(c.FontFamily, sizePt, style);
-                using var brush = new SolidBrush(fg);
-                g.DrawString(c.Text, font, brush, area, fmt);
+                var problem = DrawItem(g, item, dpi, fg, scene.Invert, forPrinter);
+                codeProblem ??= problem;
             }
         }
 
         if (forPrinter)
             Threshold(canvas);
-
-        if (c.Rotate90)
-            canvas.RotateFlip(RotateFlipType.Rotate90FlipNone);
-
         return canvas;
     }
 

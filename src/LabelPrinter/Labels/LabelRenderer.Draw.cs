@@ -4,100 +4,117 @@ using System.Drawing.Imaging;
 namespace LabelPrinter;
 
 /// <summary>
-/// Where a code and the text go on a label, in printer dots (203 dpi) on the unrotated canvas.
-/// </summary>
-/// <param name="Code">The code itself, without its quiet zone.</param>
-/// <param name="Module">Size of one module in printer dots: always a whole number, so every bar and
-/// square has the same width and the code scans.</param>
-/// <param name="Text">What is left for the label text.</param>
-/// <param name="Caption">Under a barcode: where its digits or text are printed. Empty for a QR code.</param>
-internal readonly record struct CodeLayout(Rectangle Code, int Module, Rectangle Text, Rectangle Caption);
-
-/// <summary>
-/// Where a code and a picture go on a label, and how they are drawn: a code on whole printer dots so it
+/// How each kind of item is drawn in its box: text as large as fits, a code on whole printer dots so it
 /// scans, a picture converted to dots once (photos dithered, logos thresholded) and kept while it is reused.
 /// </summary>
 public static partial class LabelRenderer
 {
     /// <summary>
-    /// Places a code on the canvas (all in printer dots), choosing the largest whole-dot module that fits.
-    /// <list type="bullet">
-    /// <item>A QR code goes on the left, as tall as the label allows (at most 60 % of the width when there
-    /// is text), with the text to its right. Alone, it is centred.</item>
-    /// <item>A barcode goes along the bottom, centred, with its digits under it and the text above.
-    /// Alone, it takes the whole height.</item>
-    /// </list>
-    /// The quiet zone is kept on every side; at the edges, <paramref name="quietCredit"/> dots of the label's
-    /// margin count towards it (all of it, unless a border line runs through it).
-    /// Returns null if the code would need modules smaller than <see cref="MinModuleDots"/>.
+    /// Draws one item in its box. An unturned item is drawn in place; a turned one in a frame turned about the
+    /// box's centre, with its own top left corner at (0, 0). Codes and pictures are placed in printer dots
+    /// either way, so a code turned by a quarter still has every module on whole dots and scans.
     /// </summary>
-    internal static CodeLayout? LayoutCode(BarcodeMatrix m, CodeType type, Size canvas, int pad, bool hasText,
-        int? quietCredit = null)
+    /// <returns>Why a code could not be drawn, or null.</returns>
+    private static string? DrawItem(Graphics g, SceneItem item, float dpi, Color fg, bool invert, bool forPrinter)
     {
-        int credit = Math.Min(pad, quietCredit ?? pad);
-        int quietModules = BarcodeEncoder.QuietZoneModules(type);
-        int availW = canvas.Width - 2 * pad;
-        int availH = canvas.Height - 2 * pad;
+        const float dotsPerMm = Dpi / 25.4f;
+        float k = dpi / Dpi; // pixels per printer dot
+        var b = item.BoundsMm;
+        float rotation = item is SceneCode ? MathF.Round(item.Rotation / 90f) * 90f : item.Rotation;
+        rotation = (rotation % 360 + 360) % 360;
 
+        Rectangle dots;  // the box in printer dots, for codes and pictures
+        RectangleF px;   // the box in pixels, for text
+        var state = g.Save();
+        try
+        {
+            if (rotation == 0)
+            {
+                dots = Rectangle.FromLTRB((int)MathF.Round(b.Left * dotsPerMm), (int)MathF.Round(b.Top * dotsPerMm),
+                    (int)MathF.Round(b.Right * dotsPerMm), (int)MathF.Round(b.Bottom * dotsPerMm));
+                px = new RectangleF(b.X * dotsPerMm * k, b.Y * dotsPerMm * k, b.Width * dotsPerMm * k, b.Height * dotsPerMm * k);
+            }
+            else
+            {
+                var size = new Size((int)MathF.Round(b.Width * dotsPerMm), (int)MathF.Round(b.Height * dotsPerMm));
+                g.TranslateTransform((b.X + b.Width / 2) * dotsPerMm * k, (b.Y + b.Height / 2) * dotsPerMm * k);
+                g.RotateTransform(rotation);
+                g.TranslateTransform(-size.Width * k / 2f, -size.Height * k / 2f);
+                dots = new Rectangle(Point.Empty, size);
+                px = new RectangleF(0, 0, b.Width * dotsPerMm * k, b.Height * dotsPerMm * k);
+            }
+
+            switch (item)
+            {
+                case SceneText text:
+                    DrawText(g, text, px, fg);
+                    return null;
+                case SceneCode code:
+                    return DrawCodeItem(g, code, dots, k, fg);
+                case ScenePicture picture when dots.Width > 0 && dots.Height > 0:
+                    DrawPicture(g, picture.Picture, FitPicture(picture.Picture.Size, dots), k, picture.Dither, invert,
+                        smooth: !forPrinter && !picture.Dither);
+                    return null;
+                default:
+                    return null;
+            }
+        }
+        finally
+        {
+            g.Restore(state);
+        }
+    }
+
+    /// <summary>The text in its box (pixels): as large as fits, or at its own size, aligned as set.</summary>
+    private static void DrawText(Graphics g, SceneText t, RectangleF area, Color fg)
+    {
+        if (string.IsNullOrEmpty(t.Text) || area.Width <= 4 || area.Height <= 4) return;
+        using var fmt = new StringFormat { Alignment = t.HAlign, LineAlignment = t.VAlign, Trimming = StringTrimming.None };
+        var style = t.Bold ? FontStyle.Bold : FontStyle.Regular;
+        float sizePt = t.AutoFit ? FindFittingSize(g, t.Text, t.FontFamily, style, area, fmt) : t.FontSizePt;
+        using var font = CreateFont(t.FontFamily, sizePt, style);
+        using var brush = new SolidBrush(fg);
+        g.DrawString(t.Text, font, brush, area, fmt);
+    }
+
+    /// <summary>
+    /// A code as large as its box (printer dots) allows with whole-dot modules, centred; a barcode fills the
+    /// box's width with its digits along the bottom. Returns why it cannot be drawn, or null.
+    /// </summary>
+    private static string? DrawCodeItem(Graphics g, SceneCode c, Rectangle box, float k, Color fg)
+    {
+        var (m, problem) = BarcodeEncoder.Encode(c.CodeType, c.Data);
+        if (m is null) return problem;
         if (!m.IsLinear)
         {
-            int maxSide = Math.Min(availH, hasText ? availW * 6 / 10 : availW);
-            for (int module = maxSide / m.Width; module >= MinModuleDots; module--)
-            {
-                int side = m.Width * module;
-                int quiet = quietModules * module;
-                int edge = Math.Max(0, quiet - credit);     // quiet zone beyond the label margin
-                int width = hasText ? edge + side + quiet : edge + side + edge;
-                if (side + 2 * edge > availH || width > availW) continue;
-
-                int x = hasText ? pad + edge : (canvas.Width - side) / 2;
-                var code = new Rectangle(x, (canvas.Height - side) / 2, side, side);
-                var text = hasText
-                    ? Rectangle.FromLTRB(code.Right + quiet, pad, canvas.Width - pad, canvas.Height - pad)
-                    : Rectangle.Empty;
-                return new CodeLayout(code, module, text, Rectangle.Empty);
-            }
+            int module = Math.Min(box.Width, box.Height) / m.Width;
+            if (module < MinModuleDots) return Strings.CodeDoesNotFit;
+            int side = m.Width * module;
+            var code = new Rectangle(box.X + (box.Width - side) / 2, box.Y + (box.Height - side) / 2, side, side);
+            DrawCode(g, m, new CodeLayout(code, module, Rectangle.Empty, Rectangle.Empty), k, fg);
             return null;
         }
 
-        int captionH = MmToDots(2.8f);   // digits under the bars
-        int captionGap = MmToDots(0.4f);
-        int textGap = MmToDots(1f);      // between the label text and the bars
-        for (int module = availW / m.Width; module >= MinModuleDots; module--)
-        {
-            int width = m.Width * module;
-            int edge = Math.Max(0, quietModules * module - credit);
-            if (width + 2 * edge > availW) continue;
-
-            int barsSpace = availH - captionH - captionGap;
-            int barsH = hasText ? Math.Max(MmToDots(6f), barsSpace * 45 / 100) : barsSpace;
-            if (barsH < MmToDots(4f) || barsH > barsSpace) return null; // label too low for readable bars
-
-            int top = canvas.Height - pad - captionH - captionGap - barsH;
-            var code = new Rectangle((canvas.Width - width) / 2, top, width, barsH);
-            var caption = new Rectangle(code.X, code.Bottom + captionGap, width, captionH);
-            var text = hasText ? Rectangle.FromLTRB(pad, pad, canvas.Width - pad, top - textGap) : Rectangle.Empty;
-            return new CodeLayout(code, module, text, caption);
-        }
+        int captionH = MmToDots(2.8f), captionGap = MmToDots(0.4f);
+        int barModule = box.Width / m.Width;
+        int barsH = box.Height - captionH - captionGap;
+        if (barModule < MinModuleDots || barsH < MmToDots(3f)) return Strings.CodeDoesNotFit;
+        int width = m.Width * barModule;
+        var bars = new Rectangle(box.X + (box.Width - width) / 2, box.Y, width, barsH);
+        var caption = new Rectangle(bars.X, bars.Bottom + captionGap, width, captionH);
+        DrawCode(g, m, new CodeLayout(bars, barModule, Rectangle.Empty, caption), k, fg);
         return null;
     }
 
     /// <summary>
-    /// Places a picture in <paramref name="area"/> (printer dots), as large as its proportions allow.
-    /// With text it goes on the left, at most 45 % of the width, centred top to bottom, and the text gets
-    /// what is right of it; alone it is centred. Returns an empty picture rectangle if there is no room.
+    /// Where a picture goes in its box: as large as its proportions allow, centred. A box already of the
+    /// picture's proportions (within a dot, as the automatic layout makes them) is used as it is.
     /// </summary>
-    internal static (Rectangle Picture, Rectangle Text) LayoutPicture(Size picture, Rectangle area, bool hasText)
+    private static Rectangle FitPicture(Size picture, Rectangle box)
     {
-        int gap = MmToDots(1f);
-        var max = hasText ? new Size(area.Width * 45 / 100, area.Height) : area.Size;
-        if (max.Width < 4 || max.Height < 4) return (Rectangle.Empty, area);
-
-        var size = ImageDithering.FitSize(picture, max);
-        int x = hasText ? area.X : area.X + (area.Width - size.Width) / 2;
-        var placed = new Rectangle(x, area.Y + (area.Height - size.Height) / 2, size.Width, size.Height);
-        var text = hasText ? Rectangle.FromLTRB(placed.Right + gap, area.Top, area.Right, area.Bottom) : Rectangle.Empty;
-        return (placed, text);
+        var size = ImageDithering.FitSize(picture, box.Size);
+        if (box.Width - size.Width <= 1 && box.Height - size.Height <= 1) return box;
+        return new Rectangle(box.X + (box.Width - size.Width) / 2, box.Y + (box.Height - size.Height) / 2, size.Width, size.Height);
     }
 
     // The last picture converted to dots. Converting is slow next to drawing text, and the preview redraws

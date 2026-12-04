@@ -80,9 +80,14 @@ public sealed class GoldenRenderTests
         Assert.True(File.Exists(file), $"No reference picture {file}: run once with LABELPRINTER_WRITE_GOLDEN=1.");
         using var golden = new Bitmap(file);
         Assert.Equal(golden.Size, drawn.Size);
-        // Printer labels: at most a few dots may differ (letter edges); the preview's grey edges a little more.
+        // At most a few dots may differ at letter edges. Turned labels and the preview a little more: turned
+        // text is now drawn turned (before, the whole label was drawn and then turned), and the preview's text
+        // box lies on printer dots, which moves letters by under a screen pixel. Codes draw dot for dot.
         double differing = Differing(golden, drawn, c.Preview ? 48 : 0);
-        Assert.True(differing <= (c.Preview ? 0.004 : 0.002), $"{c.Name}: {differing:P2} of the pixels differ.");
+        double allowed = c.Preview || c.Content.Rotate90 ? 0.015 : 0.002;
+        if (Environment.GetEnvironmentVariable("LABELPRINTER_GOLDEN_OUT") is { Length: > 0 } outDir)
+            drawn.Save(Path.Combine(outDir, c.Name + ".png"), ImageFormat.Png); // to look at a difference
+        Assert.True(differing <= allowed, $"{c.Name}: {differing:P2} of the pixels differ.");
     }
 
     private static Bitmap Draw(Case c)

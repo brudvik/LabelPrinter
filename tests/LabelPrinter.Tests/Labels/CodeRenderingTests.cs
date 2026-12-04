@@ -83,7 +83,7 @@ public class CodeRenderingTests
         var canvas = new Size(320, 240); // 40 x 30 mm
         int pad = 12;                      // 1.5 mm
 
-        var l = LabelRenderer.LayoutCode(m!, CodeType.QrCode, canvas, pad, hasText: true)!.Value;
+        var l = AutoLayout.LayoutCode(m!, CodeType.QrCode, canvas, pad, hasText: true)!.Value;
 
         Assert.True(l.Module >= LabelRenderer.MinModuleDots);
         Assert.Equal(m!.Width * l.Module, l.Code.Width);
