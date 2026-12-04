@@ -184,11 +184,23 @@ internal sealed class RibbonGroup : Control
             ImageScalingSize = new Size(LogicalToDeviceUnits(16), LogicalToDeviceUnits(16)),
         };
         Controls.Add(Strip);
-        Strip.ItemAdded += (_, _) => Fit();
+        Strip.ItemAdded += (_, e) => { Roomy(e.Item); Fit(); };
         Strip.LayoutCompleted += (_, _) => { if (Strip.Width != StripWidth()) Fit(); };
     }
 
     public ToolStrip Strip { get; }
+
+    /// <summary>
+    /// Gives a small command room round its icon and a little space from its neighbours, so a chosen one
+    /// (bold, an alignment) shows as a comfortable rounded patch rather than a tight box. Commands that
+    /// set their own padding (the big ones) keep it.
+    /// </summary>
+    private void Roomy(ToolStripItem item)
+    {
+        if (item is not (ToolStripButton or ToolStripDropDownButton or ToolStripSplitButton) || item.Padding != Padding.Empty) return;
+        // Kept small at the sides: a wider button would push the last groups to a second row on a normal window.
+        item.Padding = new Padding(LogicalToDeviceUnits(3), LogicalToDeviceUnits(3), LogicalToDeviceUnits(3), LogicalToDeviceUnits(3));
+    }
 
     private int Side => LogicalToDeviceUnits(8);
     private int CaptionHeight => Font.Height + LogicalToDeviceUnits(4);
