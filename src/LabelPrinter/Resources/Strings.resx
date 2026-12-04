@@ -1358,4 +1358,7 @@ little Emma!</value>
   <data name="TurnStraight" xml:space="preserve">
     <value>Straight (0°)</value>
   </data>
+  <data name="ShapeRounded" xml:space="preserve">
+    <value>Rounded corners</value>
+  </data>
 </root>

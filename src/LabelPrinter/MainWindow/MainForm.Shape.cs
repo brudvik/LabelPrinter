@@ -1,8 +1,8 @@
 namespace LabelPrinter;
 
 /// <summary>
-/// The shape card: the kind of the chosen line, frame or ellipse, how thick it is drawn, and whether it is
-/// filled. Shown only while the label has a shape; it edits the one last chosen.
+/// The shape card: the kind of the chosen line, frame or ellipse, how thick it is drawn, whether it is
+/// filled, and (a frame) whether its corners are rounded. Shown only while the label has a shape; it edits the one last chosen.
 /// </summary>
 public sealed partial class MainForm
 {
@@ -18,6 +18,7 @@ public sealed partial class MainForm
         Minimum = 0.1m, Maximum = 10, Value = 0.5m, DecimalPlaces = 1, Increment = 0.1m, TextAlign = HorizontalAlignment.Right,
     };
     private readonly CheckBox _shapeFilled = new() { AutoSize = true };
+    private readonly CheckBox _shapeRounded = new() { AutoSize = true };
 
     private Control BuildShapeSection()
     {
@@ -42,10 +43,14 @@ public sealed partial class MainForm
         _shapeFilled.Text = Strings.ShapeFilled;
         _shapeFilled.Margin = new Padding(0, Px(8), 0, 0);
         section.Controls.Add(_shapeFilled);
+        _shapeRounded.Text = Strings.ShapeRounded;
+        _shapeRounded.Margin = new Padding(0, Px(4), 0, 0);
+        section.Controls.Add(_shapeRounded);
 
         _shapeKind.SelectedIndexChanged += (_, _) => ShapeCardChanged();
         _shapeStroke.ValueChanged += (_, _) => ShapeCardChanged();
         _shapeFilled.CheckedChanged += (_, _) => ShapeCardChanged();
+        _shapeRounded.CheckedChanged += (_, _) => ShapeCardChanged();
         return _shapeCard;
     }
 
@@ -59,6 +64,7 @@ public sealed partial class MainForm
         _shapeKind.SelectedIndex = Math.Max(0, _shapeKind.Items.Cast<ShapeChoice>().ToList().FindIndex(c => c.Kind == shape.Shape));
         _shapeStroke.Value = Math.Clamp(shape.StrokeMm, _shapeStroke.Minimum, _shapeStroke.Maximum);
         _shapeFilled.Checked = shape.Filled;
+        _shapeRounded.Checked = shape.Rounded;
         UpdateShapeCard();
     }
 
@@ -67,6 +73,7 @@ public sealed partial class MainForm
     {
         var kind = (_shapeKind.SelectedItem as ShapeChoice)?.Kind ?? ShapeKind.Line;
         _shapeFilled.Enabled = kind != ShapeKind.Line;
+        _shapeRounded.Visible = kind == ShapeKind.Rectangle; // only a frame has corners
         _shapeStroke.Enabled = kind == ShapeKind.Line || !_shapeFilled.Checked;
         if (_shapeCard is null) return;
         int count = _arrangement.Elements.OfType<ShapeElement>().Count();
@@ -89,6 +96,7 @@ public sealed partial class MainForm
             Shape = (_shapeKind.SelectedItem as ShapeChoice)?.Kind ?? ShapeKind.Line,
             StrokeMm = _shapeStroke.Value,
             Filled = _shapeFilled.Checked,
+            Rounded = _shapeRounded.Checked,
         };
         _arrangement = doc with { Elements = list };
         UpdatePreview();

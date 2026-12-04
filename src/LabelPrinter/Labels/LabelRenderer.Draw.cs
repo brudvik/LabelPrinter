@@ -10,44 +10,6 @@ namespace LabelPrinter;
 public static partial class LabelRenderer
 {
     /// <summary>
-    /// A shape in its box (pixels): a line across the middle, a frame inside the box's edge, or an ellipse,
-    /// <paramref name="stroke"/> pixels thick or filled. The outline lies inside the box, so the box shows
-    /// exactly what is drawn.
-    /// </summary>
-    private static void DrawShape(Graphics g, SceneShape shape, RectangleF px, float stroke, Color fg)
-    {
-        using var brush = new SolidBrush(fg);
-        switch (shape.Shape)
-        {
-            case ShapeKind.Line:
-                g.FillRectangle(brush, px.X, px.Y + (px.Height - stroke) / 2, px.Width, stroke);
-                break;
-            case ShapeKind.Rectangle when shape.Filled:
-                g.FillRectangle(brush, px);
-                break;
-            case ShapeKind.Rectangle:
-                // Four bars rather than a pen: crisp on whole dots, and never wider than the box.
-                float t = Math.Min(stroke, Math.Min(px.Width, px.Height) / 2);
-                g.FillRectangle(brush, px.X, px.Y, px.Width, t);
-                g.FillRectangle(brush, px.X, px.Bottom - t, px.Width, t);
-                g.FillRectangle(brush, px.X, px.Y + t, t, px.Height - 2 * t);
-                g.FillRectangle(brush, px.Right - t, px.Y + t, t, px.Height - 2 * t);
-                break;
-            case ShapeKind.Ellipse:
-                var smoothing = g.SmoothingMode;
-                g.SmoothingMode = SmoothingMode.AntiAlias;
-                if (shape.Filled) g.FillEllipse(brush, px);
-                else
-                {
-                    using var pen = new Pen(fg, stroke);
-                    g.DrawEllipse(pen, px.X + stroke / 2, px.Y + stroke / 2, Math.Max(0, px.Width - stroke), Math.Max(0, px.Height - stroke));
-                }
-                g.SmoothingMode = smoothing;
-                break;
-        }
-    }
-
-    /// <summary>
     /// Draws one item in its box. An unturned item is drawn in place; a turned one in a frame turned about the
     /// box's centre, with its own top left corner at (0, 0). Codes and pictures are placed in printer dots
     /// either way, so a code turned by a quarter still has every module on whole dots and scans.
@@ -94,7 +56,7 @@ public static partial class LabelRenderer
                         smooth: !forPrinter && !picture.Dither);
                     return null;
                 case SceneShape shape:
-                    DrawShape(g, shape, px, Math.Max(k, shape.StrokeMm * dotsPerMm * k), fg);
+                    DrawShape(g, shape, px, Math.Max(k, shape.StrokeMm * dotsPerMm * k), CornerMm * dotsPerMm * k, fg);
                     return null;
                 default:
                     return null;

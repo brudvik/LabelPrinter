@@ -119,6 +119,10 @@ public sealed record ShapeElement : LabelElement
 
     /// <summary>A frame or ellipse filled black instead of drawn as an outline (a line ignores it).</summary>
     public bool Filled { get; init; }
+
+    /// <summary>A frame with rounded corners (only a frame has corners to round).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Rounded { get; init; }
 }
 
 /// <summary>

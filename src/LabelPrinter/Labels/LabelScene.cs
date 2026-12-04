@@ -31,6 +31,8 @@ public sealed record ScenePicture(RectangleF BoundsMm, float Rotation, Image Pic
 
 /// <summary>
 /// A line (across the middle of the box, as long as the box is wide), a frame along the box's edge or an
-/// ellipse in it, <paramref name="StrokeMm"/> thick or <paramref name="Filled"/>.
+/// ellipse in it, <paramref name="StrokeMm"/> thick or <paramref name="Filled"/>; a frame may have
+/// <paramref name="Rounded"/> corners.
 /// </summary>
-public sealed record SceneShape(RectangleF BoundsMm, float Rotation, ShapeKind Shape, float StrokeMm, bool Filled) : SceneItem(BoundsMm, Rotation);
+public sealed record SceneShape(RectangleF BoundsMm, float Rotation, ShapeKind Shape, float StrokeMm, bool Filled, bool Rounded = false)
+    : SceneItem(BoundsMm, Rotation);

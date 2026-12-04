@@ -1359,4 +1359,7 @@ lille Emma!</value>
   <data name="TurnStraight" xml:space="preserve">
     <value>Rett opp (0°)</value>
   </data>
+  <data name="ShapeRounded" xml:space="preserve">
+    <value>Runde hjørner</value>
+  </data>
 </root>
