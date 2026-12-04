@@ -67,7 +67,9 @@ public sealed class JobQueue : IDisposable
     {
         var job = new PrintJob(request, DateTime.Now);
         var settings = _settings();
-        var built = JobBuilder.Build(request, _library, job.Received);
+        JobBuilder.Result built;
+        try { built = JobBuilder.Build(request, _library, job.Received); }
+        catch (Exception ex) { built = new(null, null, ex.Message); } // a request that cannot be read: turned away, not thrown
         job.TemplateFile = built.TemplateFile;
         if (built.Problem is { } problem) (job.Status, job.Message) = (JobStatus.Failed, problem);
         else
@@ -150,7 +152,9 @@ public sealed class JobQueue : IDisposable
         Changed?.Invoke();
         string? problem;
         // Built again now: today's date, and the counter where the job before left it.
-        var built = JobBuilder.Build(job.Request, _library, DateTime.Now);
+        JobBuilder.Result built;
+        try { built = JobBuilder.Build(job.Request, _library, DateTime.Now); }
+        catch (Exception ex) { built = new(null, null, ex.Message); }
         if (built.Problem is not null) problem = built.Problem;
         else
         {

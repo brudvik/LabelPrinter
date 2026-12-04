@@ -130,6 +130,12 @@ public sealed partial class MainForm
                     case "settings": await CaptureDropDown(_printerSettingsButton!, file); break;
                     case "models": await CaptureDropDown(_modelMenu!, file); break;
                     case "custom": _size.SelectedItem = CustomSizeChoice; break;
+                    case "jobs": await CaptureDialog(file, ShowJobsForSnapshot); break;
+                    case "autosettings": await CaptureDialog(file, () =>
+                    {
+                        using var d = new AutomationDialog(new AutomationSettings { InboxEnabled = true, HttpEnabled = true });
+                        d.ShowDialog(this);
+                    }); break;
                     case "listwin": await CaptureDialog(file, () => // the list window, row 2 unticked and a price changed
                     {
                         using var d = new ListDialog(_dataFile!, _dataRaw!, new DataEdits([new(0, _dataRaw!.Columns[^1], "59,90")]),

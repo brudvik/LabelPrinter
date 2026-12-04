@@ -207,6 +207,21 @@ public sealed partial class MainForm
     /// </summary>
     private async Task<bool> SendToPrinter(int count, Func<int, Bitmap> labelAt, float widthMm, float heightMm, float offsetMm)
     {
+        try
+        {
+            await Send(count, labelAt, widthMm, heightMm, offsetMm);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            MessageDialog.Error(this, ex.Message, Strings.PrintFailed);
+            return false;
+        }
+    }
+
+    /// <summary>As <see cref="SendToPrinter"/>, but a failure is thrown, not shown (for jobs from other programs).</summary>
+    private async Task Send(int count, Func<int, Bitmap> labelAt, float widthMm, float heightMm, float offsetMm)
+    {
         ShowBusy(string.Format(CurrentPort.IsBluetooth && PrintsDirect ? Strings.SendingLabelsBluetooth : Strings.SendingLabels, count));
         UseWaitCursor = true;
         try
@@ -234,12 +249,6 @@ public sealed partial class MainForm
                 var model = CurrentModel;
                 await Task.Run(() => LabelPrintService.Print(printer, count, labelAt, widthMm, heightMm, offsetMm, model: model));
             }
-            return true;
-        }
-        catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
-        {
-            MessageDialog.Error(this, ex.Message, Strings.PrintFailed);
-            return false;
         }
         finally
         {

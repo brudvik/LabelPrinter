@@ -141,6 +141,11 @@ public sealed class Icons
     public static readonly IconGlyph RowDelete = new(0xEC10, 0xEC0A); // table_delete_row
     public static readonly IconGlyph ColumnDelete = new(0xEC0C, 0xEC06); // table_delete_column
     public static readonly IconGlyph Rename = new(0xF669, 0xF673); // rename
+    public static readonly IconGlyph Jobs = new(0xEC92, 0xEC90); // task_list_ltr
+    public static readonly IconGlyph Inbox = new(0xF514, 0xF51E); // mail_inbox
+    public static readonly IconGlyph Pause = new(0xF5A1, 0xF5AB); // pause
+    public static readonly IconGlyph Play = new(0xF605, 0xF60F); // play
+    public static readonly IconGlyph Globe = new(0xF45A, 0xF45E); // globe
 
     // ---------- the fonts ----------
 

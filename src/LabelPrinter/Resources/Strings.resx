@@ -1909,4 +1909,184 @@ little Emma!</value>
   <data name="JobCancelled" xml:space="preserve">
     <value>Cancelled</value>
   </data>
+  <data name="JobsTitle" xml:space="preserve">
+    <value>Jobs</value>
+  </data>
+  <data name="JobsTip" xml:space="preserve">
+    <value>Labels other programs print: from the watched folder, the command line or the web address</value>
+  </data>
+  <data name="AutoTitle" xml:space="preserve">
+    <value>Settings for jobs</value>
+  </data>
+  <data name="JobsPause" xml:space="preserve">
+    <value>Pause jobs</value>
+  </data>
+  <data name="JobsWaiting" xml:space="preserve">
+    <value>{0} waiting</value>
+  </data>
+  <data name="JobsReady" xml:space="preserve">
+    <value>Taking jobs</value>
+  </data>
+  <data name="JobsPaused" xml:space="preserve">
+    <value>Jobs paused</value>
+  </data>
+  <data name="JobsProblem" xml:space="preserve">
+    <value>Jobs: something is wrong</value>
+  </data>
+  <data name="JobSent" xml:space="preserve">
+    <value>{0} labels sent for a job at {1}</value>
+  </data>
+  <data name="JobFailedTitle" xml:space="preserve">
+    <value>A job for "{0}" failed</value>
+  </data>
+  <data name="TrayShow" xml:space="preserve">
+    <value>Show the label printer</value>
+  </data>
+  <data name="TrayExit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="AutoInboxProblem" xml:space="preserve">
+    <value>The watched folder cannot be used: {0}</value>
+  </data>
+  <data name="AutoHttpProblem" xml:space="preserve">
+    <value>The web address on port {0} cannot be used: {1}</value>
+  </data>
+  <data name="JobsColNumber" xml:space="preserve">
+    <value>No.</value>
+  </data>
+  <data name="JobsColTime" xml:space="preserve">
+    <value>Came</value>
+  </data>
+  <data name="JobsColSource" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="JobsColFrom" xml:space="preserve">
+    <value>What</value>
+  </data>
+  <data name="JobsColTemplate" xml:space="preserve">
+    <value>Template</value>
+  </data>
+  <data name="JobsColLabels" xml:space="preserve">
+    <value>Labels</value>
+  </data>
+  <data name="JobsColStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="JobsColMessage" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="JobsApproveTip" xml:space="preserve">
+    <value>Let the chosen job print</value>
+  </data>
+  <data name="JobsCancelTip" xml:space="preserve">
+    <value>Take the chosen job out of line</value>
+  </data>
+  <data name="JobsRetry" xml:space="preserve">
+    <value>Again</value>
+  </data>
+  <data name="JobsRetryTip" xml:space="preserve">
+    <value>Print the chosen job again (with today's date and the counter as it is now)</value>
+  </data>
+  <data name="JobsGroupJob" xml:space="preserve">
+    <value>Job</value>
+  </data>
+  <data name="JobsGroupQueue" xml:space="preserve">
+    <value>Queue</value>
+  </data>
+  <data name="JobsGroupSetup" xml:space="preserve">
+    <value>Setup</value>
+  </data>
+  <data name="JobsPauseShort" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="JobsResume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="JobsInbox" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="JobsInboxTip" xml:space="preserve">
+    <value>Open the watched folder</value>
+  </data>
+  <data name="JobsSettings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="JobsWayFolder" xml:space="preserve">
+    <value>Folder: {0}</value>
+  </data>
+  <data name="JobsWayHttp" xml:space="preserve">
+    <value>Web: http://localhost:{0}/</value>
+  </data>
+  <data name="JobsNoWays" xml:space="preserve">
+    <value>No way in is on: choose Settings to let other programs print</value>
+  </data>
+  <data name="JobSourceFolder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="JobSourceCommandLine" xml:space="preserve">
+    <value>Command line</value>
+  </data>
+  <data name="JobSourceHttp" xml:space="preserve">
+    <value>Web</value>
+  </data>
+  <data name="JobStatusQueued" xml:space="preserve">
+    <value>In line</value>
+  </data>
+  <data name="JobStatusApproval" xml:space="preserve">
+    <value>Waiting for you</value>
+  </data>
+  <data name="JobStatusPrinting" xml:space="preserve">
+    <value>Printing…</value>
+  </data>
+  <data name="JobStatusDone" xml:space="preserve">
+    <value>Printed</value>
+  </data>
+  <data name="JobStatusFailed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="JobStatusCancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="AutoInboxOn" xml:space="preserve">
+    <value>Print CSV and Excel files put in this folder</value>
+  </data>
+  <data name="AutoBrowse" xml:space="preserve">
+    <value>Browse…</value>
+  </data>
+  <data name="AutoInboxHeading" xml:space="preserve">
+    <value>Watched folder</value>
+  </data>
+  <data name="AutoInboxHint" xml:space="preserve">
+    <value>Make one folder in it per template, named as the template (e.g. Inbox\Jam). A file put there prints one label per row; printed files move to Done, files that fail to Failed with a note saying why.</value>
+  </data>
+  <data name="AutoHttpHeading" xml:space="preserve">
+    <value>Web address (HTTP)</value>
+  </data>
+  <data name="AutoHttpOn" xml:space="preserve">
+    <value>Take print jobs at http://localhost on port</value>
+  </data>
+  <data name="AutoKey" xml:space="preserve">
+    <value>Key:</value>
+  </data>
+  <data name="AutoNewKey" xml:space="preserve">
+    <value>New key</value>
+  </data>
+  <data name="AutoHttpHint" xml:space="preserve">
+    <value>Only programs on this PC can reach it, and they must send the key (header X-Api-Key). POST /print with {"template": "Jam", "rows": [{"Product": "Blueberry"}], "copies": 1}; GET /templates lists the templates and their fields, GET /status the printer.</value>
+  </data>
+  <data name="AutoJobsHeading" xml:space="preserve">
+    <value>Jobs</value>
+  </data>
+  <data name="AutoConfirm" xml:space="preserve">
+    <value>Each job waits until I let it print in the job list</value>
+  </data>
+  <data name="AutoMax" xml:space="preserve">
+    <value>At most this many labels per job:</value>
+  </data>
+  <data name="AutoTray" xml:space="preserve">
+    <value>Keep running beside the clock when the window is closed</value>
+  </data>
+  <data name="AutoStartup" xml:space="preserve">
+    <value>Start when I sign in to Windows</value>
+  </data>
 </root>

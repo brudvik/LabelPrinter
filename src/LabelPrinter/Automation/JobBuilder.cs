@@ -40,9 +40,16 @@ public static class JobBuilder
         LabelData? list;
         IReadOnlyList<int>? rows = null;
         string? copiesColumn = null;
-        if (request.Rows is { } given)
+        int copies = request.Copies;
+        if (request.Rows is { Count: 0 }) return new(null, file, Strings.JobNoRows);
+        if (request.Rows is { } blank && blank.All(r => r.Count == 0))
         {
-            if (given.Count == 0) return new(null, file, Strings.JobNoRows);
+            // Rows with no values (a label without fields): the label as it is, once per row.
+            list = null;
+            copies *= blank.Count;
+        }
+        else if (request.Rows is { } given)
+        {
             var columns = given.SelectMany(r => r.Keys).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             // Each row's names matched without regard to case, as the label's fields are.
             var cased = given.Select(r => new Dictionary<string, string>(r, StringComparer.OrdinalIgnoreCase)).ToList();
@@ -69,9 +76,9 @@ public static class JobBuilder
         if (list is null)
         {
             IReadOnlyList<LabelScene> same = counter
-                ? [.. Enumerable.Range(0, request.Copies).Select(i => document.ToScene(now, first + i, null, out _))]
+                ? [.. Enumerable.Range(0, copies).Select(i => document.ToScene(now, first + i, null, out _))]
                 : [document.ToScene(now, first, null, out _)];
-            return new(new PrintRun((float)document.WidthMm, (float)document.HeightMm, same, request.Copies, null, first, counter), file, null);
+            return new(new PrintRun((float)document.WidthMm, (float)document.HeightMm, same, copies, null, first, counter), file, null);
         }
         var plan = ListPicks.Plan(list.Rows, rows ?? [.. Enumerable.Range(0, list.Rows.Count)], copiesColumn, request.Copies);
         if (plan.Count == 0) return new(null, file, Strings.JobNoRows);

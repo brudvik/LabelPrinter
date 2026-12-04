@@ -75,6 +75,7 @@ public sealed partial class MainForm
             _text.Focus();
             if (_openAtStart is not null) OpenFile(_openAtStart);
             SingleInstance.Current?.SetReceiver(file => { if (IsHandleCreated && !IsDisposed) BeginInvoke(() => OpenFromOtherStart(file)); });
+            StartAutomation();
             await RefreshPrinterState();
             _statusTimer.Start();
         };
@@ -83,6 +84,7 @@ public sealed partial class MainForm
 #if DEBUG
             if (_snapshotRun) { _statusTimer.Stop(); return; } // a debug snapshot run changes nothing
 #endif
+            if (HideToTray(e)) return; // taking jobs: beside the clock, not ended
             // A label that is not a file yet is kept with the tabs, so only files are asked about.
             if (!ReopenWindow)
             {
@@ -95,6 +97,7 @@ public sealed partial class MainForm
             }
             _statusTimer.Stop();
             SingleInstance.Current?.SetReceiver(null); // what comes now waits for the next window, or is dropped
+            StopAutomation();
             StopAutosave();
             SaveSettings();
         };

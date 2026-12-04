@@ -45,7 +45,8 @@ WANT = {
  "Reprint": "arrow_repeat_all", "WeekNumber": "calendar_week_numbers",
     "ArrowUp": "arrow_up", "ArrowDown": "arrow_down", "Sort": "arrow_sort", "RowAdd": "table_insert_row",
     "ColumnAdd": "table_insert_column", "RowDelete": "table_delete_row", "ColumnDelete": "table_delete_column",
-    "Rename": "rename",
+    "Rename": "rename", "Jobs": "task_list_ltr", "Inbox": "mail_inbox", "Pause": "pause", "Play": "play",
+    "Globe": "globe",
 }
 
 SIZES = (20, 24, 16)   # the 20 px design is preferred; it matches 16-20 px toolbar icons best

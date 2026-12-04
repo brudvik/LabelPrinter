@@ -1910,4 +1910,184 @@ lille Emma!</value>
   <data name="JobCancelled" xml:space="preserve">
     <value>Avbrutt</value>
   </data>
+  <data name="JobsTitle" xml:space="preserve">
+    <value>Jobber</value>
+  </data>
+  <data name="JobsTip" xml:space="preserve">
+    <value>Etiketter andre programmer skriver ut: fra den overvåkede mappen, kommandolinjen eller nettadressen</value>
+  </data>
+  <data name="AutoTitle" xml:space="preserve">
+    <value>Innstillinger for jobber</value>
+  </data>
+  <data name="JobsPause" xml:space="preserve">
+    <value>Sett jobbene på pause</value>
+  </data>
+  <data name="JobsWaiting" xml:space="preserve">
+    <value>{0} venter</value>
+  </data>
+  <data name="JobsReady" xml:space="preserve">
+    <value>Tar imot jobber</value>
+  </data>
+  <data name="JobsPaused" xml:space="preserve">
+    <value>Jobber på pause</value>
+  </data>
+  <data name="JobsProblem" xml:space="preserve">
+    <value>Jobber: noe er galt</value>
+  </data>
+  <data name="JobSent" xml:space="preserve">
+    <value>{0} etiketter sendt for en jobb kl. {1}</value>
+  </data>
+  <data name="JobFailedTitle" xml:space="preserve">
+    <value>En jobb for «{0}» feilet</value>
+  </data>
+  <data name="TrayShow" xml:space="preserve">
+    <value>Vis Etikettskriver</value>
+  </data>
+  <data name="TrayExit" xml:space="preserve">
+    <value>Avslutt</value>
+  </data>
+  <data name="AutoInboxProblem" xml:space="preserve">
+    <value>Den overvåkede mappen kan ikke brukes: {0}</value>
+  </data>
+  <data name="AutoHttpProblem" xml:space="preserve">
+    <value>Nettadressen på port {0} kan ikke brukes: {1}</value>
+  </data>
+  <data name="JobsColNumber" xml:space="preserve">
+    <value>Nr.</value>
+  </data>
+  <data name="JobsColTime" xml:space="preserve">
+    <value>Mottatt</value>
+  </data>
+  <data name="JobsColSource" xml:space="preserve">
+    <value>Kilde</value>
+  </data>
+  <data name="JobsColFrom" xml:space="preserve">
+    <value>Hva</value>
+  </data>
+  <data name="JobsColTemplate" xml:space="preserve">
+    <value>Mal</value>
+  </data>
+  <data name="JobsColLabels" xml:space="preserve">
+    <value>Etiketter</value>
+  </data>
+  <data name="JobsColStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="JobsColMessage" xml:space="preserve">
+    <value>Melding</value>
+  </data>
+  <data name="JobsApproveTip" xml:space="preserve">
+    <value>La den valgte jobben skrives ut</value>
+  </data>
+  <data name="JobsCancelTip" xml:space="preserve">
+    <value>Ta den valgte jobben ut av køen</value>
+  </data>
+  <data name="JobsRetry" xml:space="preserve">
+    <value>På nytt</value>
+  </data>
+  <data name="JobsRetryTip" xml:space="preserve">
+    <value>Skriv ut den valgte jobben på nytt (med dagens dato og telleren slik den er nå)</value>
+  </data>
+  <data name="JobsGroupJob" xml:space="preserve">
+    <value>Jobb</value>
+  </data>
+  <data name="JobsGroupQueue" xml:space="preserve">
+    <value>Kø</value>
+  </data>
+  <data name="JobsGroupSetup" xml:space="preserve">
+    <value>Oppsett</value>
+  </data>
+  <data name="JobsPauseShort" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="JobsResume" xml:space="preserve">
+    <value>Fortsett</value>
+  </data>
+  <data name="JobsInbox" xml:space="preserve">
+    <value>Mappe</value>
+  </data>
+  <data name="JobsInboxTip" xml:space="preserve">
+    <value>Åpne den overvåkede mappen</value>
+  </data>
+  <data name="JobsSettings" xml:space="preserve">
+    <value>Innstillinger</value>
+  </data>
+  <data name="JobsWayFolder" xml:space="preserve">
+    <value>Mappe: {0}</value>
+  </data>
+  <data name="JobsWayHttp" xml:space="preserve">
+    <value>Nett: http://localhost:{0}/</value>
+  </data>
+  <data name="JobsNoWays" xml:space="preserve">
+    <value>Ingen vei inn er slått på: velg Innstillinger for å la andre programmer skrive ut</value>
+  </data>
+  <data name="JobSourceFolder" xml:space="preserve">
+    <value>Mappe</value>
+  </data>
+  <data name="JobSourceCommandLine" xml:space="preserve">
+    <value>Kommandolinje</value>
+  </data>
+  <data name="JobSourceHttp" xml:space="preserve">
+    <value>Nett</value>
+  </data>
+  <data name="JobStatusQueued" xml:space="preserve">
+    <value>I kø</value>
+  </data>
+  <data name="JobStatusApproval" xml:space="preserve">
+    <value>Venter på deg</value>
+  </data>
+  <data name="JobStatusPrinting" xml:space="preserve">
+    <value>Skriver ut…</value>
+  </data>
+  <data name="JobStatusDone" xml:space="preserve">
+    <value>Skrevet ut</value>
+  </data>
+  <data name="JobStatusFailed" xml:space="preserve">
+    <value>Feilet</value>
+  </data>
+  <data name="JobStatusCancelled" xml:space="preserve">
+    <value>Avbrutt</value>
+  </data>
+  <data name="AutoInboxOn" xml:space="preserve">
+    <value>Skriv ut CSV- og Excel-filer som legges i denne mappen</value>
+  </data>
+  <data name="AutoBrowse" xml:space="preserve">
+    <value>Bla gjennom…</value>
+  </data>
+  <data name="AutoInboxHeading" xml:space="preserve">
+    <value>Overvåket mappe</value>
+  </data>
+  <data name="AutoInboxHint" xml:space="preserve">
+    <value>Lag én mappe inni den per mal, med samme navn som malen (f.eks. Innboks\Syltetøy). En fil som legges der, skrives ut med én etikett per rad. Filer som er skrevet ut, flyttes til Ferdig, og filer med feil til Feil med en merknad om hvorfor.</value>
+  </data>
+  <data name="AutoHttpHeading" xml:space="preserve">
+    <value>Nettadresse (HTTP)</value>
+  </data>
+  <data name="AutoHttpOn" xml:space="preserve">
+    <value>Ta imot utskrifter på http://localhost på port</value>
+  </data>
+  <data name="AutoKey" xml:space="preserve">
+    <value>Nøkkel:</value>
+  </data>
+  <data name="AutoNewKey" xml:space="preserve">
+    <value>Ny nøkkel</value>
+  </data>
+  <data name="AutoHttpHint" xml:space="preserve">
+    <value>Bare programmer på denne PC-en kommer til, og de må sende nøkkelen (headeren X-Api-Key). POST /print med {"template": "Syltetøy", "rows": [{"Produkt": "Blåbær"}], "copies": 1}. GET /templates viser malene og feltene deres, og GET /status viser skriveren.</value>
+  </data>
+  <data name="AutoJobsHeading" xml:space="preserve">
+    <value>Jobber</value>
+  </data>
+  <data name="AutoConfirm" xml:space="preserve">
+    <value>Hver jobb venter til jeg lar den skrives ut i jobblisten</value>
+  </data>
+  <data name="AutoMax" xml:space="preserve">
+    <value>Høyst så mange etiketter per jobb:</value>
+  </data>
+  <data name="AutoTray" xml:space="preserve">
+    <value>Fortsett å kjøre i systemstatusfeltet når vinduet lukkes</value>
+  </data>
+  <data name="AutoStartup" xml:space="preserve">
+    <value>Start når jeg logger på Windows</value>
+  </data>
 </root>

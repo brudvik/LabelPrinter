@@ -14,6 +14,13 @@ internal static class Program
         // One app at a time: with one already open, the file goes there (in a tab) and this start ends.
         if (!SingleInstance.Claim(open)) return;
         using var instance = SingleInstance.Current;
+        // Printing for other programs runs for as long as the app does (not in tests or snapshot runs, which
+        // have no instance of their own); started with --tray at sign-in, the window starts hidden.
+        var startSettings = AppSettings.Load();
+        Localization.Apply(startSettings.Language);
+        ApplyTheme(startSettings.Theme);
+        using var automation = instance is null ? null
+            : AutomationHost.Start(startSettings.Automation, args.Contains(StartWithWindows.TrayArgument));
         while (true)
         {
             var settings = AppSettings.Load();

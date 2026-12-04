@@ -19,27 +19,9 @@ public sealed partial class ListDialog
     {
         var grid = new TickGrid
         {
-            Margin = Padding.Empty, BorderStyle = BorderStyle.None,
-            AllowUserToAddRows = false, AllowUserToDeleteRows = false, AllowUserToResizeRows = false,
-            AllowUserToOrderColumns = false, RowHeadersVisible = false, MultiSelect = true,
-            SelectionMode = DataGridViewSelectionMode.CellSelect, EditMode = DataGridViewEditMode.EditOnKeystrokeOrF2,
-            BackgroundColor = Theme.Card, GridColor = Theme.Border, EnableHeadersVisualStyles = false,
-            ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single, CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal,
-            ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize,
-            AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None, Font = Font,
+            MultiSelect = true, SelectionMode = DataGridViewSelectionMode.CellSelect, EditMode = DataGridViewEditMode.EditOnKeystrokeOrF2,
         };
-        grid.RowTemplate.Height = Font.Height + S(12);
-        grid.DefaultCellStyle = new DataGridViewCellStyle
-        {
-            BackColor = Theme.Card, ForeColor = Theme.Text, SelectionBackColor = Theme.Checked.Blend(Theme.Card),
-            SelectionForeColor = Theme.Text, Padding = new Padding(S(6), 0, S(6), 0), Font = Font,
-        };
-        grid.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
-        {
-            BackColor = Theme.Surface, ForeColor = Theme.TextSecondary, SelectionBackColor = Theme.Surface,
-            SelectionForeColor = Theme.TextSecondary, Padding = new Padding(S(6), S(6), S(6), S(6)), Font = Font,
-        };
-        grid.HandleCreated += (_, _) => WindowStyling.DarkScrollBars(grid);
+        GridStyle.Apply(grid, Font, S);
         grid.CellPainting += PaintTick;
         grid.CellMouseClick += (_, e) =>
         {
