@@ -68,7 +68,8 @@ public static class AutoLayout
         if (!string.IsNullOrEmpty(c.Text) && area.Width > 4 && area.Height > 4)
         {
             var (bounds, rotation) = OnLabel(area, ch, c.Rotate90);
-            items.Add(new SceneText(bounds, rotation, c.Text, c.FontFamily, c.Bold, c.FontSizePt, c.AutoFit, c.HAlign, c.VAlign));
+            items.Add(new SceneText(bounds, rotation, c.Text, c.FontFamily, c.Bold, c.FontSizePt, c.AutoFit, c.HAlign, c.VAlign,
+                c.Italic, c.Underline, c.LineSpacing, c.LetterSpacing));
         }
         return new LabelScene(widthMm, heightMm, c.Invert, c.Border, items);
     }

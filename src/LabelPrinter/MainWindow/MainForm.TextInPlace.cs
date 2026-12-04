@@ -71,15 +71,15 @@ public sealed partial class MainForm
         if (_inPlace is null) return;
         var doc = CurrentDocument();
         if (_inPlaceIndex < 0 || _inPlaceIndex >= doc.Elements.Count || doc.Elements[_inPlaceIndex] is not TextElement t) return;
-        var scene = new SceneText(t.Bounds, 0, t.Text, t.FontFamily, t.Bold, (float)t.FontSizePt, t.AutoFit,
-            (StringAlignment)Math.Clamp(t.HAlign, 0, 2), (StringAlignment)Math.Clamp(t.VAlign, 0, 2));
+        var scene = SceneText.Of(t, t.Text, 0);
         float sizePt = LabelRenderer.TextSizePt(scene);
         float k = PixelsPerMm;
         float px = Math.Max(4, sizePt / 72f * 25.4f * k);
         if (_inPlaceFont is null || Math.Abs(_inPlaceFont.Size - px) > 0.5f)
         {
             var old = _inPlaceFont;
-            try { _inPlaceFont = new Font(t.FontFamily, px, t.Bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel); }
+            var style = (t.Bold ? FontStyle.Bold : 0) | (t.Italic ? FontStyle.Italic : 0) | (t.Underline ? FontStyle.Underline : 0);
+            try { _inPlaceFont = new Font(t.FontFamily, px, style, GraphicsUnit.Pixel); }
             catch (ArgumentException) { _inPlaceFont = new Font(FontFamily.GenericSansSerif, px, GraphicsUnit.Pixel); }
             _inPlace.Font = _inPlaceFont;
             old?.Dispose();

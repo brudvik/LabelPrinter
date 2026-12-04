@@ -43,6 +43,10 @@ public sealed partial class MainForm
             FontSizePt = _fontSize.Value,
             AutoFit = _autoFit.Checked,
             Bold = _bold.Checked,
+            Italic = _italic.Checked,
+            Underline = _underline.Checked,
+            LineSpacing = _lineSpacing.Value,
+            LetterSpacing = _letterSpacing.Value,
             HAlign = _hAlign.Selected,
             VAlign = _vAlign.Selected,
         };
@@ -110,6 +114,10 @@ public sealed partial class MainForm
         _fontSize.Value = Clamp(text.FontSizePt, _fontSize);
         _autoFit.Checked = text.AutoFit;
         _bold.Checked = text.Bold;
+        _italic.Checked = text.Italic;
+        _underline.Checked = text.Underline;
+        _lineSpacing.Value = Clamp(text.LineSpacing, _lineSpacing);
+        _letterSpacing.Value = Clamp(text.LetterSpacing, _letterSpacing);
         // An unknown type (a file from a newer version) shows as no code rather than failing.
         // A QR code holding a Wi-Fi network shows as the Wi-Fi form.
         var code = d.Nth<CodeElement>(_editing.Code);

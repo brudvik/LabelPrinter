@@ -34,6 +34,10 @@ public sealed class Icons
     public static readonly IconGlyph Usb = new(0xF83F, 0xF857); // usb_stick
     public static readonly IconGlyph Ruler = new(0xF67C, 0xF686); // ruler
     public static readonly IconGlyph Bold = new(0xF7A4, 0xF7BC); // text_bold
+    public static readonly IconGlyph Italic = new(0xF7F4, 0xF80C); // text_italic
+    public static readonly IconGlyph Underline = new(0xF80A, 0xF823); // text_underline
+    public static readonly IconGlyph LineSpacing = new(0xF7F6, 0xF80E); // text_line_spacing
+    public static readonly IconGlyph LetterSpacing = new(0xE07D, 0xE07D); // arrow_autofit_width_dotted
     public static readonly IconGlyph FontGlyph = new(0xF7E4, 0xF7FC); // text_font
     public static readonly IconGlyph FitToBox = new(0xE139, 0xE13D); // auto_fit_width
     public static readonly IconGlyph AlignLeft = new(0xF79F, 0xF7B7); // text_align_left

@@ -13,6 +13,8 @@ namespace LabelPrinter;
 /// <param name="Picture">A logo or photo to add, or null. Shown in black and white; the caller keeps it.</param>
 /// <param name="Dither">How the picture becomes black and white: dot patterns for shading (photos),
 /// or a plain threshold for crisp edges (logos); see <see cref="ImageDithering"/>.</param>
+/// <param name="LineSpacing">How far apart the text's lines are, as a share of the font's line height.</param>
+/// <param name="LetterSpacing">Extra room after each letter, in per cent of the font size.</param>
 public sealed record LabelContent(
     string Text,
     string FontFamily,
@@ -28,4 +30,8 @@ public sealed record LabelContent(
     CodeType CodeType = CodeType.None,
     string? CodeData = null,
     Image? Picture = null,
-    bool Dither = true);
+    bool Dither = true,
+    bool Italic = false,
+    bool Underline = false,
+    float LineSpacing = 1,
+    float LetterSpacing = 0);

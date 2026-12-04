@@ -1535,4 +1535,16 @@ lille Emma!</value>
   <data name="DataPlan" xml:space="preserve">
     <value>{0} etiketter fra {1} rader</value>
   </data>
+  <data name="Italic" xml:space="preserve">
+    <value>Kursiv</value>
+  </data>
+  <data name="Underline" xml:space="preserve">
+    <value>Understreket</value>
+  </data>
+  <data name="LineSpacingTip" xml:space="preserve">
+    <value>Linjeavstand (1 = slik skrifta har den)</value>
+  </data>
+  <data name="LetterSpacingTip" xml:space="preserve">
+    <value>Bokstavavstand, i % av skriftstørrelsen</value>
+  </data>
 </root>

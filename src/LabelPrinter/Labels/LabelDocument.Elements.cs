@@ -139,8 +139,7 @@ public sealed partial record LabelDocument
     private static SceneItem? ToItem(LabelElement e, Func<string, string> expand) => e switch
     {
         { Hidden: true } => null,
-        TextElement t => new SceneText(t.Bounds, (float)t.Rotation, expand(t.Text), t.FontFamily, t.Bold,
-            (float)t.FontSizePt, t.AutoFit, Align(t.HAlign), Align(t.VAlign)),
+        TextElement t => SceneText.Of(t, expand(t.Text), (float)t.Rotation),
         CodeElement c when c.CodeType != CodeType.None => new SceneCode(c.Bounds, (float)c.Rotation, c.CodeType, expand(c.Data)),
         PictureElement p when PictureCache.Get(p.Picture) is Image image => new ScenePicture(p.Bounds, (float)p.Rotation, image, p.Dither),
         ShapeElement s => new SceneShape(s.Bounds, (float)s.Rotation, s.Shape, (float)s.StrokeMm, s.Filled, s.Rounded,
@@ -157,7 +156,8 @@ public sealed partial record LabelDocument
         var picture = MainPicture is { Hidden: false } p ? PictureCache.Get(p.Picture) : null;
         return new LabelContent(expand(text.Text), text.FontFamily, text.Bold, (float)text.FontSizePt, text.AutoFit,
             Align(text.HAlign), Align(text.VAlign), (float)PaddingMm, Border, Invert, Rotate90,
-            code?.CodeType ?? CodeType.None, code is null ? null : expand(code.Data), picture, MainPicture?.Dither ?? true);
+            code?.CodeType ?? CodeType.None, code is null ? null : expand(code.Data), picture, MainPicture?.Dither ?? true,
+            text.Italic, text.Underline, (float)text.LineSpacing, (float)text.LetterSpacing);
     }
 
     private static StringAlignment Align(int value) => (StringAlignment)Math.Clamp(value, 0, 2);

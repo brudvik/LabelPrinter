@@ -68,18 +68,6 @@ public static partial class LabelRenderer
         }
     }
 
-    /// <summary>The text in its box (pixels): as large as fits, or at its own size, aligned as set.</summary>
-    private static void DrawText(Graphics g, SceneText t, RectangleF area, Color fg)
-    {
-        if (string.IsNullOrEmpty(t.Text) || area.Width <= 4 || area.Height <= 4) return;
-        using var fmt = new StringFormat { Alignment = t.HAlign, LineAlignment = t.VAlign, Trimming = StringTrimming.None };
-        var style = t.Bold ? FontStyle.Bold : FontStyle.Regular;
-        float sizePt = t.AutoFit ? FindFittingSize(g, t.Text, t.FontFamily, style, area, fmt) : t.FontSizePt;
-        using var font = CreateFont(t.FontFamily, sizePt, style);
-        using var brush = new SolidBrush(fg);
-        g.DrawString(t.Text, font, brush, area, fmt);
-    }
-
     /// <summary>
     /// A code as large as its box (printer dots) allows with whole-dot modules, centred; a barcode fills the
     /// box's width with its digits along the bottom. Returns why it cannot be drawn, or null.

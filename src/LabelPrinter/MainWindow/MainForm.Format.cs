@@ -14,6 +14,8 @@ public sealed partial class MainForm
     private readonly NumberBox _placeW = Num(0.5m, 999, 10, 1), _placeH = Num(0.5m, 999, 10, 1);
     private readonly NumberBox _placeAngle = Num(0, 359, 0, 0);
     private readonly NumberBox _formatStroke = Num(0.1m, 10, 0.5m, 1);
+    // The text's line spacing (a share of the font's line height) and letter spacing (% of its size).
+    private readonly NumberBox _lineSpacing = Num(0.5m, 3, 1, 1), _letterSpacing = Num(-30, 200, 0, 0);
     private ToolStripButton? _formatFilled, _formatRounded, _formatStartArrow, _formatEndArrow;
     private ToolStripMenuItem[] _formatDashes = [];
     private bool _fillingFormat;
@@ -47,7 +49,11 @@ public sealed partial class MainForm
             int i = IndexOf(CurrentDocument(), _selection);
             if (i >= 0 && CurrentDocument().Elements[i] is TextElement) BeginTextInPlace(i);
         }, $"{Strings.EditTextInPlace} (F2)");
-        _formatTextGroup = page.AddGroup(Strings.TextHeader, editText);
+        _lineSpacing.Increment = 0.1m;
+        _letterSpacing.Increment = 5;
+        _formatTextGroup = page.AddGroup(Strings.TextHeader, editText,
+            new ToolStripLabel(null, _icons.Glyph(Icons.LineSpacing)) { ToolTipText = Strings.LineSpacingTip }, Host(_lineSpacing, 56, Strings.LineSpacingTip),
+            new ToolStripLabel(null, _icons.Glyph(Icons.LetterSpacing)) { ToolTipText = Strings.LetterSpacingTip }, Host(_letterSpacing, 56, Strings.LetterSpacingTip));
 
         ToolStripButton Toggle(string text, IconGlyph icon, CheckBox card) =>
             new(text, _icons.Glyph(icon), (_, _) => card.Checked = !card.Checked) { ToolTipText = text, DisplayStyle = ToolStripItemDisplayStyle.ImageAndText };

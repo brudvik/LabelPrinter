@@ -1534,4 +1534,16 @@ little Emma!</value>
   <data name="DataPlan" xml:space="preserve">
     <value>{0} labels from {1} rows</value>
   </data>
+  <data name="Italic" xml:space="preserve">
+    <value>Italic</value>
+  </data>
+  <data name="Underline" xml:space="preserve">
+    <value>Underline</value>
+  </data>
+  <data name="LineSpacingTip" xml:space="preserve">
+    <value>Line spacing (1 = as the font has it)</value>
+  </data>
+  <data name="LetterSpacingTip" xml:space="preserve">
+    <value>Letter spacing, in % of the font size</value>
+  </data>
 </root>

@@ -76,6 +76,19 @@ public sealed record TextElement : LabelElement
 
     public bool Bold { get; init; } = true;
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Italic { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Underline { get; init; }
+
+    /// <summary>How far apart the lines are, as a share of the font's own line height: 1 is as the font has it.</summary>
+    public decimal LineSpacing { get; init; } = 1;
+
+    /// <summary>Extra room after each letter, in per cent of the font size (negative draws them closer); 0 is as the font has it.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public decimal LetterSpacing { get; init; }
+
     /// <summary>0 = left, 1 = centre, 2 = right.</summary>
     public int HAlign { get; init; } = 1;
 

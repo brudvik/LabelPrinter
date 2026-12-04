@@ -121,9 +121,13 @@ public sealed partial class MainForm
         page.AddGroup(Strings.GroupUndo, undo, redo);
 
         Shortcut(Keys.Control | Keys.B, _bold.Button);
+        Shortcut(Keys.Control | Keys.I, _italic.Button);
+        Shortcut(Keys.Control | Keys.U, _underline.Button);
         _bold.Button.ToolTipText = $"{Strings.Bold} (Ctrl+B)";
+        _italic.Button.ToolTipText = $"{Strings.Italic} (Ctrl+I)";
+        _underline.Button.ToolTipText = $"{Strings.Underline} (Ctrl+U)";
         page.AddGroup(Strings.GroupFont, new ToolStripLabel(_icons.Glyph(Icons.FontGlyph)) { ToolTipText = Strings.Font },
-            _font, Host(_fontSize, 50, Strings.FontSizeTip), _bold.Button, _autoFit.Button);
+            _font, Host(_fontSize, 50, Strings.FontSizeTip), _bold.Button, _italic.Button, _underline.Button, _autoFit.Button);
         page.AddGroup(Strings.GroupAlignment, [.. _hAlign.Buttons, new ToolStripSeparator(), .. _vAlign.Buttons]);
 
         var duplicate = SmallButton(Strings.MenuDuplicate + " (Ctrl+D)", Icons.Copy, DuplicateSelected);

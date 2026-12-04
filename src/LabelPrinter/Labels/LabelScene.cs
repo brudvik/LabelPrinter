@@ -14,9 +14,20 @@ public sealed record LabelScene(float WidthMm, float HeightMm, bool Invert, bool
 /// </summary>
 public abstract record SceneItem(RectangleF BoundsMm, float Rotation);
 
-/// <summary>Text in its box: as large as fits (<paramref name="AutoFit"/>) or at a fixed size, aligned in the box.</summary>
+/// <summary>
+/// Text in its box: as large as fits (<paramref name="AutoFit"/>) or at a fixed size, aligned in the box;
+/// <paramref name="LineSpacing"/> is a share of the font's line height, <paramref name="LetterSpacing"/> per cent of its size.
+/// </summary>
 public sealed record SceneText(RectangleF BoundsMm, float Rotation, string Text, string FontFamily, bool Bold,
-    float FontSizePt, bool AutoFit, StringAlignment HAlign, StringAlignment VAlign) : SceneItem(BoundsMm, Rotation);
+    float FontSizePt, bool AutoFit, StringAlignment HAlign, StringAlignment VAlign,
+    bool Italic = false, bool Underline = false, float LineSpacing = 1, float LetterSpacing = 0) : SceneItem(BoundsMm, Rotation)
+{
+    /// <summary>A text element as drawn, its text given (variables filled in, or as typed).</summary>
+    public static SceneText Of(TextElement t, string text, float rotation) =>
+        new(t.Bounds, rotation, text, t.FontFamily, t.Bold, (float)t.FontSizePt, t.AutoFit,
+            (StringAlignment)Math.Clamp(t.HAlign, 0, 2), (StringAlignment)Math.Clamp(t.VAlign, 0, 2),
+            t.Italic, t.Underline, (float)t.LineSpacing, (float)t.LetterSpacing);
+}
 
 /// <summary>
 /// A QR code or barcode, as large as its box allows on whole printer dots (so it scans), centred in it; a
