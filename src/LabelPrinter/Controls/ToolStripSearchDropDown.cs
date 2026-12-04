@@ -5,7 +5,9 @@ namespace LabelPrinter;
 /// <summary>A <see cref="SearchDropDown"/> on a toolbar.</summary>
 public sealed class ToolStripSearchDropDown : ToolStripControlHost
 {
-    private static readonly ToolTip Tips = new();
+    // One per field, not shared: a tooltip belongs to the thread that made its window, and windows on two
+    // threads (tests run side by side) sharing one made WinForms fail adding the tip.
+    private readonly ToolTip _tips = new();
 
     private readonly int _logicalWidth;
 
@@ -15,7 +17,13 @@ public sealed class ToolStripSearchDropDown : ToolStripControlHost
         _logicalWidth = width;
         AutoSize = false;
         Size = new Size(width, 28);
-        Tips.SetToolTip(Control, toolTip);
+        _tips.SetToolTip(Control, toolTip);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) _tips.Dispose();
+        base.Dispose(disposing);
     }
 
     /// <summary>
