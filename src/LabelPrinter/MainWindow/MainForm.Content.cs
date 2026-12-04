@@ -29,8 +29,11 @@ public sealed partial class MainForm
     private LabelScene CurrentScene(out string? codeProblem, int? counter = null, DateTime? now = null,
         IReadOnlyDictionary<string, string>? row = null)
     {
-        // The preview shows the row being browsed, numbered as that row's first copy will be.
-        int nr = counter ?? (int)_counterStart.Value + _dataRow * (int)_copies.Value;
+        // The preview shows the row being browsed, numbered as that row's first copy will print (along the
+        // rows chosen and their copies; a row not chosen shows the first number).
+        int nr = counter ?? (int)_counterStart.Value + (_data is { } data
+            ? Math.Max(0, ListPicks.Plan(data.Rows, PickedRows(), CopiesColumn, (int)_copies.Value).IndexOf(_dataRow))
+            : 0);
         return CurrentDocument().ToScene(now ?? DateTime.Now, nr, row ?? PreviewRow, out codeProblem);
     }
 

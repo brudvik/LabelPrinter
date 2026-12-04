@@ -72,7 +72,9 @@ public sealed partial class MainForm
             g.SmoothingMode = SmoothingMode.AntiAlias;
             // One element: its own outline and handles. Several: a thin outline round each, and the handles
             // on the box around them all, which sizes them together.
-            var box = ChosenFrame(doc, chosen, out float rotation);
+            // The frame and handles go round what may move; only when all of it is locked, round all of it.
+            var framed = chosen.Where(i => !doc.Elements[i].Locked).ToList() is { Count: > 0 } movable ? movable : chosen;
+            var box = ChosenFrame(doc, framed, out float rotation);
             if (chosen.Count > 1)
             {
                 using var thin = new Pen(SelectionColor.WithAlpha(150), Math.Max(1, Px(1)));

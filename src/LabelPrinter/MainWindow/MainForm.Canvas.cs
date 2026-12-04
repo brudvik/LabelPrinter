@@ -70,7 +70,8 @@ public sealed partial class MainForm
     private Grip GripAt(LabelDocument doc, List<int> chosen, PointF p, float reach, out float rotation)
     {
         rotation = 0;
-        if (chosen.Count == 0 || chosen.All(i => doc.Elements[i].Locked)) return Grip.None; // locked: no handles to take
+        chosen = [.. chosen.Where(i => !doc.Elements[i].Locked)]; // the handles are on what may move
+        if (chosen.Count == 0) return Grip.None;
         var box = ChosenFrame(doc, chosen, out rotation);
         var turn = TurnHandleAt(box, rotation);
         if (MathF.Sqrt((turn.X - p.X) * (turn.X - p.X) + (turn.Y - p.Y) * (turn.Y - p.Y)) <= reach) return Grip.Rotate;
@@ -79,7 +80,7 @@ public sealed partial class MainForm
 
     private CanvasDrag NewDrag(LabelDocument doc, Grip grip, PointF p, Point at, int reselect = -1)
     {
-        var items = SelectedIndices(doc).Where(i => !doc.Elements[i].Locked).Select(i => (i, doc.Elements[i])).ToList();
+        var items = MovableIndices(doc).Select(i => (i, doc.Elements[i])).ToList();
         return new CanvasDrag(grip, p, at, items, SelectionBox.Around(items.Select(x => x.Item2))) { Reselect = reselect };
     }
 
@@ -269,7 +270,7 @@ public sealed partial class MainForm
         e.Handled = true;
         TakeOverLayout();
         var doc = CurrentDocument();
-        PlaceElements(doc, SelectedIndices(doc).Where(i => !doc.Elements[i].Locked).ToDictionary(i => i,
+        PlaceElements(doc, MovableIndices(doc).ToDictionary(i => i,
             i => doc.Elements[i].Placed(ElementDrag.Move(doc.Elements[i].Bounds, delta), (float)doc.Elements[i].Rotation)));
         UpdateTitle();
     }

@@ -42,14 +42,18 @@ public sealed partial class MainForm
     /// <summary>Asks which part of the picture to keep, and keeps it.</summary>
     private void CropPicture()
     {
-        if (_picture is null) return;
+        if (_picture is not { } picture) return;
         Rectangle area;
-        using (var dialog = new CropDialog(_picture))
+        // The dialog gets its own copy: a print in the background may be drawing the label's picture.
+        Bitmap copy;
+        lock (picture) copy = new Bitmap(picture);
+        using (copy)
+        using (var dialog = new CropDialog(copy))
         {
             if (dialog.ShowDialog(this) != DialogResult.OK) return;
             area = dialog.Area;
         }
-        if (area == new Rectangle(Point.Empty, _picture.Size)) return; // the whole picture: nothing to do
+        if (area == new Rectangle(Point.Empty, picture.Size)) return; // the whole picture: nothing to do
         EditPicture(p => PictureEdits.Crop(p, area));
     }
 

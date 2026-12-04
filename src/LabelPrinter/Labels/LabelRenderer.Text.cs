@@ -33,11 +33,15 @@ public static partial class LabelRenderer
         }
         // The underline is drawn along each line, so it runs under the gaps between spread letters too.
         using var plain = CreateFont(t.FontFamily, sizePt, StyleOf(t) & ~FontStyle.Underline);
-        var lines = Lines(t.Text);
+        float spread = LetterGap(g, plain, t);
+        // At its own size the text wraps at the box's width, as GDI+ wraps it; fitted, it shrinks instead.
+        var lines = t.AutoFit ? Lines(t.Text) : Wrap(g, Lines(t.Text), plain, spread, area.Width);
         var size = MeasureSpaced(g, lines, plain, t);
         float lineStep = plain.GetHeight(g) * t.LineSpacing;
         float y = area.Y + Offset(t.VAlign, area.Height, size.Height);
-        float spread = LetterGap(g, plain, t);
+        // Kept inside its box, as GDI+ keeps unspaced text.
+        var clip = g.Clip;
+        g.IntersectClip(area);
         foreach (string line in lines)
         {
             float width = LineWidth(g, line, plain, spread);
@@ -53,6 +57,33 @@ public static partial class LabelRenderer
             }
             y += lineStep;
         }
+        g.Clip = clip;
+        clip.Dispose();
+    }
+
+    /// <summary>
+    /// The lines broken at spaces so each fits <paramref name="width"/> (spacing counted); a word longer than
+    /// the width stays whole on its own line (and is cut at the box's edge), as GDI+ does with a long word.
+    /// </summary>
+    private static string[] Wrap(Graphics g, string[] lines, Font font, float spread, float width)
+    {
+        var wrapped = new List<string>();
+        foreach (string line in lines)
+        {
+            string current = "";
+            foreach (string word in line.Split(' '))
+            {
+                string tried = current.Length == 0 ? word : current + " " + word;
+                if (current.Length > 0 && LineWidth(g, tried, font, spread) > width)
+                {
+                    wrapped.Add(current);
+                    current = word;
+                }
+                else current = tried;
+            }
+            wrapped.Add(current);
+        }
+        return [.. wrapped];
     }
 
     /// <summary>
@@ -98,7 +129,11 @@ public static partial class LabelRenderer
     }
 
     // Spaced text: measured without GDI+'s padding, trailing spaces counted, so letters sit where they are added up.
-    private static readonly StringFormat Exact = new(StringFormat.GenericTypographic)
+    // One per thread: the preview, a print in the background and an export can draw at once, and GDI+
+    // objects must not be shared between threads.
+    [ThreadStatic] private static StringFormat? _exact;
+
+    private static StringFormat Exact => _exact ??= new StringFormat(StringFormat.GenericTypographic)
     {
         FormatFlags = StringFormatFlags.MeasureTrailingSpaces | StringFormatFlags.NoWrap,
     };

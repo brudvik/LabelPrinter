@@ -65,7 +65,7 @@ public sealed partial class MainForm
     /// </summary>
     private List<(List<int> Members, RectangleF Box)> ChosenThings(LabelDocument doc)
     {
-        var chosen = SelectedIndices(doc);
+        var chosen = MovableIndices(doc);
         var things = new List<(List<int>, RectangleF)>();
         var done = new HashSet<int>();
         foreach (int i in chosen)
@@ -125,7 +125,7 @@ public sealed partial class MainForm
     private void TurnSelected(float? by)
     {
         var doc = CurrentDocument();
-        var chosen = SelectedIndices(doc);
+        var chosen = MovableIndices(doc);
         if (chosen.Count == 0) return;
         TakeOverLayout();
         doc = CurrentDocument();

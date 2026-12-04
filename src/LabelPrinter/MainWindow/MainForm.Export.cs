@@ -10,7 +10,7 @@ public sealed partial class MainForm
     private ToolStripItem[] ExportItems() =>
     [
         new ToolStripMenuItem(Strings.MenuExportPng, _icons.Glyph(Icons.Image), (_, _) => ExportPng()),
-        new ToolStripMenuItem(Strings.MenuExportPdf, _icons.Glyph(Icons.DocumentTable), (_, _) => ExportPdf()),
+        new ToolStripMenuItem(Strings.MenuExportPdf, _icons.Glyph(Icons.DocumentTable), async (_, _) => await ExportPdf()),
     ];
 
     /// <summary>Asks where to save, with the label's name and the given kind of file suggested.</summary>
@@ -46,9 +46,13 @@ public sealed partial class MainForm
         }
     }
 
-    /// <summary>Every label the print job would make, a page each, as a PDF.</summary>
-    private void ExportPdf()
+    /// <summary>
+    /// Every label the print job would make, a page each, as a PDF. A long list can be thousands of labels:
+    /// they are drawn off the window's thread, as when printing, with the print commands held meanwhile.
+    /// </summary>
+    private async Task ExportPdf()
     {
+        if (_printing) return;
         // As when printing: the list is read again, so its current rows are exported.
         if (_dataFile is not null)
         {
@@ -64,16 +68,23 @@ public sealed partial class MainForm
             return;
         }
         if (AskExportPath(Strings.ExportPdfFilter, "pdf") is not string path) return;
-        try
+        await RunPrintJob(async () =>
         {
+            ShowBusy(string.Format(Strings.ExportingPages, run.Total));
             UseWaitCursor = true;
-            LabelExport.SavePdf(path, run.Total, run.Render, run.WidthMm, run.HeightMm);
-            _messageLabel.Text = string.Format(Strings.ExportedPages, Path.GetFileName(path), run.Total);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            MessageDialog.Error(this, ex.Message, Strings.ExportFailed);
-        }
-        finally { UseWaitCursor = false; }
+            try
+            {
+                await Task.Run(() => LabelExport.SavePdf(path, run.Total, run.Render, run.WidthMm, run.HeightMm));
+                _messageLabel.Text = string.Format(Strings.ExportedPages, Path.GetFileName(path), run.Total); // stays: not the busy text
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OutOfMemoryException
+                or System.Runtime.InteropServices.ExternalException)
+            {
+                // A file cut off part way is no PDF: it is not left behind.
+                try { File.Delete(path); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+                MessageDialog.Error(this, ex.Message, Strings.ExportFailed);
+            }
+            finally { UseWaitCursor = false; }
+        });
     }
 }

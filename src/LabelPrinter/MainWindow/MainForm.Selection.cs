@@ -27,6 +27,12 @@ public sealed partial class MainForm
     private List<int> SelectedIndices(LabelDocument d) =>
         [.. _selected.Select(k => IndexOf(d, k)).Where(i => i >= 0).Distinct().Order()];
 
+    /// <summary>
+    /// What is chosen and may move: locked elements stay chosen (to change or unlock them) but are left out
+    /// of dragging, sizing, turning, aligning and the position fields, and of the frame with the handles.
+    /// </summary>
+    private List<int> MovableIndices(LabelDocument d) => [.. SelectedIndices(d).Where(i => !d.Elements[i].Locked)];
+
     /// <summary>Chooses the elements at <paramref name="indices"/>; <paramref name="primary"/> (one of them, or −1) is the one the cards edit.</summary>
     private void SelectMany(LabelDocument doc, IEnumerable<int> indices, int primary)
     {

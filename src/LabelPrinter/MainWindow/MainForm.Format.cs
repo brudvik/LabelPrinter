@@ -136,7 +136,7 @@ public sealed partial class MainForm
     {
         if (_fillingFormat || _loading) return;
         var doc = CurrentDocument();
-        var chosen = SelectedIndices(doc);
+        var chosen = MovableIndices(doc);
         if (chosen.Count == 0) return;
         TakeOverLayout();
         doc = CurrentDocument();

@@ -14,6 +14,7 @@ public sealed class CropDialog : AppDialog
 
     private readonly CropView _view;
 
+    /// <summary>A dialog over <paramref name="picture"/>, which it draws while open: give it an image no other thread uses.</summary>
     public CropDialog(Image picture) : base(Strings.CropTitle)
     {
         var layout = new TableLayoutPanel { AutoSize = true, ColumnCount = 1, Margin = Padding.Empty };

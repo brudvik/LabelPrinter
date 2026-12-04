@@ -69,9 +69,18 @@ public sealed partial class MainForm
             InitialDirectory = folder is not null && Directory.Exists(folder) ? folder : SuggestedFolder(),
         };
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
+        // A new list: every row, and the copies from a column named for them, if it has one. The old list's
+        // choices go first, so the undo step for the new list does not carry them.
+        SetDataPicks(null, null);
         SetDataFile(dlg.FileName, showErrors: true);
-        // A new list: every row, and the copies from a column named for them, if it has one.
-        SetDataPicks(null, _data is { } d ? ListPicks.GuessCopiesColumn(d.Columns) : null);
+        if (_data is { } d && ListPicks.GuessCopiesColumn(d.Columns) is { } column)
+        {
+            SetDataPicks(null, column);
+            // Part of opening the list, not an edit of its own: the undo step just taken takes it in.
+            _rebasing = true;
+            try { UpdatePreview(); UpdateTitle(); }
+            finally { _rebasing = false; }
+        }
     }
 
     /// <summary>

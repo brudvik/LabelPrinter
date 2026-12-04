@@ -6,6 +6,7 @@ namespace LabelPrinter;
 /// </summary>
 public readonly record struct GapMark(bool Across, float From, float To, float At)
 {
+    /// <summary>How long the gap is, in mm (shown on its mark).</summary>
     public float Length => To - From;
 }
 

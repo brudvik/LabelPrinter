@@ -45,6 +45,18 @@ public class TextStyleTests
     }
 
     [Fact]
+    public void Spaced_text_at_its_own_size_wraps_and_stays_in_its_box()
+    {
+        var box = new RectangleF(5, 2, 20, 26);
+        var text = new SceneText(box, 0, "En lang setning som ikke får plass på én linje", "Arial", Bold: false,
+            FontSizePt: 10, AutoFit: false, StringAlignment.Near, StringAlignment.Near, LineSpacing: 1.2f, LetterSpacing: 5);
+        var ink = Ink(text);
+        int dots(float mm) => LabelRenderer.MmToDots(mm);
+        Assert.True(ink.Left >= dots(5) - 1 && ink.Right <= dots(25) + 1, $"ink {ink}");
+        Assert.True(ink.Height > dots(8), $"not wrapped onto several lines: {ink}");
+    }
+
+    [Fact]
     public void An_underline_adds_ink_under_the_letters()
     {
         Assert.True(Ink(Text("HH", underline: true)).Bottom > Ink(Text("HH")).Bottom);

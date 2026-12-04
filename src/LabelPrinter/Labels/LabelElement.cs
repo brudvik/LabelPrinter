@@ -76,9 +76,11 @@ public sealed record TextElement : LabelElement
 
     public bool Bold { get; init; } = true;
 
+    /// <summary>Slanted letters; saved only when set.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Italic { get; init; }
 
+    /// <summary>A line under each line of text; saved only when set.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Underline { get; init; }
 

@@ -19,7 +19,9 @@ public sealed partial class MainForm
 #if DEBUG
         if (_snapshotRun) return; // a debug snapshot run leaves the settings alone
 #endif
-        if (_settings.Running) _messageLabel.Text = Strings.RecoveredSession;
+        // Another window of the app (a .label file opened from Explorer) also sets the mark: only a start
+        // with no other window running can tell the last run stopped without closing.
+        if (_settings.Running && !OtherWindowsRunning) _messageLabel.Text = Strings.RecoveredSession;
         _settings.Running = true;
         _settings.Save();
         _autosaveTimer.Tick += (_, _) =>
@@ -38,6 +40,18 @@ public sealed partial class MainForm
     private void StopAutosave()
     {
         _autosaveTimer.Stop();
-        _settings.Running = false;
+        if (!OtherWindowsRunning) _settings.Running = false; // the others still run: their mark stays
+    }
+
+    /// <summary>Whether another window of the app (another process) is open.</summary>
+    private static bool OtherWindowsRunning
+    {
+        get
+        {
+            using var me = System.Diagnostics.Process.GetCurrentProcess();
+            var all = System.Diagnostics.Process.GetProcessesByName(me.ProcessName);
+            foreach (var p in all) p.Dispose();
+            return all.Length > 1;
+        }
     }
 }
