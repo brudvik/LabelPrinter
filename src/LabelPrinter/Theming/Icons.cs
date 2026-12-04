@@ -133,6 +133,14 @@ public sealed class Icons
     public static readonly IconGlyph FillPattern = new(0xF2F9, 0xF2F9); // color_fill
     public static readonly IconGlyph Reprint = new(0xF171, 0xF171); // arrow_repeat_all
     public static readonly IconGlyph WeekNumber = new(0xE26D, 0xE281); // calendar_week_numbers
+    public static readonly IconGlyph ArrowUp = new(0xF19B, 0xF19B); // arrow_up
+    public static readonly IconGlyph ArrowDown = new(0xF148, 0xF148); // arrow_down
+    public static readonly IconGlyph Sort = new(0xF18A, 0xF18A); // arrow_sort
+    public static readonly IconGlyph RowAdd = new(0xEC2A, 0xEC24); // table_insert_row
+    public static readonly IconGlyph ColumnAdd = new(0xEC26, 0xEC20); // table_insert_column
+    public static readonly IconGlyph RowDelete = new(0xEC10, 0xEC0A); // table_delete_row
+    public static readonly IconGlyph ColumnDelete = new(0xEC0C, 0xEC06); // table_delete_column
+    public static readonly IconGlyph Rename = new(0xF669, 0xF673); // rename
 
     // ---------- the fonts ----------
 

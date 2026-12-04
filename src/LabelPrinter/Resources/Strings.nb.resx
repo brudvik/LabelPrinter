@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -1756,5 +1756,86 @@ lille Emma!</value>
   </data>
   <data name="ListEditOne" xml:space="preserve">
     <value>1 celle endret (filen er uendret)</value>
+  </data>
+  <data name="ListNew" xml:space="preserve">
+    <value>Ny liste</value>
+  </data>
+  <data name="ListOpen" xml:space="preserve">
+    <value>Åpne liste…</value>
+  </data>
+  <data name="ListSave" xml:space="preserve">
+    <value>Lagre</value>
+  </data>
+  <data name="ListSaveAs" xml:space="preserve">
+    <value>Lagre som…</value>
+  </data>
+  <data name="ListAddRow" xml:space="preserve">
+    <value>Ny rad</value>
+  </data>
+  <data name="ListDeleteRows" xml:space="preserve">
+    <value>Slett rader</value>
+  </data>
+  <data name="ListMoveUp" xml:space="preserve">
+    <value>Flytt opp (Alt+Pil opp)</value>
+  </data>
+  <data name="ListMoveDown" xml:space="preserve">
+    <value>Flytt ned (Alt+Pil ned)</value>
+  </data>
+  <data name="ListAddColumn" xml:space="preserve">
+    <value>Legg til kolonne</value>
+  </data>
+  <data name="ListRenameColumn" xml:space="preserve">
+    <value>Gi kolonnen nytt navn</value>
+  </data>
+  <data name="ListDeleteColumn" xml:space="preserve">
+    <value>Slett kolonne</value>
+  </data>
+  <data name="ListUntitled" xml:space="preserve">
+    <value>Ny liste</value>
+  </data>
+  <data name="ListUnsaved" xml:space="preserve">
+    <value>ulagrede endringer</value>
+  </data>
+  <data name="ListDiscardText" xml:space="preserve">
+    <value>Listen har endringer som ikke er lagret. Vil du forkaste dem?</value>
+  </data>
+  <data name="ListDiscard" xml:space="preserve">
+    <value>Forkast</value>
+  </data>
+  <data name="ListFirstColumn" xml:space="preserve">
+    <value>Tekst</value>
+  </data>
+  <data name="ListDeleteRowsText" xml:space="preserve">
+    <value>Slette {0} rader?</value>
+  </data>
+  <data name="ListDeleteColumnText" xml:space="preserve">
+    <value>Slette kolonnen «{0}» og alt i den?</value>
+  </data>
+  <data name="ListColumnNamePrompt" xml:space="preserve">
+    <value>Navn på kolonnen:</value>
+  </data>
+  <data name="ListColumnNameHint" xml:space="preserve">
+    <value>Brukes på etiketten som {navn}, for eksempel {Pris}.</value>
+  </data>
+  <data name="ListColumnNameEmpty" xml:space="preserve">
+    <value>Gi kolonnen et navn.</value>
+  </data>
+  <data name="ListColumnNameTaken" xml:space="preserve">
+    <value>En annen kolonne har det navnet.</value>
+  </data>
+  <data name="ListColumnNameOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="ListCsvFilter" xml:space="preserve">
+    <value>CSV-liste (*.csv)|*.csv</value>
+  </data>
+  <data name="ListSaveFailed" xml:space="preserve">
+    <value>Kunne ikke lagre listen</value>
+  </data>
+  <data name="ListSaveNewText" xml:space="preserve">
+    <value>Den nye listen må lagres før det kan skrives ut etiketter fra den. Vil du lagre den nå?</value>
+  </data>
+  <data name="ListSaveFirstText" xml:space="preserve">
+    <value>Rader, rekkefølge eller kolonner er endret. Det skrives ut fra listefilen, så listen må lagres først. Vil du lagre den nå?</value>
   </data>
 </root>

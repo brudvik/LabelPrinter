@@ -1,24 +1,27 @@
 namespace LabelPrinter;
 
 /// <summary>
-/// The table of the list window: a tick, the row's number and the list's columns. Cells can be typed in; a
-/// changed cell is tinted in the accent colour and its tip shows what the file says. Drawn in the app's
-/// colours, light or dark.
+/// The table of the list window: a tick, the row's place and the list's columns. A changed cell is tinted in
+/// the accent colour and its tip shows what the file says; a click on a column's name sorts by it. Each row
+/// remembers its row in the file (its Tag) and each column its name there, so changes stay tied to the right
+/// cell however the table is sorted or moved. Drawn in the app's colours, light or dark.
 /// </summary>
 public sealed partial class ListDialog
 {
     private readonly DataGridView _grid;
-    private LabelData _data = null!;                                       // the list as its file has it
-    private readonly Dictionary<(int Row, string Column), string> _edits = []; // changed cells
+    private LabelData? _data;                                              // the list as its file has it; null for a new list
+    private readonly Dictionary<(int Row, string Column), string> _edits = []; // typed-in cells, by file row and column
+    private bool _reshaped;                                                // rows, their order or the columns changed
+    private Dictionary<(int Row, string Column), string> _editsAtFill = []; // the typed cells the list came with
     private const int TickColumn = 0, NumberColumn = 1, FirstDataColumn = 2;
 
     private DataGridView BuildGrid()
     {
         var grid = new TickGrid
         {
-            Size = new Size(S(900), S(440)), Margin = Padding.Empty, BorderStyle = BorderStyle.None,
+            Size = new Size(S(900), S(420)), Margin = Padding.Empty, BorderStyle = BorderStyle.None,
             AllowUserToAddRows = false, AllowUserToDeleteRows = false, AllowUserToResizeRows = false,
-            AllowUserToOrderColumns = false, RowHeadersVisible = false, MultiSelect = false,
+            AllowUserToOrderColumns = false, RowHeadersVisible = false, MultiSelect = true,
             SelectionMode = DataGridViewSelectionMode.CellSelect, EditMode = DataGridViewEditMode.EditOnKeystrokeOrF2,
             BackgroundColor = Theme.Card, GridColor = Theme.Border, EnableHeadersVisualStyles = false,
             ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single, CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal,
@@ -39,19 +42,43 @@ public sealed partial class ListDialog
         grid.HandleCreated += (_, _) => WindowStyling.DarkScrollBars(grid);
         grid.CellPainting += PaintTick;
         grid.CellMouseClick += (_, e) => { if (e.RowIndex >= 0 && e.ColumnIndex is TickColumn or NumberColumn) Toggle(e.RowIndex); };
+        grid.ColumnHeaderMouseClick += (_, e) => { if (e.ColumnIndex >= FirstDataColumn && e.Button == MouseButtons.Left) SortBy(e.ColumnIndex); };
+        grid.ColumnHeaderMouseDoubleClick += (_, e) => { if (e.ColumnIndex >= FirstDataColumn) RenameColumn(e.ColumnIndex); };
         grid.SpacePressed += Toggle;
+        grid.DeletePressed += DeleteRows;
+        grid.MovePressed += MoveRow;
         grid.CellEndEdit += (_, e) => CellEdited(e.RowIndex, e.ColumnIndex);
         return grid;
     }
 
+    /// <summary>The list's column names, as the table has them now.</summary>
+    private List<string> Columns => [.. _grid.Columns.Cast<DataGridViewColumn>().Skip(FirstDataColumn).Select(c => c.HeaderText)];
+
+    /// <summary>A row's values, in column order.</summary>
+    private string[] RowValues(int row) =>
+        [.. _grid.Rows[row].Cells.Cast<DataGridViewCell>().Skip(FirstDataColumn).Select(c => c.Value as string ?? "")];
+
+    /// <summary>Whether there is anything not in the file: a changed shape or typed cells.</summary>
+    private bool Unsaved => _reshaped || _edits.Count > 0;
+
+    /// <summary>
+    /// Whether anything changed since the list was put in the table. Typed cells the label already had are not
+    /// lost by cancelling (the label keeps them), so only these are worth asking about.
+    /// </summary>
+    private bool ChangedHere => _reshaped || _edits.Count != _editsAtFill.Count
+        || _edits.Any(e => !_editsAtFill.TryGetValue(e.Key, out var v) || v != e.Value);
+
     /// <summary>Puts a list in the table: its columns, its rows with the changes laid over them, the ticks.</summary>
-    private void Fill(LabelData data, DataEdits? edits, IReadOnlyList<int> chosen)
+    private void Fill(string? file, LabelData data, DataEdits? edits, IReadOnlyList<int> chosen)
     {
+        File = file;
         _data = data;
+        _reshaped = false;
         _edits.Clear();
         foreach (var e in edits ?? new DataEdits([]))
-            if (e.Row < data.Rows.Count && data.Columns.Contains(e.Column, StringComparer.OrdinalIgnoreCase))
-                _edits[(e.Row, data.Columns.First(c => c.Equals(e.Column, StringComparison.OrdinalIgnoreCase)))] = e.Value;
+            if (e.Row < data.Rows.Count && data.Columns.FirstOrDefault(c => c.Equals(e.Column, StringComparison.OrdinalIgnoreCase)) is { } name)
+                _edits[(e.Row, name)] = e.Value;
+        _editsAtFill = new(_edits);
 
         _grid.SuspendLayout();
         _grid.Rows.Clear();
@@ -59,129 +86,74 @@ public sealed partial class ListDialog
         _grid.Columns.Add(new DataGridViewCheckBoxColumn { Width = S(40), ReadOnly = true, Resizable = DataGridViewTriState.False });
         _grid.Columns.Add(new DataGridViewTextBoxColumn
         {
-            HeaderText = "#", ReadOnly = true, Width = S(48), Resizable = DataGridViewTriState.False,
+            HeaderText = "#", ReadOnly = true, Width = S(48), Resizable = DataGridViewTriState.False, SortMode = DataGridViewColumnSortMode.NotSortable,
             DefaultCellStyle = { ForeColor = Theme.TextSecondary, Alignment = DataGridViewContentAlignment.MiddleRight },
         });
-        foreach (string column in data.Columns)
-            _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = column, Name = column, MinimumWidth = S(60) });
-        foreach (DataGridViewColumn c in _grid.Columns) c.SortMode = DataGridViewColumnSortMode.NotSortable;
+        foreach (string column in data.Columns) AddGridColumn(column, fileName: column);
 
         var ticked = chosen.ToHashSet();
         for (int r = 0; r < data.Rows.Count; r++)
         {
-            var values = new object[data.Columns.Count + FirstDataColumn];
-            values[TickColumn] = ticked.Contains(r);
-            values[NumberColumn] = r + 1;
-            for (int c = 0; c < data.Columns.Count; c++)
-                values[c + FirstDataColumn] = _edits.GetValueOrDefault((r, data.Columns[c])) ?? data.Rows[r][data.Columns[c]];
-            _grid.Rows.Add(values);
+            object[] values = [ticked.Contains(r), r + 1, .. data.Columns.Select(c => _edits.GetValueOrDefault((r, c)) ?? data.Rows[r][c])];
+            _grid.Rows[_grid.Rows.Add(values)].Tag = r;
             StyleRow(r);
         }
-        // Columns as wide as their widest text (the first 500 rows), within reason. The last does not fill the
-        // rest: a changed cell's tint would then reach across the table and read as a chosen row.
-        int pad = S(6) * 2 + S(10);
-        for (int c = 0; c < data.Columns.Count; c++)
-        {
-            string column = data.Columns[c];
-            int widest = TextRenderer.MeasureText(column, Font).Width;
-            for (int r = 0; r < Math.Min(500, _grid.RowCount); r++)
-                widest = Math.Max(widest, TextRenderer.MeasureText(_grid.Rows[r].Cells[c + FirstDataColumn].Value as string ?? "", Font).Width);
-            _grid.Columns[c + FirstDataColumn].Width = Math.Clamp(widest + pad, S(60), S(320));
-        }
+        FitColumns();
         _grid.ResumeLayout();
         UpdateSummary();
     }
 
-    private bool IsTicked(int row) => _grid.Rows[row].Cells[TickColumn].Value is true;
-
-    private void Toggle(int row)
+    /// <summary>A new, empty list: one column and one empty row to start typing in (not yet a change).</summary>
+    private void FillNew()
     {
-        _grid.Rows[row].Cells[TickColumn].Value = !IsTicked(row);
-        StyleRow(row);
+        Fill(null, LabelData.FromRecords([[Strings.ListFirstColumn]]), null, []);
+        _data = null;
+        _grid.Columns[FirstDataColumn].Tag = null; // not a column of any file
+        _grid.Rows.Add(true, 1, "");
         UpdateSummary();
     }
 
-    /// <summary>Ticks or unticks every row the search shows.</summary>
-    private void TickShown(bool tick)
+    /// <summary>Adds a column at the end; <paramref name="fileName"/> is its name in the file, null for a new one.</summary>
+    private DataGridViewColumn AddGridColumn(string name, string? fileName)
     {
-        foreach (DataGridViewRow row in _grid.Rows)
-            if (row.Visible)
-            {
-                row.Cells[TickColumn].Value = tick;
-                StyleRow(row.Index);
-            }
-        UpdateSummary();
+        var column = new DataGridViewTextBoxColumn
+        {
+            HeaderText = name, Name = name, MinimumWidth = S(60), SortMode = DataGridViewColumnSortMode.Programmatic, Tag = fileName,
+        };
+        _grid.Columns.Add(column);
+        return column;
     }
 
-    /// <summary>Shows only the rows with the search text in a cell (all of them when it is blank).</summary>
-    private void ApplySearch()
+    /// <summary>Columns as wide as their widest text (the first 500 rows), within reason.</summary>
+    private void FitColumns()
     {
-        string q = _search.Text.Trim();
-        _grid.CurrentCell = null; // a hidden row cannot hold the current cell
-        foreach (DataGridViewRow row in _grid.Rows)
-            row.Visible = q.Length == 0 || row.Cells.Cast<DataGridViewCell>().Skip(FirstDataColumn)
-                .Any(c => (c.Value as string)?.Contains(q, StringComparison.CurrentCultureIgnoreCase) == true);
-    }
-
-    /// <summary>A cell was typed in: kept as a change if it now differs from the file, forgotten if it is back.</summary>
-    private void CellEdited(int row, int column)
-    {
-        if (row < 0 || column < FirstDataColumn) return;
-        string name = _data.Columns[column - FirstDataColumn];
-        string value = _grid.Rows[row].Cells[column].Value as string ?? "";
-        if (value == _data.Rows[row][name]) _edits.Remove((row, name));
-        else _edits[(row, name)] = value;
-        StyleRow(row);
-        UpdateSummary();
-    }
-
-    /// <summary>Puts every changed cell back to what the file says.</summary>
-    private void ResetEdits()
-    {
-        _grid.EndEdit();
-        foreach (var (row, column) in _edits.Keys.ToList())
-            _grid.Rows[row].Cells[column].Value = _data.Rows[row][column];
-        var rows = _edits.Keys.Select(k => k.Row).Distinct().ToList();
-        _edits.Clear();
-        foreach (int r in rows) StyleRow(r);
-        UpdateSummary();
-    }
-
-    /// <summary>An unticked row in quiet text; a changed cell tinted, with what the file says as its tip.</summary>
-    private void StyleRow(int row)
-    {
-        bool ticked = IsTicked(row);
+        int pad = S(6) * 2 + S(22); // the cell's padding and room for the sort arrow
         for (int c = FirstDataColumn; c < _grid.Columns.Count; c++)
         {
-            var cell = _grid.Rows[row].Cells[c];
-            string name = _data.Columns[c - FirstDataColumn];
-            bool changed = _edits.ContainsKey((row, name));
-            cell.Style.ForeColor = ticked ? Theme.Text : Theme.TextDisabled;
-            cell.Style.BackColor = changed ? Theme.Accent.WithAlpha(Theme.IsDark ? 60 : 36).Blend(Theme.Card) : Theme.Card;
-            cell.ToolTipText = changed ? string.Format(Strings.ListEditedTip, _data.Rows[row][name]) : "";
+            int widest = TextRenderer.MeasureText(_grid.Columns[c].HeaderText, Font).Width;
+            for (int r = 0; r < Math.Min(500, _grid.RowCount); r++)
+                widest = Math.Max(widest, TextRenderer.MeasureText(_grid.Rows[r].Cells[c].Value as string ?? "", Font).Width);
+            _grid.Columns[c].Width = Math.Clamp(widest + pad, S(80), S(320));
         }
     }
 
-    /// <summary>
-    /// The table, with Space ticking the row of the chosen cell wherever it is. Caught before the table sees
-    /// the key: it would otherwise start typing a space into the cell (typing in a cell starts with a letter,
-    /// or F2). A space typed while a cell is open is still a space.
-    /// </summary>
-    private sealed class TickGrid : DataGridView
-    {
-        /// <summary>Space was pressed on this row (0-based) while no cell was open for typing.</summary>
-        public event Action<int>? SpacePressed;
+    private bool IsTicked(int row) => _grid.Rows[row].Cells[TickColumn].Value is true;
 
-        protected override bool ProcessKeyEventArgs(ref Message m)
+    /// <summary>
+    /// An unticked row in quiet text; a changed cell (typed in, while the row and column are still the file's)
+    /// tinted, with what the file says as its tip.
+    /// </summary>
+    private void StyleRow(int row)
+    {
+        var gridRow = _grid.Rows[row];
+        bool ticked = IsTicked(row);
+        for (int c = FirstDataColumn; c < _grid.Columns.Count; c++)
         {
-            const int KeyDown = 0x0100, Char = 0x0102;
-            if (m.Msg is KeyDown or Char && (int)m.WParam == ' ' && !IsCurrentCellInEditMode
-                && ModifierKeys == Keys.None && CurrentCell is { } cell)
-            {
-                if (m.Msg == KeyDown) SpacePressed?.Invoke(cell.RowIndex);
-                return true;
-            }
-            return base.ProcessKeyEventArgs(ref m);
+            var cell = gridRow.Cells[c];
+            bool changed = gridRow.Tag is int fileRow && _grid.Columns[c].Tag is string name && _edits.ContainsKey((fileRow, name));
+            cell.Style.ForeColor = ticked ? Theme.Text : Theme.TextDisabled;
+            cell.Style.BackColor = changed ? Theme.Accent.WithAlpha(Theme.IsDark ? 60 : 36).Blend(Theme.Card) : Theme.Card;
+            cell.ToolTipText = changed ? string.Format(Strings.ListEditedTip, _data!.Rows[(int)gridRow.Tag!][(string)_grid.Columns[c].Tag!]) : "";
         }
     }
 
@@ -211,5 +183,43 @@ public sealed partial class ListDialog
             Theme.DrawRounded(g, Theme.TextSecondary, box, radius);
         }
         g.SmoothingMode = smoothing;
+    }
+
+    /// <summary>
+    /// The table, with keys of its own while no cell is open for typing: Space ticks the row, Delete deletes the
+    /// chosen rows, Alt+Up and Alt+Down move the row. Caught before the table sees them: it would otherwise
+    /// start typing a space into the cell. While a cell is open, they are typed as usual.
+    /// </summary>
+    private sealed class TickGrid : DataGridView
+    {
+        public event Action<int>? SpacePressed;
+        public event Action? DeletePressed;
+        public event Action<int>? MovePressed;
+
+        protected override bool ProcessKeyEventArgs(ref Message m)
+        {
+            const int KeyDown = 0x0100, Char = 0x0102;
+            if (m.Msg is KeyDown or Char && (int)m.WParam == ' ' && !IsCurrentCellInEditMode
+                && ModifierKeys == Keys.None && CurrentCell is { } cell)
+            {
+                if (m.Msg == KeyDown) SpacePressed?.Invoke(cell.RowIndex);
+                return true;
+            }
+            return base.ProcessKeyEventArgs(ref m);
+        }
+
+        protected override bool ProcessDataGridViewKey(KeyEventArgs e)
+        {
+            if (!IsCurrentCellInEditMode)
+            {
+                switch (e.KeyData)
+                {
+                    case Keys.Delete: DeletePressed?.Invoke(); return true;
+                    case Keys.Alt | Keys.Up: MovePressed?.Invoke(-1); return true;
+                    case Keys.Alt | Keys.Down: MovePressed?.Invoke(+1); return true;
+                }
+            }
+            return base.ProcessDataGridViewKey(e);
+        }
     }
 }

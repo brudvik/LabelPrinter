@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -1755,5 +1755,86 @@ little Emma!</value>
   </data>
   <data name="ListEditOne" xml:space="preserve">
     <value>1 cell changed (the file is left as it is)</value>
+  </data>
+  <data name="ListNew" xml:space="preserve">
+    <value>New list</value>
+  </data>
+  <data name="ListOpen" xml:space="preserve">
+    <value>Open list…</value>
+  </data>
+  <data name="ListSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="ListSaveAs" xml:space="preserve">
+    <value>Save as…</value>
+  </data>
+  <data name="ListAddRow" xml:space="preserve">
+    <value>New row</value>
+  </data>
+  <data name="ListDeleteRows" xml:space="preserve">
+    <value>Delete rows</value>
+  </data>
+  <data name="ListMoveUp" xml:space="preserve">
+    <value>Move up (Alt+Up)</value>
+  </data>
+  <data name="ListMoveDown" xml:space="preserve">
+    <value>Move down (Alt+Down)</value>
+  </data>
+  <data name="ListAddColumn" xml:space="preserve">
+    <value>Add column</value>
+  </data>
+  <data name="ListRenameColumn" xml:space="preserve">
+    <value>Rename column</value>
+  </data>
+  <data name="ListDeleteColumn" xml:space="preserve">
+    <value>Delete column</value>
+  </data>
+  <data name="ListUntitled" xml:space="preserve">
+    <value>New list</value>
+  </data>
+  <data name="ListUnsaved" xml:space="preserve">
+    <value>unsaved changes</value>
+  </data>
+  <data name="ListDiscardText" xml:space="preserve">
+    <value>The list has changes that are not saved. Leave them?</value>
+  </data>
+  <data name="ListDiscard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="ListFirstColumn" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="ListDeleteRowsText" xml:space="preserve">
+    <value>Delete {0} rows?</value>
+  </data>
+  <data name="ListDeleteColumnText" xml:space="preserve">
+    <value>Delete the column "{0}" and everything in it?</value>
+  </data>
+  <data name="ListColumnNamePrompt" xml:space="preserve">
+    <value>Column name:</value>
+  </data>
+  <data name="ListColumnNameHint" xml:space="preserve">
+    <value>Used on the label as {name}, e.g. {Price}.</value>
+  </data>
+  <data name="ListColumnNameEmpty" xml:space="preserve">
+    <value>Give the column a name.</value>
+  </data>
+  <data name="ListColumnNameTaken" xml:space="preserve">
+    <value>Another column has that name.</value>
+  </data>
+  <data name="ListColumnNameOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="ListCsvFilter" xml:space="preserve">
+    <value>CSV list (*.csv)|*.csv</value>
+  </data>
+  <data name="ListSaveFailed" xml:space="preserve">
+    <value>Could not save the list</value>
+  </data>
+  <data name="ListSaveNewText" xml:space="preserve">
+    <value>The new list must be saved before labels can be printed from it. Save it now?</value>
+  </data>
+  <data name="ListSaveFirstText" xml:space="preserve">
+    <value>Rows, their order or the columns have changed. The list is printed from its file, so it must be saved first. Save it now?</value>
   </data>
 </root>
