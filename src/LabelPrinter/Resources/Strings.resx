@@ -446,10 +446,13 @@ Print the label without the code?</value>
 
 {date}   today's date
 {date+14}   the date in 14 days (minus works too)
+{date+2w}, {date+1m}, {date+1y}   weeks, months or years ahead
 {date:MMMM yyyy}   the date in your own format, e.g. "July 2026"
 {time}   the time
 {counter}   a number that goes up by one per copy
 {counter:000}   the counter with three digits (007)
+A-{counter:0000}   with letters in front (A-0007)
+{week}   the week number ({week+1}: next week's)
 
 The counter starts at "From no." and carries on where it left off after each print.
 The names are English in every language, so a label means the same to everyone.
@@ -1605,5 +1608,17 @@ little Emma!</value>
   </data>
   <data name="TextOnBlack" xml:space="preserve">
     <value>White on black</value>
+  </data>
+  <data name="VarInMonth" xml:space="preserve">
+    <value>Date in a month</value>
+  </data>
+  <data name="VarDayMonth" xml:space="preserve">
+    <value>Day and month</value>
+  </data>
+  <data name="VarWeek" xml:space="preserve">
+    <value>Week number</value>
+  </data>
+  <data name="VarCounterPrefix" xml:space="preserve">
+    <value>Counter with letters in front</value>
   </data>
 </root>

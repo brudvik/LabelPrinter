@@ -94,16 +94,20 @@ public sealed partial class MainForm
             DisplayStyle = ToolStripItemDisplayStyle.Image, ToolTipText = Strings.VariablesTip,
         };
         button.DropDown.Font = Font;
-        const string date = LabelVariables.Date, time = LabelVariables.Time, counter = LabelVariables.Counter;
+        const string date = LabelVariables.Date, time = LabelVariables.Time, counter = LabelVariables.Counter, week = LabelVariables.Week;
 
         foreach (var (name, token) in new[]
                  {
                      (Strings.VarToday, $"{{{date}}}"),
                      (Strings.VarInDays, $"{{{date}+14}}"),
+                     (Strings.VarInMonth, $"{{{date}+1m}}"),
+                     (Strings.VarDayMonth, $"{{{date}:dd.MM}}"),
                      (Strings.VarMonthYear, $"{{{date}:MMMM yyyy}}"),
+                     (Strings.VarWeek, $"{{{week}}}"),
                      (Strings.VarTime, $"{{{time}}}"),
                      (Strings.VarCounter, $"{{{counter}}}"),
                      (Strings.VarCounter3, $"{{{counter}:000}}"),
+                     (Strings.VarCounterPrefix, $"A-{{{counter}:0000}}"),
                  })
         {
             // The token shows at the right, where menus show shortcut keys.

@@ -66,6 +66,24 @@ public class LabelVariablesTests
     private static string ExpandRow(string text) => LabelVariables.Expand(text, Now, 1, Norwegian, Row);
 
     [Theory]
+    [InlineData("{date+2w}", "28.07.2026")]
+    [InlineData("{date+1m}", "14.08.2026")]
+    [InlineData("{date-1M}", "14.06.2026")]                  // units in either case
+    [InlineData("{date+1y:yyyy}", "2027")]
+    [InlineData("{date + 3 d}", "17.07.2026")]
+    [InlineData("{week}", "29")]                             // 14 July 2026 is in ISO week 29
+    [InlineData("{week+1:00}", "30")]
+    [InlineData("A-{counter:0000}", "A-0001")]
+    [InlineData("{date+1x}", "{date+1x}")]                   // not a unit: left as typed
+    [InlineData("{time+1}", "{time+1}")]                     // only dates and weeks move
+    [InlineData("{date+200y}", "{date+200y}")]
+    public void Weeks_months_years_and_week_numbers(string text, string expected) => Assert.Equal(expected, Expand(text));
+
+    [Fact]
+    public void A_month_on_from_the_end_of_a_month_is_its_last_day() =>
+        Assert.Equal("28.02.2027", LabelVariables.Expand("{date+1m}", new DateTime(2027, 1, 31), 1, Norwegian));
+
+    [Theory]
     [InlineData("{Navn}", "Blåbærsyltetøy")]
     [InlineData("{navn}", "Blåbærsyltetøy")]                 // case ignored
     [InlineData("Best før {Best før}", "Best før 1. mars")]   // names may have spaces

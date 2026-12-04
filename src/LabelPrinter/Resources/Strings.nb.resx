@@ -446,10 +446,13 @@ Vil du skrive ut etiketten uten koden?</value>
 
 {date}   dagens dato
 {date+14}   datoen om 14 dager (minus går også)
+{date+2w}, {date+1m}, {date+1y}   uker, måneder eller år fram
 {date:MMMM yyyy}   datoen i eget format, f.eks. «juli 2026»
 {time}   klokkeslettet
 {counter}   en teller som øker for hver kopi
 {counter:000}   telleren med tre sifre (007)
+A-{counter:0000}   med bokstaver foran (A-0007)
+{week}   ukenummeret ({week+1}: neste ukes)
 
 Navnene er engelske, så etiketten betyr det samme for alle. Datoer skrives likevel på norsk.
 Telleren starter på «Fra nr» og fortsetter der den slapp etter hver utskrift.
@@ -1606,5 +1609,17 @@ lille Emma!</value>
   </data>
   <data name="TextOnBlack" xml:space="preserve">
     <value>Hvit på svart</value>
+  </data>
+  <data name="VarInMonth" xml:space="preserve">
+    <value>Dato om en måned</value>
+  </data>
+  <data name="VarDayMonth" xml:space="preserve">
+    <value>Dag og måned</value>
+  </data>
+  <data name="VarWeek" xml:space="preserve">
+    <value>Ukenummer</value>
+  </data>
+  <data name="VarCounterPrefix" xml:space="preserve">
+    <value>Teller med bokstaver foran</value>
   </data>
 </root>

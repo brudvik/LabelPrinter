@@ -9,6 +9,10 @@ namespace LabelPrinter;
 /// <listheader><term>Variable</term><description>Becomes</description></listheader>
 /// <item><term><c>{date}</c></term><description>today's date, e.g. 03.12.2026</description></item>
 /// <item><term><c>{date+14}</c>, <c>{date-1}</c></term><description>a date this many days from today</description></item>
+/// <item><term><c>{date+2w}</c>, <c>{date+1m}</c>, <c>{date+1y}</c></term><description>weeks, months or years from today
+/// (a month on from 31 January is the last day of February)</description></item>
+/// <item><term><c>{week}</c>, <c>{week+1}</c></term><description>the week number (ISO, as in Norway), also with an offset
+/// and a number format (<c>{week:00}</c>)</description></item>
 /// <item><term><c>{date:MMMM yyyy}</c></term><description>a date in any .NET date format, e.g. "desember 2026"</description></item>
 /// <item><term><c>{time}</c></term><description>the time, e.g. 14:05 (also takes a format)</description></item>
 /// <item><term><c>{counter}</c></term><description>a number that goes up by one per copy</description></item>
@@ -24,16 +28,17 @@ namespace LabelPrinter;
 /// </summary>
 public static class LabelVariables
 {
-    private enum Kind { Date, Time, Counter }
+    private enum Kind { Date, Time, Counter, Week }
 
     /// <summary>The variable names.</summary>
-    public const string Date = "date", Time = "time", Counter = "counter";
+    public const string Date = "date", Time = "time", Counter = "counter", Week = "week";
 
     private static readonly Dictionary<string, Kind> Names = new(StringComparer.OrdinalIgnoreCase)
     {
         [Date] = Kind.Date,
         [Time] = Kind.Time,
         [Counter] = Kind.Counter,
+        [Week] = Kind.Week,
     };
 
     /// <summary>Replaces the variables in <paramref name="text"/>.</summary>
@@ -100,21 +105,22 @@ public static class LabelVariables
         if (!Names.TryGetValue(head[..nameEnd].Trim(), out var kind)) return null;
 
         string offsetText = head[nameEnd..].Trim();
-        int days = 0;
+        var day = now;
         if (offsetText.Length > 0)
         {
-            if (kind != Kind.Date || offsetText[0] is not ('+' or '-')
-                || !int.TryParse(offsetText, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out days)
-                || Math.Abs(days) > 36500)
+            // A bare number is days for a date and weeks for a week number ({week+1} is next week).
+            if (kind is not (Kind.Date or Kind.Week) || Moved(now, offsetText, kind == Kind.Week ? 'w' : 'd') is not DateTime moved)
                 return null;
+            day = moved;
         }
 
         try
         {
             return kind switch
             {
-                Kind.Date => now.AddDays(days).ToString(format ?? "d", culture),
+                Kind.Date => day.ToString(format ?? "d", culture),
                 Kind.Time => now.ToString(format ?? "t", culture),
+                Kind.Week => ISOWeek.GetWeekOfYear(day).ToString(format ?? "0", culture),
                 _ => counter.ToString(format ?? "0", culture),
             };
         }
@@ -122,5 +128,29 @@ public static class LabelVariables
         {
             return null;
         }
+    }
+
+    /// <summary>
+    /// The day an offset such as +14, -1, +2w, +1m or +1y leads to (<paramref name="plain"/> if no unit is
+    /// given; d, w, m, y in either case; spaces ignored); null if it is not one, or reaches past a hundred years.
+    /// </summary>
+    private static DateTime? Moved(DateTime now, string offset, char plain)
+    {
+        offset = offset.Replace(" ", "");
+        char unit = char.ToLowerInvariant(offset[^1]);
+        string number = unit is 'd' or 'w' or 'm' or 'y' ? offset[..^1] : offset;
+        if (!char.IsAsciiLetter(offset[^1])) unit = plain;
+        if (number.Length < 2 || number[0] is not ('+' or '-')
+            || !int.TryParse(number, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int n))
+            return null;
+        int days = unit switch { 'w' => n * 7, 'm' => n * 31, 'y' => n * 366, _ => n };
+        if (Math.Abs(days) > 36600) return null;
+        return unit switch
+        {
+            'w' => now.AddDays(n * 7),
+            'm' => now.AddMonths(n),
+            'y' => now.AddYears(n),
+            _ => now.AddDays(n),
+        };
     }
 }
