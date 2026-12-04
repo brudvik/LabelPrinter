@@ -501,7 +501,7 @@ Type {{ and }} for ordinary braces.</value>
     <value>Choose picture…</value>
   </data>
   <data name="PictureRemove" xml:space="preserve">
-    <value>Remove</value>
+    <value>Remove picture</value>
   </data>
   <data name="PictureNone" xml:space="preserve">
     <value>No picture. Add a logo or photo; it is printed in black and white.</value>

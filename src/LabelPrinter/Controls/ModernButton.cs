@@ -32,6 +32,20 @@ public sealed class ModernButton : Button
     [DefaultValue(false)]
     public bool Subtle { get; set; }
 
+    /// <summary>
+    /// The narrowest the button can be with its icon and text still shown whole (less room at the sides than
+    /// it would take on its own): what a grid of equal buttons needs to fit it in a column.
+    /// </summary>
+    public int SnugWidth
+    {
+        get
+        {
+            var text = TextRenderer.MeasureText(Text, Font, Size.Empty, TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+            int icon = Image is null ? 0 : Image.Width + (string.IsNullOrEmpty(Text) ? 0 : LogicalToDeviceUnits(8));
+            return text.Width + icon + 2 * LogicalToDeviceUnits(8);
+        }
+    }
+
     public override Size GetPreferredSize(Size proposedSize)
     {
         var text = TextRenderer.MeasureText(Text, Font, Size.Empty, TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);

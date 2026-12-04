@@ -11,32 +11,25 @@ public sealed partial class MainForm
     private readonly ModernButton _pictureCrop = new(), _pictureBackground = new();
     private Control? _pictureTools;
 
-    /// <summary>The row of tools under the picture's buttons: Crop, Remove background, and the brightness.</summary>
+    /// <summary>Sets up Crop and Remove background (placed in the card's button grid); returns the brightness row.</summary>
     private Control BuildPictureTools()
     {
         _pictureCrop.Text = Strings.PictureCrop;
         _pictureCrop.Image = _icons.Glyph(Icons.Crop);
-        _pictureCrop.Margin = new Padding(0, Px(6), Px(8), 0);
         _pictureCrop.Click += (_, _) => CropPicture();
         _pictureBackground.Text = Strings.PictureBackground;
         _pictureBackground.Image = _icons.Glyph(Icons.Eraser);
-        _pictureBackground.Margin = new Padding(0, Px(6), 0, 0);
         new ToolTip().SetToolTip(_pictureBackground, Strings.PictureBackgroundTip);
         _pictureBackground.Click += (_, _) => EditPicture(PictureEdits.RemoveBackground);
 
         _pictureBrightness.Increment = 10;
         _pictureBrightness.Width = Px(64);
-        var brightness = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, Px(8), 0, 0) };
+        var brightness = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, Px(10), 0, 0) };
         var caption = new Label { Text = Strings.PictureBrightness, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 0, Px(8), 0) };
         new ToolTip().SetToolTip(_pictureBrightness, Strings.PictureBrightnessTip);
         brightness.Controls.AddRange([caption, _pictureBrightness]);
-
-        var tools = new FlowLayoutPanel { AutoSize = true, WrapContents = true, FlowDirection = FlowDirection.LeftToRight, Margin = Padding.Empty };
-        tools.Controls.AddRange([_pictureCrop, _pictureBackground]);
-        tools.SetFlowBreak(_pictureBackground, true);
-        tools.Controls.Add(brightness);
-        _pictureTools = tools;
-        return tools;
+        _pictureTools = brightness;
+        return brightness;
     }
 
     /// <summary>Asks which part of the picture to keep, and keeps it.</summary>

@@ -501,7 +501,7 @@ Skriv {{ og }} for vanlige klammeparenteser.</value>
     <value>Velg bilde…</value>
   </data>
   <data name="PictureRemove" xml:space="preserve">
-    <value>Fjern</value>
+    <value>Fjern bildet</value>
   </data>
   <data name="PictureNone" xml:space="preserve">
     <value>Ingen bilde. Legg til en logo eller et bilde; det skrives ut i svart-hvitt.</value>
