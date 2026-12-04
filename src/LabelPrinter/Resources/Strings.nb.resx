@@ -1880,4 +1880,16 @@ lille Emma!</value>
   <data name="ListSortDown" xml:space="preserve">
     <value>Sorter Å–A, største først</value>
   </data>
+  <data name="ListAddRowBelow" xml:space="preserve">
+    <value>Ny rad under</value>
+  </data>
+  <data name="ListDeleteRow" xml:space="preserve">
+    <value>Slett rad</value>
+  </data>
+  <data name="ListTickRows" xml:space="preserve">
+    <value>Velg</value>
+  </data>
+  <data name="ListUntickRows" xml:space="preserve">
+    <value>Fjern valget</value>
+  </data>
 </root>

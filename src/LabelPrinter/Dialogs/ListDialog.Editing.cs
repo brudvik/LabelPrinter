@@ -193,25 +193,6 @@ public sealed partial class ListDialog
         Reshaped();
     }
 
-    /// <summary>A column's menu (a right click on its name): sorting, renaming, adding and deleting.</summary>
-    private ContextMenuStrip ColumnMenu(int column)
-    {
-        var menu = new ContextMenuStrip { Font = Font, ImageScalingSize = new Size(IconPx, IconPx) };
-        ToolStripMenuItem Item(string text, IconGlyph glyph, Action click) =>
-            new(text, Icons.Render(glyph, IconPx, Theme.Text), (_, _) => click());
-        menu.Items.AddRange([
-            Item(Strings.ListSortUp, Icons.ArrowUp, () => SortBy(column, down: false)),
-            Item(Strings.ListSortDown, Icons.ArrowDown, () => SortBy(column, down: true)),
-            new ToolStripSeparator(),
-            Item(Strings.ListRenameColumn + "…", Icons.Rename, () => RenameColumn(column)),
-            Item(Strings.ListAddColumn + "…", Icons.ColumnAdd, AddColumn),
-            Item(Strings.ListDeleteColumn, Icons.ColumnDelete, () => DeleteColumn(column)),
-        ]);
-        menu.Items[^1].Enabled = _grid.Columns.Count > FirstDataColumn + 1;
-        menu.Closed += (_, _) => BeginInvoke(menu.Dispose); // after the clicked item has run
-        return menu;
-    }
-
     /// <summary>Asks for a column name: not blank, and not one another column has. Null if cancelled.</summary>
     private string? AskColumnName(string caption, string initial, int? column)
     {

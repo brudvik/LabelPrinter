@@ -67,6 +67,38 @@ public class ListDialogEditingTests
     });
 
     [Fact]
+    public void A_rows_menu_acts_on_the_chosen_rows_or_the_one_clicked() => UiThread.Run(() =>
+    {
+        var (dialog, grid) = Shown("syltetøy.csv", Jam(), [0, 1, 2]);
+        using var _ = dialog;
+        ContextMenuStrip Menu(int row) => (ContextMenuStrip)typeof(ListDialog)
+            .GetMethod("RowMenu", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(dialog, [row, 2])!;
+
+        // Two rows chosen, the click inside them: both are unticked, and they cannot be moved as one.
+        grid.CurrentCell = grid.Rows[0].Cells["Produkt"];
+        grid.Rows[1].Cells["Produkt"].Selected = true;
+        using (var menu = Menu(1))
+        {
+            Assert.Equal(Strings.ListUntickRows, menu.Items[0].Text);
+            Assert.Equal(Strings.ListDeleteRows, menu.Items[3].Text);
+            Assert.False(menu.Items[^1].Enabled);
+            menu.Items[0].PerformClick();
+        }
+        Assert.Equal([2], dialog.Chosen);
+
+        // A click outside them chooses the clicked row alone.
+        using (var menu = Menu(2))
+        {
+            Assert.Equal(Strings.ListDeleteRow, menu.Items[3].Text);
+            Assert.False(menu.Items[^1].Enabled); // the last row cannot go further down
+            menu.Items[^2].PerformClick();       // up
+        }
+        Assert.Equal(["Blåbær", "Multe", "Jordbær"], Products(grid));
+        using (var menu = Menu(0)) menu.Items[3].PerformClick(); // delete
+        Assert.Equal(["Multe", "Jordbær"], Products(grid));
+    });
+
+    [Fact]
     public void A_row_moves_up_and_down_and_is_deleted() => UiThread.Run(() =>
     {
         var (dialog, grid) = Shown("syltetøy.csv", Jam(), [0, 1, 2]);
