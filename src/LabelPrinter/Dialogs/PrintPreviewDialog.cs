@@ -1,5 +1,3 @@
-using System.Drawing.Drawing2D;
-
 namespace LabelPrinter;
 
 /// <summary>
@@ -99,22 +97,7 @@ public sealed class PrintPreviewDialog : AppDialog
                     var picture = new Rectangle(at, _thumb);
 
                     // As in the main window: a die-cut label with rounded corners on a soft shadow.
-                    float radius = Math.Min(LogicalToDeviceUnits(5), Math.Min(picture.Width, picture.Height) / 4f);
-                    g.SmoothingMode = SmoothingMode.AntiAlias;
-                    for (int i = LogicalToDeviceUnits(5); i >= 1; i--)
-                    {
-                        var r = RectangleF.Inflate(picture, i, i);
-                        r.Offset(0, LogicalToDeviceUnits(2));
-                        using var shadowPath = Theme.RoundedRect(r, radius + i);
-                        using var shadow = new SolidBrush(Color.FromArgb(Theme.IsDark ? 18 : 10, 0, 0, 0));
-                        g.FillPath(shadow, shadowPath);
-                    }
-                    using (var brush = new TextureBrush(Thumb(index)) { WrapMode = WrapMode.Clamp })
-                    using (var path = Theme.RoundedRect(picture, radius))
-                    {
-                        brush.TranslateTransform(picture.X, picture.Y);
-                        g.FillPath(brush, path);
-                    }
+                    LabelCard.Draw(g, Thumb(index), picture, DeviceDpi / 96f);
 
                     var caption = new Rectangle(at.X, picture.Bottom + LogicalToDeviceUnits(4), _thumb.Width, _captionHeight);
                     TextRenderer.DrawText(g, Caption(index), Font, caption, Theme.TextSecondary,
@@ -139,15 +122,7 @@ public sealed class PrintPreviewDialog : AppDialog
             if (_thumbs.TryGetValue(key, out var thumb)) return thumb;
 
             using var label = _run.Render(index);
-            thumb = new Bitmap(_thumb.Width, _thumb.Height);
-            using (var g = Graphics.FromImage(thumb))
-            {
-                // Smooth scaling: the dots blend to grey rather than flicker in and out at this size.
-                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-                g.DrawImage(label, new Rectangle(Point.Empty, _thumb));
-            }
-            return _thumbs[key] = thumb;
+            return _thumbs[key] = LabelCard.Thumbnail(label, _thumb);
         }
 
         protected override void Dispose(bool disposing)

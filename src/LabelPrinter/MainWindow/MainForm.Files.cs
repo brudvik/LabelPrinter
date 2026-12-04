@@ -12,12 +12,13 @@ public sealed partial class MainForm
 
     /// <summary>
     /// Before replacing the label: offers to save unsaved work. Returns false if the user cancelled.
-    /// A label that is not a file yet counts as unsaved once it has text of its own.
+    /// A label that is not a file yet counts as unsaved once it has text of its own (not the sample text,
+    /// and not a template left as it was).
     /// </summary>
     private bool ConfirmDiscard()
     {
         bool unsaved = _currentFile is null
-            ? !string.IsNullOrWhiteSpace(_text.Text) && !Localization.IsSampleText(_text.Text)
+            ? !string.IsNullOrWhiteSpace(_text.Text) && !Localization.IsSampleText(_text.Text) && !IsUntouchedTemplate
             : IsModified;
         if (!unsaved) return true;
 
@@ -28,18 +29,6 @@ public sealed partial class MainForm
             DialogResult.No => true,
             _ => false,
         };
-    }
-
-    /// <summary>A new, empty label with the same size and formatting.</summary>
-    private void NewLabel()
-    {
-        if (!ConfirmDiscard()) return;
-        _currentFile = null;
-        _savedDocument = null;
-        _text.Clear();
-        ResetUndo();
-        UpdateTitle();
-        _text.Focus();
     }
 
     private void OpenLabel()

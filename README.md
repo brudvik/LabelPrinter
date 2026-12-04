@@ -3,6 +3,9 @@
 A Windows app for printing labels on **Phomemo M110 / M110S** thermal label printers over USB or Bluetooth,
 including the one Clas Ohlson sells as *Etikettskriver Bluetooth BT-M110*. Norwegian and English user interface.
 
+- Templates for every new label (Ctrl+N): address, Wi-Fi QR code, freezer and jar labels, binder, numbered
+  asset tags, shelf and box labels, price labels and barcodes, a label from a list – in Norwegian or English
+  with the app; save any label as a template of your own (File → Save as template)
 - Text labels with any installed font, automatic sizing, alignment, border, rotation and inversion
 - QR codes, Code 128 and EAN-13 barcodes, sized to whole printer dots so they scan
 - Variables: `{date}`, `{date+14}`, `{date:MMMM yyyy}`, `{time}`, and `{counter}` that numbers each copy

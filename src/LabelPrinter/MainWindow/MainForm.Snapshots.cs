@@ -42,6 +42,18 @@ public sealed partial class MainForm
                     case "preview": await CaptureDialog(file, () => { using var d = new PrintPreviewDialog(BuildRun()); d.ShowDialog(this); }); break;
                     case "bluetooth": await CaptureDialog(file, () => { using var d = new BluetoothDialog(); d.ShowDialog(this); }, 6000); break;
                     case "about": await CaptureDialog(file, ShowAbout); break;
+                    case "templatedir": _templates = new TemplateLibrary(arg); break; // keeps test templates out of the user's own
+                    case "savetemplate": _templates.Save(arg, CurrentDocument()); break;
+                    case "saveprompt": await CaptureDialog(file, SaveAsTemplate); break;
+                    case var t when t.StartsWith("templates"): // templates, templates=<group index>, templates=?<search>
+                        await CaptureDialog(file, () =>
+                        {
+                            using var d = new TemplateDialog(_templates, new SizeF((float)_widthMm.Value, (float)_heightMm.Value), _icons);
+                            if (arg.Length > 0)
+                                d.Shown += (_, _) => d.Preset(arg.StartsWith('?') ? 0 : int.Parse(arg), arg.StartsWith('?') ? arg[1..] : "");
+                            d.ShowDialog(this);
+                        }, 1500);
+                        break;
                     case "expand": foreach (var card in new[] { _codeCard, _pictureCard, _dataCard }) card!.Expanded = true; break;
                     case "code": _codeType.SelectedIndex = 1; _codeData.Text = arg; break;
                     case "dump":

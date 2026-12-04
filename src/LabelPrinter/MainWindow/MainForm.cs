@@ -7,7 +7,7 @@ namespace LabelPrinter;
 /// The class is split over several files in this folder, one per area, each a few hundred lines at most:
 /// <c>MainForm.Menu.cs</c>, <c>.Toolbars.cs</c>, <c>.ToolbarCommands.cs</c>, <c>.Cards.cs</c>, <c>.Picture.cs</c>,
 /// <c>.DataList.cs</c>, <c>.Preview.cs</c>, <c>.Content.cs</c>, <c>.Document.cs</c>, <c>.Files.cs</c>,
-/// <c>.Printers.cs</c>, <c>.Settings.cs</c>, <c>.Status.cs</c>, <c>.Printing.cs</c>, <c>.Events.cs</c> and (debug
+/// <c>.Printers.cs</c>, <c>.Settings.cs</c>, <c>.Status.cs</c>, <c>.Printing.cs</c>, <c>.Templates.cs</c>, <c>.Events.cs</c> and (debug
 /// builds) <c>.Snapshots.cs</c>. This file holds what the whole window shares: construction, the label
 /// text box, and sizes that follow the screen's scaling.
 /// </para>
