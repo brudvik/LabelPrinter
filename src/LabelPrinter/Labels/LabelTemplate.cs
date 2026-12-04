@@ -56,7 +56,21 @@ public sealed record LabelTemplate(
     public LabelDocument? DocumentFor(string labelSize, decimal widthMm, decimal heightMm) =>
         Document is null ? null
         : IsUser ? Document
-        : (Document with { LabelSize = labelSize, WidthMm = widthMm, HeightMm = heightMm }).Arranged();
+        : Document.AutoArrange ? (Document with { LabelSize = labelSize, WidthMm = widthMm, HeightMm = heightMm }).Arranged()
+        : Stretched(Document, widthMm, heightMm) with { LabelSize = labelSize };
+
+    /// <summary>
+    /// A designed template (its elements placed by hand on its own label) on a label of another size: every
+    /// box stretched in step with the label, so the design keeps its look. Texts fit their new boxes, and
+    /// pictures keep their proportions inside theirs.
+    /// </summary>
+    private static LabelDocument Stretched(LabelDocument d, decimal widthMm, decimal heightMm)
+    {
+        float sx = (float)(widthMm / d.WidthMm), sy = (float)(heightMm / d.HeightMm);
+        var elements = d.Elements.Select(e =>
+            e.Placed(new RectangleF(e.Bounds.X * sx, e.Bounds.Y * sy, e.Bounds.Width * sx, e.Bounds.Height * sy), (float)e.Rotation));
+        return d with { WidthMm = widthMm, HeightMm = heightMm, Elements = new ElementList(elements) };
+    }
 
     /// <summary>The group's name in the app's language.</summary>
     public static string CategoryName(TemplateCategory category) => category switch

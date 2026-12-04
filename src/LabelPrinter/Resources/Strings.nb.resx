@@ -1066,10 +1066,6 @@ kr 49,90</value>
   <data name="TplGiftBlankDesc" xml:space="preserve">
     <value>Linjer å skrive på for hånd: skriv ut en bunke og fyll inn mens du pakker.</value>
   </data>
-  <data name="TplGiftBlankText" xml:space="preserve">
-    <value>Til: __________
-Fra: __________</value>
-  </data>
   <data name="TplGiftList" xml:space="preserve">
     <value>Gavelapper fra liste</value>
   </data>
@@ -1361,5 +1357,11 @@ lille Emma!</value>
   </data>
   <data name="ShapeRounded" xml:space="preserve">
     <value>Runde hjørner</value>
+  </data>
+  <data name="TplTo" xml:space="preserve">
+    <value>Til:</value>
+  </data>
+  <data name="TplFrom" xml:space="preserve">
+    <value>Fra:</value>
   </data>
 </root>

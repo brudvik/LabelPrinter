@@ -28,7 +28,7 @@ public sealed partial class TemplateLibrary
             new("builtin:freezer", Strings.TplFreezer, TemplateCategory.Kitchen, Strings.TplFreezerDesc,
                 Label(Strings.TplFreezerText, border: true)),
             new("builtin:jar", Strings.TplJar, TemplateCategory.Kitchen, Strings.TplJarDesc,
-                Label(Strings.TplJarText)),
+                PlaceCard(Strings.TplJarText)),
 
             new("builtin:folder", Strings.TplFolder, TemplateCategory.Office, Strings.TplFolderDesc,
                 Label(Strings.TplFolderText)),
@@ -38,7 +38,7 @@ public sealed partial class TemplateLibrary
             new("builtin:shelf", Strings.TplShelf, TemplateCategory.Storage, Strings.TplShelfDesc,
                 Label(Strings.TplShelfText)),
             new("builtin:box", Strings.TplBox, TemplateCategory.Storage, Strings.TplBoxDesc,
-                Label(Strings.TplBoxText, border: true)),
+                Design(Edge(1, 0.8m), Text(Strings.TplBoxText, 3.5f, 3.5f, 33, 23))),
 
             new("builtin:price", Strings.TplPrice, TemplateCategory.Shop, Strings.TplPriceDesc,
                 Label(Strings.TplPriceText)),

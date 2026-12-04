@@ -1066,10 +1066,6 @@ Attic, left side</value>
   <data name="TplGiftBlankDesc" xml:space="preserve">
     <value>Lines to write on by hand: print a stack and fill them in as you wrap.</value>
   </data>
-  <data name="TplGiftBlankText" xml:space="preserve">
-    <value>To: __________
-From: ________</value>
-  </data>
   <data name="TplGiftList" xml:space="preserve">
     <value>Gift tags from a list</value>
   </data>
@@ -1360,5 +1356,11 @@ little Emma!</value>
   </data>
   <data name="ShapeRounded" xml:space="preserve">
     <value>Rounded corners</value>
+  </data>
+  <data name="TplTo" xml:space="preserve">
+    <value>To:</value>
+  </data>
+  <data name="TplFrom" xml:space="preserve">
+    <value>From:</value>
   </data>
 </root>
