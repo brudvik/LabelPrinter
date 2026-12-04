@@ -591,4 +591,16 @@ A printer that is not paired yet must be approved in Windows once.</value>
   <data name="BtConnected" xml:space="preserve">
     <value>Connected to {0} over Bluetooth</value>
   </data>
+  <data name="Printing" xml:space="preserve">
+    <value>Printing…</value>
+  </data>
+  <data name="CheckingPrinter" xml:space="preserve">
+    <value>Checking the printer…</value>
+  </data>
+  <data name="SendingLabels" xml:space="preserve">
+    <value>Sending {0} label(s) to the printer…</value>
+  </data>
+  <data name="SendingLabelsBluetooth" xml:space="preserve">
+    <value>Sending {0} label(s) over Bluetooth… this takes a few seconds</value>
+  </data>
 </root>

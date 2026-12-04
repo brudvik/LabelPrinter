@@ -591,4 +591,16 @@ En skriver som ikke er paret ennå, må godkjennes i Windows én gang.</value>
   <data name="BtConnected" xml:space="preserve">
     <value>Koblet til {0} via Bluetooth</value>
   </data>
+  <data name="Printing" xml:space="preserve">
+    <value>Skriver ut…</value>
+  </data>
+  <data name="CheckingPrinter" xml:space="preserve">
+    <value>Sjekker skriveren…</value>
+  </data>
+  <data name="SendingLabels" xml:space="preserve">
+    <value>Sender {0} etikett(er) til skriveren…</value>
+  </data>
+  <data name="SendingLabelsBluetooth" xml:space="preserve">
+    <value>Sender {0} etikett(er) via Bluetooth… dette tar noen sekunder</value>
+  </data>
 </root>

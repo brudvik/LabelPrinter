@@ -141,6 +141,14 @@ public sealed class MainForm : Form
     private readonly ToolStripStatusLabel _stateLabel = new() { Text = Strings.CheckingPrinter };
     private readonly ToolStripStatusLabel _firmwareLabel = new() { ForeColor = SystemColors.GrayText };
     private readonly ToolStripStatusLabel _messageLabel = new() { Spring = true, TextAlign = ContentAlignment.MiddleLeft };
+
+    // While a print job runs: the commands that start one are disabled and a moving bar shows it is busy.
+    // Over Bluetooth a job takes a few seconds, and a second press would print everything twice.
+    private bool _printing;
+    private string? _busyMessage;   // the progress text shown, cleared at the end unless a result replaced it
+    private readonly List<ToolStripItem> _printCommands = [];
+    private ToolStripButton _printButton = null!;
+    private readonly ToolStripProgressBar _printProgress = new() { Style = ProgressBarStyle.Marquee, Visible = false, MarqueeAnimationSpeed = 30 };
     private readonly ToolStripStatusLabel _sizeLabel = new() { ForeColor = SystemColors.GrayText };
 
     // ---------- state ----------
@@ -237,9 +245,12 @@ public sealed class MainForm : Form
         file.DropDownItems.Add(_recentMenu);
         RebuildRecentMenu();
         file.DropDownItems.Add(new ToolStripSeparator());
-        file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuPrint, _icons.Glyph(Icons.Print), async (_, _) => await PrintClicked())
-            { ShortcutKeys = Keys.Control | Keys.P });
-        file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuPrintCalibration, _icons.Ruler(), async (_, _) => await CalibrateClicked()));
+        var printItem = new ToolStripMenuItem(Strings.MenuPrint, _icons.Glyph(Icons.Print), async (_, _) => await PrintClicked())
+            { ShortcutKeys = Keys.Control | Keys.P };
+        var calibrateItem = new ToolStripMenuItem(Strings.MenuPrintCalibration, _icons.Ruler(), async (_, _) => await CalibrateClicked());
+        _printCommands.AddRange([printItem, calibrateItem]);
+        file.DropDownItems.Add(printItem);
+        file.DropDownItems.Add(calibrateItem);
         file.DropDownItems.Add(new ToolStripSeparator());
         file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuExit, _icons.Glyph(Icons.Exit), (_, _) => Close()));
 
@@ -325,6 +336,7 @@ public sealed class MainForm : Form
             ToolTipText = Strings.PrintTip,
         };
         print.Click += async (_, _) => await PrintClicked();
+        _printButton = print;
 
         var copies = Host(_copies, 50, Strings.CopiesTip);
         var counterStart = Host(_counterStart, 64, Strings.CounterStartTip);
@@ -335,6 +347,7 @@ public sealed class MainForm : Form
             DisplayStyle = ToolStripItemDisplayStyle.Image, ToolTipText = Strings.CalibrationTip,
         };
         calibrate.Click += async (_, _) => await CalibrateClicked();
+        _printCommands.AddRange([print, calibrate]);
 
         _customSizeItems.AddRange([
             new ToolStripLabel(Strings.WidthShort), Host(_widthMm, 56, Strings.WidthTip),
@@ -476,7 +489,7 @@ public sealed class MainForm : Form
         _stateLabel.Image = _icons.Dot(SystemColors.GrayText);
         // Separators rather than label borders: those are drawn glaring white in dark mode.
         strip.Items.AddRange([_stateLabel, new ToolStripSeparator(), _firmwareLabel, new ToolStripSeparator(),
-            _messageLabel, new ToolStripSeparator(), _sizeLabel]);
+            _messageLabel, _printProgress, new ToolStripSeparator(), _sizeLabel]);
         return strip;
     }
 
@@ -1459,7 +1472,40 @@ public sealed class MainForm : Form
 
     // ---------- commands ----------
 
-    private async Task PrintClicked()
+    /// <summary>
+    /// Runs a print job (all its checks and questions included) with the print commands disabled and the
+    /// busy bar showing, so it cannot be started twice. A press while one runs is ignored.
+    /// </summary>
+    private async Task RunPrintJob(Func<Task> job)
+    {
+        if (_printing) return;
+        SetPrinting(true);
+        try
+        {
+            await job();
+        }
+        finally
+        {
+            SetPrinting(false);
+        }
+    }
+
+    private void SetPrinting(bool printing)
+    {
+        _printing = printing;
+        foreach (var command in _printCommands) command.Enabled = !printing;
+        _printButton.Text = printing ? Strings.Printing : Strings.Print;
+        _printProgress.Visible = printing;
+        if (printing) ShowBusy(Strings.CheckingPrinter);
+        else if (_messageLabel.Text == _busyMessage) _messageLabel.Text = ""; // cancelled or failed: no stale "sending…"
+    }
+
+    /// <summary>Shows what a running print job is doing in the status bar.</summary>
+    private void ShowBusy(string text) => _messageLabel.Text = _busyMessage = text;
+
+    private Task PrintClicked() => RunPrintJob(PrintLabels);
+
+    private async Task PrintLabels()
     {
         if (_label is null) return;
 
@@ -1520,10 +1566,10 @@ public sealed class MainForm : Form
             _counterStart.Value = Math.Min(_counterStart.Maximum, _counterStart.Value + total);
     }
 
-    private async Task CalibrateClicked()
+    private Task CalibrateClicked() => RunPrintJob(async () =>
     {
         if (await ReadyToPrint()) await DoCalibrate();
-    }
+    });
 
     /// <summary>
     /// Sends labels to the chosen printer: straight over USB, or through a Windows printer driver.
@@ -1533,6 +1579,7 @@ public sealed class MainForm : Form
     /// </summary>
     private async Task<bool> SendToPrinter(int count, Func<int, Bitmap> labelAt, float widthMm, float heightMm, float offsetMm)
     {
+        ShowBusy(string.Format(CurrentPort.IsBluetooth && PrintsDirect ? Strings.SendingLabelsBluetooth : Strings.SendingLabels, count));
         UseWaitCursor = true;
         try
         {
