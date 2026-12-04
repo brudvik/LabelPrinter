@@ -42,7 +42,7 @@ public sealed partial class MainForm
         file.DropDownItems.Add(reprintItem);
         file.DropDownItems.Add(calibrateItem);
         file.DropDownItems.Add(new ToolStripSeparator());
-        file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuExit, _icons.Glyph(Icons.Exit), (_, _) => Close()));
+        file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuExit, _icons.Glyph(Icons.Exit), (_, _) => ExitApp())); // ends, even when closing the window would hide it
         return file;
     }
 

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -2158,5 +2158,8 @@ Jobben havner i jobblisten (Skriver › Jobber). Avslutningskode 0: tatt imot; 2
   </data>
   <data name="JobsList" xml:space="preserve">
     <value>Jobbliste</value>
+  </data>
+  <data name="TrayStillRunning" xml:space="preserve">
+    <value>Tar fortsatt imot utskriftsjobber her. Klikk på ikonet for å åpne vinduet, eller høyreklikk for å avslutte.</value>
   </data>
 </root>

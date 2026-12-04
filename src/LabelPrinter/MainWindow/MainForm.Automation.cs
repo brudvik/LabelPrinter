@@ -86,14 +86,15 @@ public sealed partial class MainForm : IJobWindow
 
     /// <summary>
     /// When the window is closed while the app takes jobs (and should keep running): it hides beside the clock
-    /// instead, and nothing is asked. True if it hid.
+    /// instead, and nothing is asked (the tabs are kept as they are). True if it hid.
     /// </summary>
     private bool HideToTray(FormClosingEventArgs e)
     {
         if (_exiting || ReopenWindow || e.CloseReason != CloseReason.UserClosing) return false;
-        if (AutoHost is not { Settings: { TakesJobs: true, KeepRunningInTray: true } }) return false;
+        if (AutoHost is not { Settings: { TakesJobs: true, KeepRunningInTray: true } } host) return false;
         e.Cancel = true;
         Hide();
+        host.TellStillRunning();
         return true;
     }
 

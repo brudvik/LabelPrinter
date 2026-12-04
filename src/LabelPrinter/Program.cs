@@ -33,9 +33,10 @@ internal static class Program
         var startSettings = AppSettings.Load();
         Localization.Apply(startSettings.Language);
         ApplyTheme(startSettings.Theme);
-        // Started only to print, and with the icon beside the clock to come back by: the window starts hidden.
-        bool hidden = args.Contains(StartWithWindows.TrayArgument)
-            || (job is not null && startSettings.Automation is { TakesJobs: true, KeepRunningInTray: true });
+        // Started at sign-in, or only to print, with the icon beside the clock to come back by: the window starts
+        // hidden. Never without the icon (no way in on), or the app would run where no one could reach it.
+        bool hidden = (args.Contains(StartWithWindows.TrayArgument) || job is not null)
+            && startSettings.Automation is { TakesJobs: true, KeepRunningInTray: true };
         using var automation = instance is null ? null : AutomationHost.Start(startSettings.Automation, hidden);
         if (automation is not null)
         {

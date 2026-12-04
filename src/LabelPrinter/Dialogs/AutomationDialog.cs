@@ -52,8 +52,13 @@ public sealed class AutomationDialog : AppDialog
         _max.Value = settings.MaxLabelsPerJob;
         _tray.Checked = settings.KeepRunningInTray;
         _startup.Checked = settings.StartWithWindows;
-        // Each way in is off until turned on: what belongs to it stays grey till then.
-        void Follow() => (inboxRow.Enabled, _port.Enabled, keyRow.Enabled) = (_inboxOn.Checked, _httpOn.Checked, _httpOn.Checked);
+        // Each way in is off until turned on: what belongs to it stays grey till then, and so does running
+        // beside the clock and at sign-in, which do nothing while there are no jobs to take.
+        void Follow()
+        {
+            (inboxRow.Enabled, _port.Enabled, keyRow.Enabled) = (_inboxOn.Checked, _httpOn.Checked, _httpOn.Checked);
+            _tray.Enabled = _startup.Enabled = _inboxOn.Checked || _httpOn.Checked;
+        }
         _inboxOn.CheckedChanged += (_, _) => Follow();
         _httpOn.CheckedChanged += (_, _) => Follow();
         Follow();
@@ -76,7 +81,7 @@ public sealed class AutomationDialog : AppDialog
         ConfirmEachJob = _confirm.Checked,
         MaxLabelsPerJob = (int)_max.Value,
         KeepRunningInTray = _tray.Checked,
-        StartWithWindows = _startup.Checked,
+        StartWithWindows = _startup.Checked && _startup.Enabled, // no start at sign-in with nothing to take
     };
 
     // Top left: a check box only anchored left sits in the middle of a row made taller than it needs.

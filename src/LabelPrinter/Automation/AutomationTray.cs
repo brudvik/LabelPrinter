@@ -11,6 +11,7 @@ public sealed class AutomationTray : IDisposable
     private readonly NotifyIcon _icon = new();
     private readonly ToolStripMenuItem _pause;
     private readonly HashSet<int> _told = [];
+    private bool _toldHidden;   // said once a run that closing the window left the app running
     private readonly SynchronizationContext? _ui; // the window's thread: the queue tells changes from its own
 
     public AutomationTray(AutomationHost host)
@@ -46,6 +47,14 @@ public sealed class AutomationTray : IDisposable
         _icon.Visible = _host.Settings.TakesJobs;
         int waiting = _host.Queue.Waiting;
         _icon.Text = waiting > 0 ? $"{Strings.AppTitle} – {string.Format(Strings.JobsWaiting, waiting)}" : Strings.AppTitle;
+    }
+
+    /// <summary>Says, once a run, that closing the window left the app running here.</summary>
+    public void TellStillRunning()
+    {
+        if (_toldHidden || !_icon.Visible) return;
+        _toldHidden = true;
+        _icon.ShowBalloonTip(5000, Strings.AppTitle, Strings.TrayStillRunning, ToolTipIcon.Info);
     }
 
     /// <summary>A notification for each job that failed, once.</summary>

@@ -30,14 +30,19 @@ public sealed class AutomationSettings
     /// <summary>A job of more labels than this is turned away (a mistake in another program could empty a roll).</summary>
     public int MaxLabelsPerJob { get; set; } = 200;
 
-    /// <summary>Whether closing the window keeps the app running beside the clock while it takes jobs.</summary>
+    /// <summary>
+    /// Whether closing the window keeps the app running beside the clock while it takes jobs. Does nothing
+    /// while no way in is on (the settings grey it then): with nothing to take, closing ends the app.
+    /// </summary>
     public bool KeepRunningInTray { get; set; } = true;
 
     /// <summary>Whether the app starts (beside the clock) when the user signs in to Windows.</summary>
     public bool StartWithWindows { get; set; }
 
     /// <summary>Whether any way in is on, so the app should keep running to take jobs.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
     public bool TakesJobs => InboxEnabled || HttpEnabled;
+
 
     /// <summary>Documents\Etikettskriver\Innboks (in the user's language).</summary>
     public static string DefaultInboxFolder =>

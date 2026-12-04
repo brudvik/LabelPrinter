@@ -113,6 +113,9 @@ public sealed class AutomationHost : IDisposable
     /// </summary>
     internal static AutomationHost Detached(AutomationSettings settings) => new(settings, startHidden: false);
 
+    /// <summary>Says, once a run, that the window was closed but the app runs on beside the clock.</summary>
+    public void TellStillRunning() => _tray.TellStillRunning();
+
     /// <summary>The window to print through and show, or null while there is none (jobs then wait).</summary>
     public void SetWindow(IJobWindow? window, Func<PrintRun, Task<string?>>? printer)
     {
