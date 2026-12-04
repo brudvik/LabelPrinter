@@ -33,7 +33,7 @@ public sealed partial class MainForm
             Invert = _invert.Checked,
             CounterNext = (int)_counterStart.Value,
             DataFile = _dataFile,
-            DataRows = _dataFile is null || string.IsNullOrWhiteSpace(_dataRowsBox.Text) ? null : _dataRowsBox.Text.Trim(),
+            DataRows = _dataFile is null ? null : _dataRows,
             CopiesColumn = _dataFile is null ? null : _copiesColumn,
             DataEdits = _dataFile is null ? null : _dataEdits,
         };

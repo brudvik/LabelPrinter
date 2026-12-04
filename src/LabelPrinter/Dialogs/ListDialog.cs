@@ -17,23 +17,28 @@ namespace LabelPrinter;
 public sealed partial class ListDialog : AppDialog
 {
     private readonly Func<string?> _pickFile;
-    private readonly Func<LabelData, IReadOnlyList<int>, PrintRun> _buildRun;
-    private readonly Func<LabelData, IReadOnlyList<int>, int> _countLabels;
+    private readonly Func<LabelData, IReadOnlyList<int>, string?, PrintRun> _buildRun;
+    private readonly Func<LabelData, IReadOnlyList<int>, string?, int> _countLabels;
+    private readonly bool _onLabel; // the window shows the label's list (so Remove can take it off)
 
     /// <param name="file">The list's file; null for a new list.</param>
     /// <param name="data">The list as its file has it (no edits); null for a new list.</param>
     /// <param name="edits">Cells changed before, or null.</param>
     /// <param name="chosen">The rows ticked to start with (0-based).</param>
+    /// <param name="copiesColumn">The column each row's copies come from; null for the Copies field.</param>
     /// <param name="pickFile">Asks for a list file to open (null if none was chosen).</param>
-    /// <param name="buildRun">The labels a list and rows make, for the preview.</param>
-    /// <param name="countLabels">How many labels a list and rows make (the rows' copies counted).</param>
-    public ListDialog(string? file, LabelData? data, DataEdits? edits, IReadOnlyList<int> chosen, Func<string?> pickFile,
-        Func<LabelData, IReadOnlyList<int>, PrintRun> buildRun, Func<LabelData, IReadOnlyList<int>, int> countLabels)
+    /// <param name="buildRun">The labels a list, rows and copies column make, for the preview.</param>
+    /// <param name="countLabels">How many labels a list, rows and copies column make.</param>
+    public ListDialog(string? file, LabelData? data, DataEdits? edits, IReadOnlyList<int> chosen, string? copiesColumn,
+        Func<string?> pickFile, Func<LabelData, IReadOnlyList<int>, string?, PrintRun> buildRun,
+        Func<LabelData, IReadOnlyList<int>, string?, int> countLabels)
         : base(Strings.ListTitle)
     {
         _pickFile = pickFile;
         _buildRun = buildRun;
         _countLabels = countLabels;
+        _copiesColumn = copiesColumn;
+        _onLabel = file is not null;
 
         _grid = BuildGrid();
         // The table in from the sides as the ribbon's panel is, so their edges line up.
@@ -49,7 +54,7 @@ public sealed partial class ListDialog : AppDialog
         window.Controls.Add(table);
         window.Controls.Add(BuildRibbon());
         window.Controls.Add(BuildStatusBar());
-        SetWindowContent(window, new Size(1120, 660));
+        SetWindowContent(window, new Size(1280, 680));
 
         if (data is null) FillNew();
         else Fill(file, data, edits, chosen);
@@ -67,6 +72,9 @@ public sealed partial class ListDialog : AppDialog
     /// kept for it no longer fit, even if the window is then cancelled.
     /// </summary>
     public bool Saved { get; private set; }
+
+    /// <summary>The column each row's copies come from (one of the list's), or null for the Copies field.</summary>
+    public string? CopiesColumn => Columns.FirstOrDefault(c => c.Equals(_copiesColumn, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The changed cells to lay over the file, or null when none are (or they were saved into it).</summary>
     public DataEdits? Edits => _edits.Count > 0 ? new DataEdits(_edits.Select(e => new DataEdit(e.Key.Row, e.Key.Column, e.Value))) : null;
@@ -95,7 +103,7 @@ public sealed partial class ListDialog : AppDialog
         _fileLabel.Text = (File is null ? Strings.ListUntitled : Path.GetFileName(File)) + (Unsaved ? " *" : "");
         _fileLabel.ToolTipText = File ?? "";
         var (data, chosen, _) = Table();
-        int labels = chosen.Count == 0 ? 0 : _countLabels(data, chosen);
+        int labels = chosen.Count == 0 ? 0 : _countLabels(data, chosen, CopiesColumn);
         _summary.Text = string.Format(Strings.ListSummary, chosen.Count, data.Rows.Count, labels);
         _changes.Text = _reshaped ? Strings.ListUnsaved
             : _edits.Count switch { 0 => "", 1 => Strings.ListEditOne, int n => string.Format(Strings.ListEditCount, n) };
@@ -110,11 +118,14 @@ public sealed partial class ListDialog : AppDialog
     {
         _grid.EndEdit();
         var (data, chosen, _) = Table();
-        using var preview = new PrintPreviewDialog(_buildRun(data, chosen));
+        using var preview = new PrintPreviewDialog(_buildRun(data, chosen, CopiesColumn));
         if (preview.ShowDialog(this) == DialogResult.OK) Finish(DialogResult.Yes);
     }
 
-    /// <summary>Closes the window with <paramref name="result"/>: Yes prints, OK uses the list, Cancel leaves it.</summary>
+    /// <summary>
+    /// Closes the window with <paramref name="result"/>: Yes prints, OK uses the list, Abort takes it off the
+    /// label, Cancel leaves it.
+    /// </summary>
     private void Finish(DialogResult result)
     {
         _grid.EndEdit();

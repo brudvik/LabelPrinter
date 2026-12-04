@@ -67,6 +67,7 @@ public sealed partial class ListDialog
     {
         _reshaped = true;
         for (int r = 0; r < _grid.RowCount; r++) _grid.Rows[r].Cells[NumberColumn].Value = r + 1;
+        FillCopiesChoice(); // a column may have come, gone or been renamed
         UpdateSummary();
     }
 
@@ -172,6 +173,7 @@ public sealed partial class ListDialog
         string old = _grid.Columns[column].HeaderText;
         if (AskColumnName(Strings.ListRenameColumn, old, column) is not string name || name == old) return;
         _grid.Columns[column].HeaderText = _grid.Columns[column].Name = name;
+        if (old.Equals(_copiesColumn, StringComparison.OrdinalIgnoreCase)) _copiesColumn = name; // the copies follow it
         Reshaped();
     }
 

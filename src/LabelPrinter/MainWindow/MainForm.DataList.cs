@@ -1,88 +1,54 @@
 namespace LabelPrinter;
 
 /// <summary>
-/// The list card: a CSV file to print one label per row from, its columns as variables, and the row the
-/// preview shows.
+/// The label's list: a CSV or Excel file to print one label per row from, its columns as variables, and the
+/// row the preview shows (paged with the arrows on the preview's bar). It is opened, built and chosen from in
+/// the list window (MainForm.ListWindow.cs); the main window shows it only in the status bar, as a button
+/// that opens the window, with a menu to open another list or take it off the label.
 /// </summary>
 public sealed partial class MainForm
 {
-    // The list section: a CSV file to print one label per row from.
     private LabelData? _data;                     // the list, if one is open and could be read, with the edits laid over it
     private LabelData? _dataRaw;                  // the list as its file has it
     private DataEdits? _dataEdits;                // cells changed in the app (see ListDialog), kept with the label
     private string? _dataFile;                    // its file (kept even if it could not be read, to show why)
     private int _dataRow;                         // the row the preview shows
-    private readonly Label _dataInfo = new() { AutoSize = true, Margin = new Padding(0, 4, 0, 0) };
-    private readonly Label _dataRowLabel = new() { AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(6, 0, 6, 0) };
-    private readonly ModernButton _dataRemove = new();
-    private readonly ModernButton _dataShow = new();
-    private readonly FlowLayoutPanel _dataNavigator = new() { AutoSize = true, WrapContents = false, Margin = new Padding(0, 6, 0, 0) };
     private readonly List<ToolStripItem> _columnMenuItems = [];   // the list's columns in the Variables menu
+    private readonly ToolStripSplitButton _listStatus = new() { Visible = false };
+    private readonly ToolStripSeparator _listStatusSeparator = new() { Visible = false };
 
     /// <summary>
-    /// The list section at the bottom of the text column: open or remove a CSV list, what it holds,
-    /// and arrows to page through its rows in the preview.
+    /// The list's button in the status bar: a click opens the list window; its arrow offers the window,
+    /// another list, or taking the list off the label.
     /// </summary>
-    private Control BuildDataSection()
+    private void BuildListStatus()
     {
-        _dataCard = new Card(Strings.DataHeader, Icons.Table, _icons, collapsible: true);
-        var section = _dataCard.Body;
-        var open = new ModernButton { Text = Strings.DataOpen, Image = _icons.Glyph(Icons.DocumentTable), Margin = new Padding(0, Px(2), Px(8), 0) };
-        open.Click += (_, _) => OpenDataFile();
-        _dataRemove.Text = Strings.DataClose;
-        _dataRemove.Image = _icons.Glyph(Icons.Clear);
-        _dataRemove.Margin = new Padding(0, Px(2), 0, 0);
-        _dataRemove.Click += (_, _) => { _dataEdits = null; SetDataFile(null); };
-        var buttons = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
-        buttons.Controls.AddRange([open, _dataRemove]);
-        section.Controls.Add(buttons);
-        // The list as a table: tick rows, correct cells, preview (see MainForm.ListWindow.cs).
-        _dataShow.Text = Strings.ListShow;
-        _dataShow.Image = _icons.Glyph(Icons.Table);
-        _dataShow.Margin = new Padding(0, Px(8), 0, 0);
-        _dataShow.Click += async (_, _) => await OpenListWindow();
-        section.Controls.Add(_dataShow);
-
-        _dataInfo.ForeColor = Theme.TextSecondary;
-        _dataInfo.Margin = new Padding(0, Px(8), 0, 0);
-        section.Controls.Add(_dataInfo);
-        section.Controls.Add(BuildDataPicks());
-        _copies.ValueChanged += (_, _) => UpdateDataPicks(); // the count of labels changes with it
-        ModernButton Arrow(IconGlyph glyph, string tip, int step)
-        {
-            var b = new ModernButton { Image = _icons.Glyph(glyph), Margin = Padding.Empty, AccessibleName = tip };
-            new ToolTip().SetToolTip(b, tip);
-            b.Click += (_, _) => ShowDataRow(_dataRow + step);
-            return b;
-        }
-        _dataNavigator.Controls.AddRange([Arrow(Icons.ChevronLeft, Strings.DataPrevTip, -1), _dataRowLabel,
-            Arrow(Icons.ChevronRight, Strings.DataNextTip, +1)]);
-        _dataNavigator.Margin = new Padding(0, Px(8), 0, 0);
-        section.Controls.Add(_dataNavigator);
-        section.Resize += (_, _) => _dataInfo.MaximumSize = new Size(Math.Max(50, section.ClientSize.Width), 0);
-        UpdateDataSection();
-        return _dataCard;
+        _listStatus.Image = _icons.Glyph(Icons.Table);
+        _listStatus.BackColor = Theme.Surface;
+        _listStatus.ButtonClick += async (_, _) => await OpenListWindow();
+        _listStatus.DropDown.Font = Font;
+        _listStatus.DropDownItems.AddRange([
+            new ToolStripMenuItem(Strings.ListShow, _icons.Glyph(Icons.Table), async (_, _) => await OpenListWindow()),
+            new ToolStripMenuItem(Strings.ListOpen, _icons.Glyph(Icons.Open), (_, _) => OpenDataFile()),
+            new ToolStripSeparator(),
+            new ToolStripMenuItem(Strings.ListRemoveMenu, _icons.Glyph(Icons.Clear), (_, _) => RemoveList()),
+        ]);
+        _copies.ValueChanged += (_, _) => UpdateDataSection(); // the count of labels changes with it
     }
 
     /// <summary>The row of the list the preview shows, or null without a list.</summary>
     private IReadOnlyDictionary<string, string>? PreviewRow =>
         _data is { Rows.Count: > 0 } d ? d.Rows[Math.Clamp(_dataRow, 0, d.Rows.Count - 1)] : null;
 
-    /// <summary>Lets the user pick a CSV file to print from.</summary>
+    /// <summary>Lets the user pick a CSV or Excel file to print from, then shows it in the list window.</summary>
     private void OpenDataFile()
     {
-        string? folder = _dataFile is not null ? Path.GetDirectoryName(_dataFile) : null;
-        using var dlg = new OpenFileDialog
-        {
-            Filter = Strings.DataFilter,
-            InitialDirectory = folder is not null && Directory.Exists(folder) ? folder : SuggestedFolder(),
-        };
-        if (dlg.ShowDialog(this) != DialogResult.OK) return;
+        if (PickListFile() is not string path) return;
         // A new list: every row, and the copies from a column named for them, if it has one. The old list's
         // choices go first, so the undo step for the new list does not carry them.
         SetDataPicks(null, null);
         _dataEdits = null; // changes made to the old list's cells
-        SetDataFile(dlg.FileName, showErrors: true);
+        SetDataFile(path, showErrors: true);
         if (_data is { } d && ListPicks.GuessCopiesColumn(d.Columns) is { } column)
         {
             SetDataPicks(null, column);
@@ -95,9 +61,17 @@ public sealed partial class MainForm
         if (_data is { Rows.Count: > 0 }) BeginInvoke(async () => await OpenListWindow());
     }
 
+    /// <summary>Takes the list off the label (the file itself is left as it is).</summary>
+    private void RemoveList()
+    {
+        _dataEdits = null;
+        SetDataPicks(null, null);
+        SetDataFile(null);
+    }
+
     /// <summary>
-    /// Uses this CSV file as the list (null removes it) and reads it. If it cannot be read the path is kept,
-    /// so the section can say why and the label file still remembers it.
+    /// Uses this file as the list (null removes it) and reads it. If it cannot be read the path is kept, so
+    /// the status bar can say why and the label file still remembers it.
     /// </summary>
     private void SetDataFile(string? path, bool showErrors = false)
     {
@@ -133,24 +107,22 @@ public sealed partial class MainForm
         }
     }
 
-    /// <summary>Shows what the list holds (or why it could not be read) and the row being previewed.</summary>
+    /// <summary>
+    /// Shows the list in the status bar (its name, the rows and labels chosen, or why it cannot be read;
+    /// hidden without a list) and the row being previewed on the preview's bar.
+    /// </summary>
     private void UpdateDataSection()
     {
-        _dataRemove.Enabled = _dataFile is not null;
-        _dataShow.Visible = _data is { Rows.Count: > 0 };
-        _dataNavigator.Visible = _data is { Rows.Count: > 1 };
-        _dataInfo.ForeColor = _dataFile is not null && _data is null ? _codeProblem.ForeColor : Theme.TextSecondary;
-        _dataInfo.Text = (_dataFile, _data) switch
+        bool any = _dataFile is not null;
+        _listStatus.Visible = _listStatusSeparator.Visible = any;
+        if (any)
         {
-            (null, _) => Strings.DataNone,
-            (_, null) => string.Format(Strings.DataNotFound, _dataFile),
-            (_, LabelData d) => string.Format(Strings.DataInfo, Path.GetFileName(_dataFile), d.Rows.Count,
-                string.Join(", ", d.Columns)),
-        };
-        if (_data is { Rows.Count: > 0 } data)
-            _dataRowLabel.Text = string.Format(Strings.DataRow, _dataRow + 1, data.Rows.Count);
-        UpdateDataPicks();
-        UpdateCards();
+            string name = Path.GetFileName(_dataFile)!;
+            _listStatus.ForeColor = _data is null ? Theme.Critical : Theme.Text;
+            _listStatus.Text = _data is null ? string.Format(Strings.ListStatusMissing, name)
+                : string.Format(Strings.ListStatus, name, PickedRows().Count, _data.Rows.Count, ListLabelCount());
+            _listStatus.ToolTipText = _dataFile + "\n" + Strings.ListStatusTip;
+        }
         UpdatePreviewBar();
     }
 

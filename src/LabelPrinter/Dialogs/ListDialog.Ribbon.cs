@@ -2,7 +2,8 @@ namespace LabelPrinter;
 
 /// <summary>
 /// The list window's ribbon and status bar, made as the main window's are (see <see cref="Ribbon"/>): one tab
-/// with the groups Print (first, as in the main window), List, Rows, Columns and Choose, big buttons with an
+/// with the groups Print (first, as in the main window, with where each row's copies come from), List, Rows,
+/// Columns and Choose, big buttons with an
 /// icon over a short name (the full name as a tooltip), and the search box at the right of the tab row, where
 /// Office has it; at the bottom the list's file, what is ticked, and what has changed.
 /// </summary>
@@ -14,6 +15,9 @@ public sealed partial class ListDialog
     private readonly ToolStripSeparator _changesSeparator = new();
     private readonly TextBox _search = new() { PlaceholderText = Strings.ListSearch, BorderStyle = BorderStyle.None };
     private ToolStripButton _print = null!, _preview = null!, _saveTool = null!;
+    private readonly ToolStripSearchDropDown _copiesBox = new(150, Strings.ListCopiesTip);
+    private string? _copiesColumn;   // the column the copies come from, as last chosen (kept by name while columns change)
+    private bool _fillingCopies;
 
     /// <summary>Icons as the main window has them: 16 pixels at 100 %, half as big again on big buttons.</summary>
     private int IconPx => S(16);
@@ -23,12 +27,23 @@ public sealed partial class ListDialog
         var ribbon = new Ribbon(Font, new Size(IconPx, IconPx));
         var page = ribbon.AddPage(Strings.ListTitle);
         _preview = Big(Strings.ListPreview, Strings.ListPreview, Icons.Preview, ShowPreview);
+        _copiesBox.Fit(Font, DeviceDpi / 96f, Theme.TextScale);
+        _copiesBox.DropDown.SelectedIndexChanged += (_, _) =>
+        {
+            if (_fillingCopies) return;
+            _copiesColumn = _copiesBox.SelectedIndex > 0 ? _copiesBox.DropDown.SelectedItem as string : null;
+            UpdateSummary();
+        };
         page.AddGroup(Strings.GroupPrint, PrintButton(), _preview,
-            Big(Strings.ListApply, Strings.ListApplyTip, Icons.Checkmark, () => Finish(DialogResult.OK)));
+            Big(Strings.ListApply, Strings.ListApplyTip, Icons.Checkmark, () => Finish(DialogResult.OK)),
+            new ToolStripLabel(Strings.ListCopiesFrom) { ToolTipText = Strings.ListCopiesTip }, _copiesBox);
+        var remove = Big(Strings.ListRemove, Strings.ListRemoveTip, Icons.Delete, () => Finish(DialogResult.Abort));
+        remove.Visible = _onLabel; // only the label's own list can be taken off it
         _saveTool = Big(Strings.ListSave, Strings.ListSave, Icons.Save, () => Save(saveAs: false));
         page.AddGroup(Strings.ListGroupFile,
             Big(Strings.ListNewShort, Strings.ListNew, Icons.NewDoc, NewList), Big(Strings.ListOpenShort, Strings.ListOpen, Icons.Open, OpenOther),
-            _saveTool, Big(Strings.ListSaveAs, Strings.ListSaveAs, Icons.SaveAs, () => Save(saveAs: true)));
+            _saveTool, Big(Strings.ListSaveAs, Strings.ListSaveAs, Icons.SaveAs, () => Save(saveAs: true)),
+            remove);
         page.AddGroup(Strings.ListGroupRows,
             Big(Strings.ListAddRow, Strings.ListAddRow, Icons.RowAdd, AddRow),
             Big(Strings.ListDeleteShort, Strings.ListDeleteRows, Icons.RowDelete, DeleteRows),
@@ -50,6 +65,24 @@ public sealed partial class ListDialog
             Margin = new Padding(0, S(2), S(Ribbon.SideGap), S(2)), ToolTipText = Strings.ListSearch,
         });
         return ribbon;
+    }
+
+    /// <summary>
+    /// Fills the copies choice with the Copies field and the list's columns as they are now, keeping the chosen
+    /// column (by name) if it is still there.
+    /// </summary>
+    private void FillCopiesChoice()
+    {
+        _fillingCopies = true;
+        try
+        {
+            var columns = Columns;
+            _copiesBox.Items.Clear();
+            _copiesBox.Items.Add(Strings.DataCopiesSame);
+            _copiesBox.Items.AddRange(columns);
+            _copiesBox.SelectedIndex = columns.FindIndex(c => c.Equals(_copiesColumn, StringComparison.OrdinalIgnoreCase)) + 1;
+        }
+        finally { _fillingCopies = false; }
     }
 
     /// <summary>A big button: a larger icon over its short name, the full name as its tooltip.</summary>

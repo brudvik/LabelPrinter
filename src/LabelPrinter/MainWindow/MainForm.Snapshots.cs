@@ -39,8 +39,8 @@ public sealed partial class MainForm
                     case var m when m.StartsWith("status"): SaveStatusBar(file); break; // status, status2 … // main, main2 … (the window at that point)
                     case "wait": await Task.Delay(int.Parse(arg)); break;
                     case "list": SetDataFile(arg); SetDataPicks(null, _data is { } d0 ? ListPicks.GuessCopiesColumn(d0.Columns) : null); break;
-                    case "rows": _dataRowsBox.Text = arg; break;
-                    case "showcard": { Control card = arg == "picture" ? _pictureCard! : _dataCard!; _showInCards(card); break; } // showcard=list|picture
+                    case "rows": SetDataPicks(arg, _copiesColumn); break;
+                    case "showcard": { _showInCards(_pictureCard!); break; } // showcard=picture
                     case "picture": SetPicture(Convert.ToBase64String(ImageDithering.ForLabel(arg))); break;
                     case "text": _text.Text = arg.Replace("\\n", Environment.NewLine); break;
                     case "copies": _copies.Value = int.Parse(arg); break;
@@ -67,7 +67,7 @@ public sealed partial class MainForm
                             d.ShowDialog(this);
                         }, 1500);
                         break;
-                    case "expand": foreach (var card in new[] { _codeCard, _pictureCard, _dataCard }) card!.Expanded = true; break;
+                    case "expand": foreach (var card in new[] { _codeCard, _pictureCard }) card!.Expanded = true; break;
                     case "code": _codeType.SelectedIndex = 1; _codeData.Text = arg; break;
                     case "wifi": // wifi=name|password: the Wi-Fi form, filled in as a user would
                         _codeType.SelectedItem = _codeType.Items.Cast<CodeChoice>().First(c => c.Wifi);
@@ -133,8 +133,8 @@ public sealed partial class MainForm
                     case "listwin": await CaptureDialog(file, () => // the list window, row 2 unticked and a price changed
                     {
                         using var d = new ListDialog(_dataFile!, _dataRaw!, new DataEdits([new(0, _dataRaw!.Columns[^1], "59,90")]),
-                            [.. Enumerable.Range(0, _dataRaw.Rows.Count).Where(r => r != 1)], () => null, (l, r) => BuildRun(l, r),
-                            (l, r) => ListPicks.Plan(l.Rows, r, CopiesColumn, (int)_copies.Value).Count);
+                            [.. Enumerable.Range(0, _dataRaw.Rows.Count).Where(r => r != 1)], CopiesColumn, () => null, (l, r, c) => BuildRun(l, r, c),
+                            (l, r, c) => ListPicks.Plan(l.Rows, r, c, (int)_copies.Value).Count);
                         d.ShowDialog(this);
                     }); break;
                     case "fontlist": // the font list open, with its search box

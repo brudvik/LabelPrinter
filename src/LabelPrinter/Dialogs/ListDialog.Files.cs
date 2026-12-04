@@ -26,6 +26,7 @@ public sealed partial class ListDialog
         {
             var data = LabelData.Load(path);
             _search.Text = "";
+            _copiesColumn = ListPicks.GuessCopiesColumn(data.Columns); // as when a list is opened in the main window
             Fill(path, data, null, [.. Enumerable.Range(0, data.Rows.Count)]);
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)

@@ -111,6 +111,7 @@ public sealed partial class ListDialog
         }
         FitColumns();
         _grid.ResumeLayout();
+        FillCopiesChoice();
         UpdateSummary();
     }
 

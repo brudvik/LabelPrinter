@@ -10,7 +10,7 @@ public sealed partial class ListDialog
     /// <summary>A column's menu (a right click on its name): sorting, renaming, adding and deleting.</summary>
     private ContextMenuStrip ColumnMenu(int column)
     {
-        var menu = Menu();
+        var menu = NewMenu();
         menu.Items.AddRange([
             MenuItem(Strings.ListSortUp, Icons.ArrowUp, () => SortBy(column, down: false)),
             MenuItem(Strings.ListSortDown, Icons.ArrowDown, () => SortBy(column, down: true)),
@@ -41,7 +41,7 @@ public sealed partial class ListDialog
         if (rows.Count == 0) rows = [row];
         bool all = rows.All(IsTicked);
 
-        var menu = Menu();
+        var menu = NewMenu();
         menu.Items.AddRange([
             MenuItem(all ? Strings.ListUntickRows : Strings.ListTickRows, all ? Icons.Clear : Icons.Checkmark, () => Tick(rows, !all)),
             new ToolStripSeparator(),
@@ -69,7 +69,7 @@ public sealed partial class ListDialog
     }
 
     /// <summary>An empty menu in the window's font, thrown away once closed (after the clicked item has run).</summary>
-    private ContextMenuStrip Menu()
+    private ContextMenuStrip NewMenu()
     {
         var menu = new ContextMenuStrip { Font = Font, ImageScalingSize = new Size(IconPx, IconPx) };
         menu.Closed += (_, _) => BeginInvoke(menu.Dispose);

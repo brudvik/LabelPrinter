@@ -105,17 +105,20 @@ public sealed partial class MainForm
     /// agree; one per copy of each list row, the counter numbered in print order. Used by printing and by
     /// the print preview, so the preview shows exactly what prints.
     /// </summary>
-    private PrintRun BuildRun() => BuildRun(_data, _data is null ? null : PickedRows());
+    private PrintRun BuildRun() => BuildRun(_data, _data is null ? null : PickedRows(), CopiesColumn);
 
-    /// <summary>As above, from <paramref name="list"/> (the list window's, before it is taken) and its <paramref name="rows"/>.</summary>
-    private PrintRun BuildRun(LabelData? list, IReadOnlyList<int>? rows)
+    /// <summary>
+    /// As above, from <paramref name="list"/> (the list window's, before it is taken), its <paramref name="rows"/>
+    /// and the column the copies come from.
+    /// </summary>
+    private PrintRun BuildRun(LabelData? list, IReadOnlyList<int>? rows, string? copiesColumn)
     {
         int copies = (int)_copies.Value;
         var now = DateTime.Now;
         int first = (int)_counterStart.Value;
         var document = CurrentDocument();
         // From a list: the chosen rows, each as many times as its copies (the field, or its copies column).
-        List<int>? plan = list is not null ? ListPicks.Plan(list.Rows, rows ?? [], CopiesColumn, copies) : null;
+        List<int>? plan = list is not null ? ListPicks.Plan(list.Rows, rows ?? [], ColumnOf(list, copiesColumn), copies) : null;
         int total = plan?.Count ?? copies;
         IReadOnlyList<LabelScene> scenes = plan is not null || UsesCounter
             ? Enumerable.Range(0, total).Select(i => document.ToScene(now, first + i, plan is null ? null! : list!.Rows[plan[i]], out _)).ToList()

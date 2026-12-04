@@ -22,7 +22,7 @@ public sealed partial class MainForm
     private FieldFrame? _codeFrame;               // the code field's frame: hidden while the Wi-Fi form shows
 
     // The text column's cards. Code, picture and list fold away when not in use (see UpdateCards).
-    private Card? _textCard, _codeCard, _pictureCard, _dataCard;
+    private Card? _textCard, _codeCard, _pictureCard;
 
     /// <summary>
     /// The code section at the bottom of the text column:
@@ -62,8 +62,8 @@ public sealed partial class MainForm
     /// </summary>
     private void UpdateCards(bool reset = false)
     {
-        if (_textCard is null || _codeCard is null || _pictureCard is null || _dataCard is null) return; // still being built
-        bool code = SelectedCodeType != CodeType.None, picture = _picture is not null, list = _dataFile is not null;
+        if (_textCard is null || _codeCard is null || _pictureCard is null) return; // still being built
+        bool code = SelectedCodeType != CodeType.None, picture = _picture is not null;
         string? codeName = (_codeType.SelectedItem as CodeChoice)?.Name;
         string codeText = IsWifiChoice ? WifiCode.Parse(_codeData.Text)?.Name ?? "" : _codeData.Text;
         // With more than one of a kind on the label, the card says which one it edits ("2 of 3").
@@ -76,17 +76,10 @@ public sealed partial class MainForm
             : string.IsNullOrWhiteSpace(codeText) ? codeName
             : $"{codeName} · {codeText}";
         _pictureCard.Summary = _picture is null ? Strings.CardNone : string.Format(Strings.PictureInfo, _picture.Width, _picture.Height);
-        _dataCard.Summary = (_dataFile, _data) switch
-        {
-            (null, _) => Strings.CardNone,
-            (_, null) => Path.GetFileName(_dataFile),
-            (_, LabelData d) => string.Format(Strings.DataSummary, Path.GetFileName(_dataFile), d.Rows.Count),
-        };
         if (reset)
         {
             _codeCard.Expanded = code;
             _pictureCard.Expanded = picture;
-            _dataCard.Expanded = list;
         }
     }
 
@@ -107,7 +100,8 @@ public sealed partial class MainForm
     }
 
     /// <summary>
-    /// The text column: the text card fills it, the code, picture and list cards stack below, with even gaps
+    /// The text column: the text card fills it, the code, picture and shape cards stack below (a list has no
+    /// card: it is shown in the status bar and handled in the list window), with even gaps
     /// on the window's surface colour.
     /// </summary>
     private void BuildBody()
@@ -128,7 +122,7 @@ public sealed partial class MainForm
             BackColor = Theme.Surface, Margin = Padding.Empty, Padding = Padding.Empty,
         };
         stack.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        foreach (var card in new[] { BuildCodeSection(), BuildPictureSection(), BuildShapeSection(), BuildDataSection() })
+        foreach (var card in new[] { BuildCodeSection(), BuildPictureSection(), BuildShapeSection() })
         {
             card.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             card.Margin = new Padding(0, Px(8), 0, 0);

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -464,18 +464,6 @@ Type {{ and }} for ordinary braces.</value>
   <data name="DataHeader" xml:space="preserve">
     <value>List</value>
   </data>
-  <data name="DataOpen" xml:space="preserve">
-    <value>Open list…</value>
-  </data>
-  <data name="DataClose" xml:space="preserve">
-    <value>Remove</value>
-  </data>
-  <data name="DataNone" xml:space="preserve">
-    <value>No list. Open an Excel or CSV file to print one label per row; its first line names the columns, which you use like {name}.</value>
-  </data>
-  <data name="DataInfo" xml:space="preserve">
-    <value>{0}: {1} rows. Columns: {2}</value>
-  </data>
   <data name="DataRow" xml:space="preserve">
     <value>Row {0} of {1}</value>
   </data>
@@ -487,9 +475,6 @@ Type {{ and }} for ordinary braces.</value>
   </data>
   <data name="DataFilter" xml:space="preserve">
     <value>Lists (Excel, CSV)|*.xlsx;*.xlsm;*.csv;*.txt|Excel workbooks (*.xlsx)|*.xlsx;*.xlsm|CSV files (*.csv;*.txt)|*.csv;*.txt|All files (*.*)|*.*</value>
-  </data>
-  <data name="DataNotFound" xml:space="preserve">
-    <value>List not found: {0}</value>
   </data>
   <data name="DataOpenFailed" xml:space="preserve">
     <value>Could not open the list</value>
@@ -656,9 +641,6 @@ A printer that is not paired yet must be approved in Windows once.</value>
   </data>
   <data name="CardCollapsed" xml:space="preserve">
     <value>Collapsed</value>
-  </data>
-  <data name="DataSummary" xml:space="preserve">
-    <value>{0} · {1} rows</value>
   </data>
   <data name="TextPlaceholder" xml:space="preserve">
     <value>Type the label text here …</value>
@@ -1516,23 +1498,8 @@ little Emma!</value>
   <data name="DataNothingToPrint" xml:space="preserve">
     <value>No labels to print: check the rows chosen and the copies column in the list.</value>
   </data>
-  <data name="DataRows" xml:space="preserve">
-    <value>Rows to print</value>
-  </data>
-  <data name="DataRowsAll" xml:space="preserve">
-    <value>All rows (or e.g. 1-5, 8)</value>
-  </data>
-  <data name="DataCopiesFrom" xml:space="preserve">
-    <value>Copies of each row</value>
-  </data>
   <data name="DataCopiesSame" xml:space="preserve">
     <value>The same for all (Copies)</value>
-  </data>
-  <data name="DataRowsInvalid" xml:space="preserve">
-    <value>Write row numbers from 1 to {0}, e.g. 1-5, 8</value>
-  </data>
-  <data name="DataPlan" xml:space="preserve">
-    <value>{0} labels from {1} rows</value>
   </data>
   <data name="Italic" xml:space="preserve">
     <value>Italic</value>
@@ -1890,5 +1857,35 @@ little Emma!</value>
   </data>
   <data name="ListUntickRows" xml:space="preserve">
     <value>Untick</value>
+  </data>
+  <data name="ListPrintFrom" xml:space="preserve">
+    <value>From list</value>
+  </data>
+  <data name="ListPrintFromTip" xml:space="preserve">
+    <value>Print from a list: one label per row. Opens the list window, where the list is opened or made and its rows chosen.</value>
+  </data>
+  <data name="ListStatus" xml:space="preserve">
+    <value>{0} · {1} of {2} rows · {3} labels</value>
+  </data>
+  <data name="ListStatusMissing" xml:space="preserve">
+    <value>{0} cannot be read</value>
+  </data>
+  <data name="ListStatusTip" xml:space="preserve">
+    <value>Click to show the list</value>
+  </data>
+  <data name="ListRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="ListRemoveTip" xml:space="preserve">
+    <value>Take the list off the label (the file is kept)</value>
+  </data>
+  <data name="ListCopiesFrom" xml:space="preserve">
+    <value>Copies</value>
+  </data>
+  <data name="ListCopiesTip" xml:space="preserve">
+    <value>How many labels each row makes: the Copies field in the main window, or a number from one of the list's columns</value>
+  </data>
+  <data name="ListRemoveMenu" xml:space="preserve">
+    <value>Remove the list from the label</value>
   </data>
 </root>

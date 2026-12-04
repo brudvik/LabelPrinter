@@ -33,7 +33,8 @@ public sealed partial class MainForm
         // State pill, connection and battery together at the left; separators rather than label borders
         // (those are drawn glaring white in dark mode).
         strip.Items.AddRange([_stateLabel, _connectionLabel, _batteryLabel, new ToolStripSeparator(), _firmwareLabel,
-            new ToolStripSeparator(), _messageLabel, _printProgress, new ToolStripSeparator(), _sizeLabel]);
+            new ToolStripSeparator(), _messageLabel, _printProgress, _listStatusSeparator, _listStatus, new ToolStripSeparator(), _sizeLabel]);
+        BuildListStatus();
         UpdateConnectionLabel();
         return strip;
     }

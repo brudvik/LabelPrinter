@@ -105,7 +105,9 @@ public sealed partial class MainForm
         // Printing is what the app is for: first, and the largest button.
         var preview = SmallButton(Strings.PreviewTip, Icons.Preview, async () => await PreviewClicked());
         _printCommands.Add(preview);
-        page.AddGroup(Strings.GroupPrint, PrintButton(big: true), preview,
+        // Printing from a list: one label per row, the list opened, built and chosen from in the list window.
+        var list = BigButton(Strings.ListPrintFrom, Icons.Table, () => _ = OpenListWindow(), Strings.ListPrintFromTip);
+        page.AddGroup(Strings.GroupPrint, PrintButton(big: true), list, preview,
             new ToolStripLabel(Strings.Copies), Host(_copies, 50, Strings.CopiesTip));
 
         var (cut, copy, paste) = ClipboardItems(menu: false);
@@ -159,8 +161,6 @@ public sealed partial class MainForm
         variables.Image = Icons.Render(Icons.Braces, BigIconPx, Theme.Text);
         variables.ImageScaling = ToolStripItemImageScaling.None;
         variables.ShowDropDownArrow = false;
-        // A list to print from: opened (or shown, when there is one) in the list window.
-        var list = BigButton(Strings.DataHeader, Icons.Table, () => _ = OpenListWindow(), Strings.ListShow.TrimEnd('…'));
-        page.AddGroup(Strings.GroupFields, variables, list);
+        page.AddGroup(Strings.GroupFields, variables);
     }
 }

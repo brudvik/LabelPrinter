@@ -15,6 +15,7 @@ public sealed partial class MainForm
             { ShortcutKeys = Keys.Control | Keys.N });
         file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuOpen, _icons.Glyph(Icons.Open), (_, _) => OpenLabel())
             { ShortcutKeys = Keys.Control | Keys.O });
+        file.DropDownItems.Add(new ToolStripMenuItem(Strings.ListOpen, _icons.Glyph(Icons.Table), (_, _) => OpenDataFile()));
         file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuCloseLabel, _icons.Glyph(Icons.Clear), (_, _) => CloseActiveSlot())
             { ShortcutKeys = Keys.Control | Keys.W });
         file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuSave, _icons.Glyph(Icons.Save), (_, _) => Save())

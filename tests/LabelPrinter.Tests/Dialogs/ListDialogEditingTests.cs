@@ -11,8 +11,8 @@ public class ListDialogEditingTests
     private static LabelData Jam() => LabelData.Parse("Produkt;Pris\nBlåbær;49,90\nJordbær;145,00\nMulte;9,00");
 
     private static ListDialog Dialog(string? file, LabelData? data, IReadOnlyList<int> chosen) =>
-        new(file, data, null, chosen, () => null,
-            (_, _) => throw new InvalidOperationException("no preview in this test"), (_, rows) => rows.Count);
+        new(file, data, null, chosen, null, () => null,
+            (_, _, _) => throw new InvalidOperationException("no preview in this test"), (_, rows, _) => rows.Count);
 
     private static DataGridView Grid(Control root) =>
         root.Controls.Cast<Control>().Select(c => c as DataGridView ?? Grid(c)).FirstOrDefault(g => g is not null)!;
@@ -27,7 +27,7 @@ public class ListDialogEditingTests
             .Invoke(dialog, args);
 
     private static string[] Products(DataGridView grid) =>
-        [.. grid.Rows.Cast<DataGridViewRow>().Select(r => (string)r.Cells["Produkt"].Value)];
+        [.. grid.Rows.Cast<DataGridViewRow>().Select(r => r.Cells["Produkt"].Value as string ?? "")];
 
     private static (ListDialog Dialog, DataGridView Grid) Shown(string? file, LabelData? data, IReadOnlyList<int> chosen)
     {

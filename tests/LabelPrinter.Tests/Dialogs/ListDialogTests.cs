@@ -10,8 +10,8 @@ public class ListDialogTests
     private static LabelData Jam() => LabelData.Parse("Produkt;Pris\nBlåbær;49,90\nJordbær;45,00\nMulte;89,00");
 
     private static ListDialog Dialog(IReadOnlyList<int> chosen, DataEdits? edits = null) =>
-        new("syltetøy.csv", Jam(), edits, chosen, () => null,
-            (_, _) => throw new InvalidOperationException("no preview in this test"), (_, rows) => rows.Count);
+        new("syltetøy.csv", Jam(), edits, chosen, null, () => null,
+            (_, _, _) => throw new InvalidOperationException("no preview in this test"), (_, rows, _) => rows.Count);
 
     private static DataGridView Grid(Control root) =>
         root.Controls.Cast<Control>().Select(c => c as DataGridView ?? Grid(c)).FirstOrDefault(g => g is not null)!;
@@ -63,5 +63,23 @@ public class ListDialogTests
         Application.DoEvents();
         Assert.Equal("99,00", Grid(dialog).Rows[2].Cells["Pris"].Value);
         Assert.Equal(new DataEdits([new(2, "Pris", "99,00")]), dialog.Edits);
+    });
+
+    [Fact]
+    public void The_copies_column_is_one_of_the_lists_and_counts_the_labels() => UiThread.Run(() =>
+    {
+        var data = LabelData.Parse("Produkt;Antall\nBlåbær;3\nJordbær;2");
+        string? counted = "not called";
+        using var dialog = new ListDialog("syltetøy.csv", data, null, [0, 1], "antall", () => null,
+            (_, _, _) => throw new InvalidOperationException("no preview in this test"),
+            (_, rows, column) => { counted = column; return rows.Count; });
+        dialog.Show();
+        Application.DoEvents();
+        Assert.Equal("Antall", dialog.CopiesColumn); // as the list spells it
+        Assert.Equal("Antall", counted);
+
+        using var other = new ListDialog("syltetøy.csv", Jam(), null, [0], "Antall", () => null,
+            (_, _, _) => throw new InvalidOperationException("no preview in this test"), (_, rows, _) => rows.Count);
+        Assert.Null(other.CopiesColumn); // a list without that column: the Copies field
     });
 }

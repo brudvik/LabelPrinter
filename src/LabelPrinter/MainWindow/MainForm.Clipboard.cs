@@ -91,7 +91,8 @@ public sealed partial class MainForm
         {
             ToolStripItem item = menu
                 ? new ToolStripMenuItem(text, _icons.Glyph(icon)) { ShortcutKeyDisplayString = keys }
-                : SmallButton($"{text} ({keys})", icon, click, withText: true);
+                // Icons only on the ribbon, as the Element group's: room for "From list" beside Print.
+                : SmallButton($"{text} ({keys})", icon, click);
             if (menu) item.Click += (_, _) => click();
             return item;
         }
