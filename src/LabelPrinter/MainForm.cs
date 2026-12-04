@@ -145,6 +145,12 @@ public sealed class MainForm : Form
     // While a print job runs: the commands that start one are disabled and a moving bar shows it is busy.
     // Over Bluetooth a job takes a few seconds, and a second press would print everything twice.
     private bool _printing;
+
+    // Undo and redo: snapshots of the whole label. Every change ends in UpdateTitle, which records it.
+    private UndoHistory<LabelDocument>? _history;      // created once the window has loaded its label
+    private bool _rebasing;                            // a change the user did not make (counter after printing)
+    private readonly List<ToolStripItem> _undoCommands = [];
+    private readonly List<ToolStripItem> _redoCommands = [];
     private string? _busyMessage;   // the progress text shown, cleared at the end unless a result replaced it
     private readonly List<ToolStripItem> _printCommands = [];
     private ToolStripButton _printButton = null!;
@@ -217,6 +223,7 @@ public sealed class MainForm : Form
         LoadFonts();
         LoadSizes();
         ApplySettings();
+        ResetUndo(); // the label from last time is where undo starts
         WireEvents();
 
         _loading = false;
@@ -254,6 +261,19 @@ public sealed class MainForm : Form
         file.DropDownItems.Add(new ToolStripSeparator());
         file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuExit, _icons.Glyph(Icons.Exit), (_, _) => Close()));
 
+        // Menu shortcuts are handled before the text box sees the key, so Ctrl+Z undoes the whole label
+        // (not only the text box's own last edit). Ctrl+Shift+Z also redoes, as in many programs.
+        var edit = new ToolStripMenuItem(Strings.MenuEdit);
+        var undo = new ToolStripMenuItem(Strings.MenuUndo, _icons.Glyph(Icons.Undo), (_, _) => UndoClicked())
+            { ShortcutKeys = Keys.Control | Keys.Z };
+        var redo = new ToolStripMenuItem(Strings.MenuRedo, _icons.Glyph(Icons.Redo), (_, _) => RedoClicked())
+            { ShortcutKeys = Keys.Control | Keys.Y };
+        var redoAlt = new ToolStripMenuItem(Strings.MenuRedo, null, (_, _) => RedoClicked())
+            { ShortcutKeys = Keys.Control | Keys.Shift | Keys.Z, Visible = false };
+        edit.DropDownItems.AddRange([undo, redo, redoAlt]);
+        _undoCommands.Add(undo);
+        _redoCommands.AddRange([redo, redoAlt]);
+
         var format = new ToolStripMenuItem(Strings.MenuFormat);
         format.DropDownItems.Add(_bold.MenuItem);
         format.DropDownItems.Add(_autoFit.MenuItem);
@@ -280,7 +300,7 @@ public sealed class MainForm : Form
         var help = new ToolStripMenuItem(Strings.MenuHelp);
         help.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuAbout, _icons.Glyph(Icons.Info), (_, _) => ShowAbout()));
 
-        menu.Items.AddRange([file, format, view, help]);
+        menu.Items.AddRange([file, edit, format, view, help]);
         return menu;
     }
 
@@ -364,6 +384,12 @@ public sealed class MainForm : Form
         bar.Items.Add(IconButton(Icons.NewDoc, Strings.NewTip, NewLabel));
         bar.Items.Add(IconButton(Icons.Open, Strings.OpenTip, OpenLabel));
         bar.Items.Add(IconButton(Icons.Save, Strings.SaveTip, () => Save()));
+        var undoButton = IconButton(Icons.Undo, Strings.UndoTip, UndoClicked);
+        var redoButton = IconButton(Icons.Redo, Strings.RedoTip, RedoClicked);
+        _undoCommands.Add(undoButton);
+        _redoCommands.Add(redoButton);
+        bar.Items.Add(undoButton);
+        bar.Items.Add(redoButton);
         bar.Items.Add(new ToolStripSeparator());
         bar.Items.Add(print);
         bar.Items.Add(new ToolStripSeparator());
@@ -1041,8 +1067,58 @@ public sealed class MainForm : Form
 
     private string DocumentName => _currentFile is null ? Strings.Untitled : Path.GetFileNameWithoutExtension(_currentFile);
 
-    private void UpdateTitle() =>
+    private void UpdateTitle()
+    {
         Text = $"{DocumentName}{(IsModified ? " *" : "")} – {Strings.AppTitle}";
+        NoteChange();
+    }
+
+    // ---------- undo and redo ----------
+
+    /// <summary>
+    /// Records the label as it is now as an undo step, if it changed. Called from <see cref="UpdateTitle"/>,
+    /// which every change to the label ends in.
+    /// </summary>
+    private void NoteChange()
+    {
+        if (_history is null || _loading) return;
+        var now = CurrentDocument();
+        if (_rebasing) _history.Rebase(now);
+        else _history.Record(now, DateTime.UtcNow);
+        UpdateUndoCommands();
+    }
+
+    /// <summary>Starts the undo history over from the label as shown (a new label, an opened file).</summary>
+    private void ResetUndo()
+    {
+        var now = CurrentDocument();
+        if (_history is null)
+            // Only the text and code typed count as typing, which is merged into one step per word or so.
+            _history = new UndoHistory<LabelDocument>(now, (a, b) => a with { Text = b.Text, CodeData = b.CodeData } == b);
+        else
+            _history.Reset(now);
+        UpdateUndoCommands();
+    }
+
+    private void UndoClicked() => ShowHistoryState(_history?.Undo());
+    private void RedoClicked() => ShowHistoryState(_history?.Redo());
+
+    /// <summary>Puts a state from the history back in the window.</summary>
+    private void ShowHistoryState(LabelDocument? state)
+    {
+        if (state is null) return;
+        int caret = _text.SelectionStart;
+        ApplyDocument(state, _currentFile);
+        _text.SelectionStart = Math.Min(caret, _text.TextLength); // keep the cursor roughly where it was
+        UpdatePreview();
+        UpdateTitle(); // the history already holds this state, so this records nothing
+    }
+
+    private void UpdateUndoCommands()
+    {
+        foreach (var c in _undoCommands) c.Enabled = _history?.CanUndo == true;
+        foreach (var c in _redoCommands) c.Enabled = _history?.CanRedo == true;
+    }
 
     /// <summary>
     /// Before replacing the label: offers to save unsaved work. Returns false if the user cancelled.
@@ -1071,6 +1147,7 @@ public sealed class MainForm : Form
         _currentFile = null;
         _savedDocument = null;
         _text.Clear();
+        ResetUndo();
         UpdateTitle();
         _text.Focus();
     }
@@ -1107,6 +1184,7 @@ public sealed class MainForm : Form
 
         string? warning = ApplyDocument(doc, path);
         _currentFile = path;
+        ResetUndo();
         _savedDocument = CurrentDocument(); // as shown, e.g. after a missing font was replaced
         _settings.AddRecentFile(path);
         RebuildRecentMenu();
@@ -1563,7 +1641,12 @@ public sealed class MainForm : Form
         _messageLabel.Text = string.Format(Strings.SentLabels, total, DateTime.Now.ToString("HH:mm"));
         // Carry on from the next number next time.
         if (UsesCounter)
-            _counterStart.Value = Math.Min(_counterStart.Maximum, _counterStart.Value + total);
+        {
+            // Not an edit to undo: the history just moves along with it.
+            _rebasing = true;
+            try { _counterStart.Value = Math.Min(_counterStart.Maximum, _counterStart.Value + total); }
+            finally { _rebasing = false; }
+        }
     }
 
     private Task CalibrateClicked() => RunPrintJob(async () =>

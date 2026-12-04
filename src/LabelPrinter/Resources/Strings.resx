@@ -603,4 +603,19 @@ A printer that is not paired yet must be approved in Windows once.</value>
   <data name="SendingLabelsBluetooth" xml:space="preserve">
     <value>Sending {0} label(s) over Bluetooth… this takes a few seconds</value>
   </data>
+  <data name="MenuEdit" xml:space="preserve">
+    <value>&amp;Edit</value>
+  </data>
+  <data name="MenuUndo" xml:space="preserve">
+    <value>&amp;Undo</value>
+  </data>
+  <data name="MenuRedo" xml:space="preserve">
+    <value>&amp;Redo</value>
+  </data>
+  <data name="UndoTip" xml:space="preserve">
+    <value>Undo (Ctrl+Z)</value>
+  </data>
+  <data name="RedoTip" xml:space="preserve">
+    <value>Redo (Ctrl+Y)</value>
+  </data>
 </root>

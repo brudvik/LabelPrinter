@@ -34,6 +34,8 @@ public sealed class Icons
     public const char ChevronRight = (char)0xE76C;
     public const char Clear = (char)0xE711;
     public const char Bluetooth = (char)0xE702;
+    public const char Undo = (char)0xE7A7;
+    public const char Redo = (char)0xE7A6;
 
     private readonly int _size;
     private readonly string _family;

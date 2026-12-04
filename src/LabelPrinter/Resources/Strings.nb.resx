@@ -603,4 +603,19 @@ En skriver som ikke er paret ennå, må godkjennes i Windows én gang.</value>
   <data name="SendingLabelsBluetooth" xml:space="preserve">
     <value>Sender {0} etikett(er) via Bluetooth… dette tar noen sekunder</value>
   </data>
+  <data name="MenuEdit" xml:space="preserve">
+    <value>&amp;Rediger</value>
+  </data>
+  <data name="MenuUndo" xml:space="preserve">
+    <value>&amp;Angre</value>
+  </data>
+  <data name="MenuRedo" xml:space="preserve">
+    <value>&amp;Gjør om</value>
+  </data>
+  <data name="UndoTip" xml:space="preserve">
+    <value>Angre (Ctrl+Z)</value>
+  </data>
+  <data name="RedoTip" xml:space="preserve">
+    <value>Gjør om (Ctrl+Y)</value>
+  </data>
 </root>
