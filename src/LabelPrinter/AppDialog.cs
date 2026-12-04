@@ -82,6 +82,13 @@ public class AppDialog : Form
         return b;
     }
 
+    /// <summary>The frame: a title bar in the content's colour, dark in dark mode.</summary>
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        WindowStyling.StyleFrame(this, Theme.Card);
+    }
+
     protected override void OnLoad(EventArgs e)
     {
         if (Owner is null) StartPosition = FormStartPosition.CenterScreen;

@@ -165,18 +165,6 @@ public sealed class Icons
         return bmp;
     }
 
-    /// <summary>A small filled circle in the given colour, for the printer status.</summary>
-    public Bitmap Dot(Color color)
-    {
-        var bmp = new Bitmap(_size, _size);
-        using var g = Graphics.FromImage(bmp);
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        float d = _size * 0.55f;
-        using var brush = new SolidBrush(color);
-        g.FillEllipse(brush, (_size - d) / 2f, (_size - d) / 2f, d, d);
-        return bmp;
-    }
-
     /// <summary>The battery icon nearest a charge level in percent (0–100).</summary>
     public static IconGlyph Battery(int percent) => Math.Clamp(percent, 0, 100) switch
     {

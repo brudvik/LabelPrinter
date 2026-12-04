@@ -205,7 +205,9 @@ also sold by Clas Ohlson as BT-M110.
 Not made by or affiliated with Phomemo or Clas Ohlson.
 
 Printer firmware: {0}
-Settings: {1}</value>
+Settings: {1}
+
+Icons: Fluent UI System Icons © Microsoft (MIT licence).</value>
   </data>
   <data name="AboutFirmwareUnknown" xml:space="preserve">
     <value>unknown (the printer has not answered)</value>

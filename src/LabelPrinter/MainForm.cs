@@ -8,8 +8,10 @@ public sealed partial class MainForm : Form
     /// <summary>Debug builds: draws the window to files when asked to (see MainForm.Snapshots.cs).</summary>
     partial void StartSnapshots();
 
+#if DEBUG
     /// <summary>Set while debug snapshots run: closing then leaves the saved settings untouched.</summary>
     private bool _snapshotRun;
+#endif
 
     /// <summary>An entry in the code type list.</summary>
     private sealed record CodeChoice(CodeType Type, string Name)
@@ -210,8 +212,10 @@ public sealed partial class MainForm : Form
         _insertTarget = _text;
         Text = Strings.AppTitle;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(1180, 720);
-        MinimumSize = new Size(800, 500);
+        // At the screen's scaling (the saved size from last time replaces this, in ApplySettings).
+        float dpi = DeviceDpi / 96f;
+        ClientSize = new Size((int)(1180 * dpi), (int)(720 * dpi));
+        MinimumSize = new Size((int)(800 * dpi), (int)(500 * dpi));
         // Windows 11's typeface, grown with Windows' "Text size" setting (Accessibility) so larger text
         // reaches the whole window; sizes below that depend on text are measured from the font, not fixed.
         Font = Theme.UiFont();
@@ -1510,7 +1514,9 @@ public sealed partial class MainForm : Form
         };
         FormClosing += (_, e) =>
         {
+#if DEBUG
             if (_snapshotRun) { _statusTimer.Stop(); return; } // a debug snapshot run changes nothing
+#endif
             // A label that is not a file yet is kept as the session, so only files are asked about.
             if (!ReopenWindow && IsModified)
             {
@@ -1525,6 +1531,13 @@ public sealed partial class MainForm : Form
             _statusTimer.Stop();
             SaveSettings();
         };
+    }
+
+    /// <summary>The frame: a title bar in the bars' colour, so title, menu and toolbars read as one area.</summary>
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        WindowStyling.StyleFrame(this, Theme.Surface);
     }
 
     private void ApplySizeChoice()

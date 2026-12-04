@@ -62,6 +62,10 @@ public sealed partial class MainForm
                             _ => new PrinterState(PrinterPower.Unknown),
                         });
                         break;
+                    case "dwm": // what Windows reports about the frame (the title bar is not in DrawToBitmap's picture)
+                        File.WriteAllText(Path.ChangeExtension(file, ".txt"),
+                            $"dark={WindowStyling.DarkTitleBar(this)} captionSetResult=0x{WindowStyling.SetCaptionResult(this, Theme.Surface):X8} surface={Theme.Surface}");
+                        break;
                     case "settings": await CaptureDropDown(_printerSettingsButton!, file); break;
                     case "menu": await CaptureDropDown((ToolStripDropDownItem)MainMenuStrip!.Items[int.Parse(arg)], file); break;
                     default: OnSnapshotStep(parts[0], arg, file); break;

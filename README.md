@@ -16,6 +16,9 @@ including the one Clas Ohlson sells as *Etikettskriver Bluetooth BT-M110*. Norwe
 - Prints straight over USB or Bluetooth without any driver (the same commands the driver sends), or through a Windows printer
 - Bluetooth: find and pair the printer from the app (Windows asks for approval once), then print and see its status without a cable
 - Light, dark or as Windows is set, dialogs included; searchable lists (fonts shown in their own typeface)
+- A Windows 11 look: Fluent icons, Windows' accent colour, the text column as cards that fold away when not in use,
+  a preview with zoom (fit, actual size, Ctrl+wheel) and the label drawn as a die-cut label, a status pill
+- Follows Windows' text size setting (Accessibility → Text size): fields, cards and dialogs grow with the text
 - Live printer status over USB or Bluetooth: on/off, battery, labels loaded, lid open, firmware
 - Labels narrower than the 48 mm print head are placed where the cassette holds them
 
@@ -61,7 +64,17 @@ The driver test prints to a file, not to paper, and is skipped on PCs without th
 |---|---|
 | `src/LabelPrinter/` | The app (Windows Forms) |
 | `src/LabelPrinter/Resources/Strings*.resx` | UI text: `Strings.resx` English, `Strings.nb.resx` Norwegian |
+| `src/LabelPrinter/Resources/Fonts/` | Icon fonts: [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) © Microsoft, MIT licence (see the licence file there), cut down to the icons used |
+| `src/LabelPrinter/Theme.cs`, `ModernRenderer.cs` | Colours, fonts and text size for light/dark mode; how toolbars and menus are drawn |
+| `tools/subset-icons.py` | Rebuilds the icon fonts; to add an icon, add its name there |
 | `tests/LabelPrinter.Tests/` | xUnit tests |
+
+### Checking the look (debug builds)
+
+A debug build can draw its window and dialogs to PNG files, for checking light/dark mode and large text
+without anyone at the screen. Set `LABELPRINTER_SNAPSHOT_DIR` to a folder and `LABELPRINTER_SNAPSHOT_STEPS`
+to steps such as `main,expand,main2,preview,about`; `LABELPRINTER_TEXT_SCALE=1.5` tries 150 % text.
+The steps are listed in `MainForm.Snapshots.cs`. A snapshot run never changes the saved settings.
 
 To add a language, copy `Strings.nb.resx` to `Strings.<code>.resx`, translate the values,
 and add the language to `Localization.Languages`.

@@ -27,6 +27,17 @@ public sealed class ModernRenderer : ToolStripProfessionalRenderer
 
     private static bool IsAccent(ToolStripItem item) => Equals(item.Tag, AccentTag);
 
+    /// <summary>Menus and drop-down lists get Windows 11's rounded corners once they have a window.</summary>
+    protected override void Initialize(ToolStrip toolStrip)
+    {
+        base.Initialize(toolStrip);
+        if (toolStrip is ToolStripDropDown dropDown)
+        {
+            if (dropDown.IsHandleCreated) WindowStyling.RoundPopup(dropDown.Handle);
+            dropDown.HandleCreated += (_, _) => WindowStyling.RoundPopup(dropDown.Handle);
+        }
+    }
+
     /// <summary>
     /// Menu items get more height, like Windows 11 menus (about 32 px rows at 100 %). Called for every item
     /// added to a menu that uses this renderer, also items added later (recent files, list columns).

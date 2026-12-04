@@ -135,15 +135,20 @@ public static class Theme
     public static Font UiFont(float points = 9f, FontStyle style = FontStyle.Regular) =>
         new(FontFamily, points * TextScale, style);
 
-    /// <summary>The semibold face for headings, where installed (falls back to bold).</summary>
-    public static Font HeadingFont(float points = 10f)
+    /// <summary>The semibold face for headings, or null where none is installed (then bold is used).</summary>
+    private static readonly string? SemiboldFamily = PickSemibold();
+
+    private static string? PickSemibold()
     {
         string semibold = FontFamily == "Segoe UI Variable Text" ? "Segoe UI Variable Text Semibold" : "Segoe UI Semibold";
         using var fonts = new InstalledFontCollection();
-        return fonts.Families.Any(f => f.Name == semibold)
-            ? new Font(semibold, points * TextScale)
-            : new Font(FontFamily, points * TextScale, FontStyle.Bold);
+        return fonts.Families.Any(f => f.Name == semibold) ? semibold : null;
     }
+
+    /// <summary>The semibold face for headings, where installed (falls back to bold).</summary>
+    public static Font HeadingFont(float points = 10f) => SemiboldFamily is string family
+        ? new Font(family, points * TextScale)
+        : new Font(FontFamily, points * TextScale, FontStyle.Bold);
 
     // ---------- drawing helpers ----------
 
