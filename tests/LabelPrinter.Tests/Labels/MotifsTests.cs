@@ -44,6 +44,38 @@ public class MotifsTests
         content.Picture?.Dispose();
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_preview_draws_a_motif_smoothly_and_as_dark_as_it_prints(bool invert)
+    {
+        var content = new LabelDocument { Text = "", Picture = Motifs.PictureData("gift"), PictureDither = false, Invert = invert }
+            .ToContent(DateTime.Now);
+        using var printed = LabelRenderer.Render(40, 30, content);
+        using var preview = LabelRenderer.Render(40, 30, content, LabelRenderer.Dpi * 3, forPrinter: false);
+        content.Picture?.Dispose();
+
+        // Ink where the printer prints: black, or white on an inverted label.
+        double ink = Share(printed, v => invert ? v > 128 : v < 128);
+        double previewInk = Share(preview, v => invert ? v > 215 : v < 40);
+        double grey = Share(preview, v => v is >= 40 and <= 215);
+        Assert.InRange(previewInk, ink - 0.03, ink + 0.03);   // as dark (or light) as on paper
+        Assert.InRange(grey, 0.001, 0.05);                     // soft edges, not jagged steps
+    }
+
+    /// <summary>The share of pixels whose brightness (0–255) passes the test.</summary>
+    private static double Share(Bitmap bitmap, Func<int, bool> test)
+    {
+        int hits = 0;
+        for (int y = 0; y < bitmap.Height; y++)
+            for (int x = 0; x < bitmap.Width; x++)
+            {
+                var c = bitmap.GetPixel(x, y);
+                if (test((c.R + c.G + c.B) / 3)) hits++;
+            }
+        return (double)hits / (bitmap.Width * bitmap.Height);
+    }
+
     [Fact]
     public void An_unknown_motif_is_null()
     {

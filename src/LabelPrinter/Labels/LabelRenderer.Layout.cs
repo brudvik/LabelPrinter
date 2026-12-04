@@ -107,10 +107,18 @@ public static partial class LabelRenderer
 
     /// <summary>
     /// Draws the picture as printer dots in <paramref name="dots"/>, scaled by <paramref name="k"/> without
-    /// smoothing, so the preview shows exactly the dots that will print. Inverted labels get it inverted too.
+    /// smoothing, so the "show printer dots" preview shows exactly the dots that will print. Inverted labels get
+    /// it inverted too. With <paramref name="smooth"/> (the ordinary preview of a motif or logo) it is drawn
+    /// smoothly instead: the dots are a fifth of a millimetre, too small to see on paper, so the printed motif
+    /// looks smooth, while the dots enlarged on screen would look jagged. Photos keep their dither pattern.
     /// </summary>
-    private static void DrawPicture(Graphics g, Image picture, Rectangle dots, float k, bool dither, bool invert)
+    private static void DrawPicture(Graphics g, Image picture, Rectangle dots, float k, bool dither, bool invert, bool smooth = false)
     {
+        if (smooth)
+        {
+            DrawSmoothPicture(g, picture, dots, k, invert);
+            return;
+        }
         // Renders can run at the same time (preview and a print in the background); GDI+ images are not
         // safe to share between threads, so the cached picture is used under a lock.
         lock (PictureLock)
@@ -138,6 +146,31 @@ public static partial class LabelRenderer
             g.InterpolationMode = interpolation;
             g.PixelOffsetMode = offset;
         }
+    }
+
+    /// <summary>The picture in grey tones, scaled with high-quality smoothing (see <see cref="DrawPicture"/>).</summary>
+    private static void DrawSmoothPicture(Graphics g, Image picture, Rectangle dots, float k, bool invert)
+    {
+        // Luminance to grey, with the contrast raised: the printer turns dark grey into black and light grey
+        // into white, so the motif's dark grey shows black, as on paper, and only the edges stay soft.
+        // Then inverted for an inverted label.
+        const float contrast = 1.4f;
+        float s = invert ? -contrast : contrast, o = invert ? 0.5f + contrast / 2 : 0.5f - contrast / 2;
+        float[][] grey =
+        [
+            [0.299f * s, 0.299f * s, 0.299f * s, 0, 0], [0.587f * s, 0.587f * s, 0.587f * s, 0, 0],
+            [0.114f * s, 0.114f * s, 0.114f * s, 0, 0], [0, 0, 0, 1, 0], [o, o, o, 0, 1],
+        ];
+        using var attributes = new ImageAttributes();
+        attributes.SetColorMatrix(new ColorMatrix(grey));
+        attributes.SetWrapMode(WrapMode.TileFlipXY); // no grey fringe from outside the picture at its edges
+        var target = new RectangleF(dots.Left * k, dots.Top * k, dots.Width * k, dots.Height * k);
+        var interpolation = g.InterpolationMode;
+        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+        lock (picture)
+            g.DrawImage(picture, [target.Location, new PointF(target.Right, target.Top), new PointF(target.Left, target.Bottom)],
+                new RectangleF(0, 0, picture.Width, picture.Height), GraphicsUnit.Pixel, attributes);
+        g.InterpolationMode = interpolation;
     }
 
     /// <summary>

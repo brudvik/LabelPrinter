@@ -88,7 +88,7 @@ public static partial class LabelRenderer
                 var (pictureDots, textDots) = LayoutPicture(c.Picture.Size, areaDots, !string.IsNullOrWhiteSpace(c.Text));
                 if (!pictureDots.IsEmpty)
                 {
-                    DrawPicture(g, c.Picture, pictureDots, k, c.Dither, c.Invert);
+                    DrawPicture(g, c.Picture, pictureDots, k, c.Dither, c.Invert, smooth: !forPrinter && !c.Dither);
                     area = new RectangleF(textDots.X * k, textDots.Y * k, textDots.Width * k, textDots.Height * k);
                 }
             }
