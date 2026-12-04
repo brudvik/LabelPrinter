@@ -1057,4 +1057,158 @@ Attic, left side</value>
   <data name="WifiTip" xml:space="preserve">
     <value>Guests scan the code with the phone camera to join, no typing.</value>
   </data>
+  <data name="TplCatHolidays" xml:space="preserve">
+    <value>Holidays and parties</value>
+  </data>
+  <data name="TplGiftBlank" xml:space="preserve">
+    <value>Gift tag to/from</value>
+  </data>
+  <data name="TplGiftBlankDesc" xml:space="preserve">
+    <value>Lines to write on by hand: print a stack and fill them in as you wrap.</value>
+  </data>
+  <data name="TplGiftBlankText" xml:space="preserve">
+    <value>To: __________
+From: ________</value>
+  </data>
+  <data name="TplGiftList" xml:space="preserve">
+    <value>Gift tags from a list</value>
+  </data>
+  <data name="TplGiftListDesc" xml:space="preserve">
+    <value>One tag per gift: open a list (CSV) with the columns to and from in the List card.</value>
+  </data>
+  <data name="TplGiftListText" xml:space="preserve">
+    <value>To {to}
+From {from}</value>
+  </data>
+  <data name="TplChristmas" xml:space="preserve">
+    <value>Merry Christmas</value>
+  </data>
+  <data name="TplChristmasDesc" xml:space="preserve">
+    <value>A Christmas greeting with a tree, for gifts and cards.</value>
+  </data>
+  <data name="TplChristmasText" xml:space="preserve">
+    <value>Merry Christmas
+from Jane and John</value>
+  </data>
+  <data name="TplAdvent" xml:space="preserve">
+    <value>Advent calendar 1–24</value>
+  </data>
+  <data name="TplAdventDesc" xml:space="preserve">
+    <value>One number per day: set Copies to 24 and the labels are numbered 1 to 24.</value>
+  </data>
+  <data name="TplBaking" xml:space="preserve">
+    <value>Christmas baking</value>
+  </data>
+  <data name="TplBakingDesc" xml:space="preserve">
+    <value>For tins and bags, with the day it was baked.</value>
+  </data>
+  <data name="TplBakingText" xml:space="preserve">
+    <value>Gingerbread
+Baked {date}</value>
+  </data>
+  <data name="TplNewYear" xml:space="preserve">
+    <value>New year</value>
+  </data>
+  <data name="TplNewYearDesc" xml:space="preserve">
+    <value>For the new year's party: glasses, gifts and place cards.</value>
+  </data>
+  <data name="TplNewYearText" xml:space="preserve">
+    <value>Happy
+new year!</value>
+  </data>
+  <data name="TplValentine" xml:space="preserve">
+    <value>Valentine's day</value>
+  </data>
+  <data name="TplValentineDesc" xml:space="preserve">
+    <value>A heart for someone you love, on 14 February or any day.</value>
+  </data>
+  <data name="TplValentineText" xml:space="preserve">
+    <value>With love</value>
+  </data>
+  <data name="TplEasterEgg" xml:space="preserve">
+    <value>Easter egg</value>
+  </data>
+  <data name="TplEasterEggDesc" xml:space="preserve">
+    <value>Whose Easter egg it is, with a rabbit.</value>
+  </data>
+  <data name="TplEasterEggText" xml:space="preserve">
+    <value>Easter egg for
+Oliver</value>
+  </data>
+  <data name="TplEaster" xml:space="preserve">
+    <value>Happy Easter</value>
+  </data>
+  <data name="TplEasterDesc" xml:space="preserve">
+    <value>An Easter greeting with a chick.</value>
+  </data>
+  <data name="TplEasterText" xml:space="preserve">
+    <value>Happy
+Easter!</value>
+  </data>
+  <data name="TplNationalDayDesc" xml:space="preserve">
+    <value>For 17 May: flags, cakes and the children's parade.</value>
+  </data>
+  <data name="TplHalloween" xml:space="preserve">
+    <value>Halloween</value>
+  </data>
+  <data name="TplHalloweenDesc" xml:space="preserve">
+    <value>For sweet bags and the door, with a pumpkin.</value>
+  </data>
+  <data name="TplHalloweenText" xml:space="preserve">
+    <value>Trick
+or treat!</value>
+  </data>
+  <data name="TplThanksgivingDesc" xml:space="preserve">
+    <value>For the Thanksgiving table and dishes, with a turkey.</value>
+  </data>
+  <data name="TplBirthday" xml:space="preserve">
+    <value>Birthday</value>
+  </data>
+  <data name="TplBirthdayDesc" xml:space="preserve">
+    <value>For presents and cakes, with a birthday cake.</value>
+  </data>
+  <data name="TplBirthdayText" xml:space="preserve">
+    <value>Happy birthday,
+Oliver!</value>
+  </data>
+  <data name="TplPlaceCard" xml:space="preserve">
+    <value>Place card</value>
+  </data>
+  <data name="TplPlaceCardDesc" xml:space="preserve">
+    <value>One per guest: change the name, or write {name} and open a list with a name column for all of them at once.</value>
+  </data>
+  <data name="TplPlaceCardText" xml:space="preserve">
+    <value>Jane Smith</value>
+  </data>
+  <data name="TplWedding" xml:space="preserve">
+    <value>Wedding</value>
+  </data>
+  <data name="TplWeddingDesc" xml:space="preserve">
+    <value>The couple's names and the day, with rings.</value>
+  </data>
+  <data name="TplWeddingText" xml:space="preserve">
+    <value>Jane &amp; John
+{date:d MMMM yyyy}</value>
+  </data>
+  <data name="TplConfirmation" xml:space="preserve">
+    <value>Confirmation</value>
+  </data>
+  <data name="TplConfirmationDesc" xml:space="preserve">
+    <value>For gifts and the table, with a dove.</value>
+  </data>
+  <data name="TplConfirmationText" xml:space="preserve">
+    <value>Congratulations
+on your confirmation,
+Oliver!</value>
+  </data>
+  <data name="TplChristening" xml:space="preserve">
+    <value>Christening</value>
+  </data>
+  <data name="TplChristeningDesc" xml:space="preserve">
+    <value>For the christening, with a teddy bear.</value>
+  </data>
+  <data name="TplChristeningText" xml:space="preserve">
+    <value>Welcome,
+little Emma!</value>
+  </data>
 </root>

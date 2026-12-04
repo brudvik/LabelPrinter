@@ -55,7 +55,7 @@ public sealed partial class TemplateDialog : AppDialog
         _groups.Margin = new Padding(0, 0, S(12), 0);
         _groups.ItemHeight = Font.Height + S(14);
         // "All" is the None group (only the blank label has it, and it is offered in every group anyway).
-        _groups.Items.AddRange([TemplateCategory.None, TemplateCategory.Home, TemplateCategory.Kitchen, TemplateCategory.Office,
+        _groups.Items.AddRange([TemplateCategory.None, TemplateCategory.Holidays, TemplateCategory.Home, TemplateCategory.Kitchen, TemplateCategory.Office,
             TemplateCategory.Storage, TemplateCategory.Shop, TemplateCategory.Mine]);
         _groups.DrawItem += DrawGroup;
         layout.Controls.Add(_groups, 0, 1);
@@ -122,7 +122,9 @@ public sealed partial class TemplateDialog : AppDialog
     /// <summary>Shows the templates of the chosen group that match the search.</summary>
     private void Refill()
     {
-        var shown = TemplateLibrary.Filter(_all, Group, _search.Text);
+        // The coming holiday's templates first (gift tags in December, Easter eggs in March …).
+        var shown = TemplateLibrary.SortForSeason(TemplateLibrary.Filter(_all, Group, _search.Text), _now,
+            byDate: Group == TemplateCategory.Holidays);
         _grid.EmptyText = Group == TemplateCategory.Mine && string.IsNullOrWhiteSpace(_search.Text)
             ? Strings.TplNoneMine : Strings.TplNoMatches;
         _grid.SetItems(shown);

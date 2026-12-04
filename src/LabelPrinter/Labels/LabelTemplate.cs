@@ -5,6 +5,9 @@ public enum TemplateCategory
 {
     /// <summary>The blank label: not in a group, always first.</summary>
     None,
+
+    /// <summary>Christmas, Easter, birthdays, weddings …: sorted with the coming holiday first.</summary>
+    Holidays,
     Home,
     Kitchen,
     Office,
@@ -37,6 +40,9 @@ public sealed record LabelTemplate(
     LabelDocument? Document,
     string? FilePath = null)
 {
+    /// <summary>The holiday a template is for, if it has a date (a birthday template has none).</summary>
+    public Holiday? Holiday { get; init; }
+
     /// <summary>True for a template the user saved (and can delete).</summary>
     public bool IsUser => FilePath is not null;
 
@@ -55,6 +61,7 @@ public sealed record LabelTemplate(
     /// <summary>The group's name in the app's language.</summary>
     public static string CategoryName(TemplateCategory category) => category switch
     {
+        TemplateCategory.Holidays => Strings.TplCatHolidays,
         TemplateCategory.Home => Strings.TplCatHome,
         TemplateCategory.Kitchen => Strings.TplCatKitchen,
         TemplateCategory.Office => Strings.TplCatOffice,

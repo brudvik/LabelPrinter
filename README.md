@@ -6,8 +6,12 @@ including the one Clas Ohlson sells as *Etikettskriver Bluetooth BT-M110*. Norwe
 - Templates for every new label (Ctrl+N): address, Wi-Fi QR code, freezer and jar labels, binder, numbered
   asset tags, shelf and box labels, price labels and barcodes, a label from a list – in Norwegian or English
   with the app; save any label as a template of your own (File → Save as template)
+- Holiday and party templates with motifs: gift tags (to/from, or from a list), Christmas, advent calendar
+  1–24, Christmas baking, new year, Valentine's day, Easter, 17 May (Norwegian), Halloween, Thanksgiving
+  (English), birthday, place cards, wedding, confirmation and christening; the coming holiday's come first
 - Text labels with any installed font, automatic sizing, alignment, border, rotation and inversion
-- QR codes, Code 128 and EAN-13 barcodes, sized to whole printer dots so they scan
+- QR codes, Code 128 and EAN-13 barcodes, sized to whole printer dots so they scan; Wi-Fi QR codes filled
+  in as a form (network name, password, security) that guests scan to join
 - Variables: `{date}`, `{date+14}`, `{date:MMMM yyyy}`, `{time}`, and `{counter}` that numbers each copy
 - Print from a CSV list (Excel, Sheets, plain text): one label per row, columns as variables like `{name}`
 - 32 motifs for gift tags and holiday labels (gift, Christmas tree, star, heart, pumpkin, rabbit, cake …)

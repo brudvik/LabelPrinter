@@ -55,6 +55,26 @@ public sealed partial class TemplateLibrary
                 || LabelTemplate.CategoryName(t.Category).Contains(w, StringComparison.CurrentCultureIgnoreCase)))];
     }
 
+    /// <summary>
+    /// The coming holiday first: the blank label stays first, then the templates of holidays that are near
+    /// (<see cref="Holidays.InSeason"/>), soonest first, then the everyday templates in their usual order, and
+    /// last the other holiday and party templates (Easter eggs do not belong at the top in December). With
+    /// <paramref name="byDate"/> (the Holidays group) every dated template is ordered by its next day,
+    /// before the ones without a date (birthdays, weddings).
+    /// </summary>
+    public static IReadOnlyList<LabelTemplate> SortForSeason(IEnumerable<LabelTemplate> templates, DateTime today, bool byDate = false) =>
+        [.. templates.Select((t, index) => (t, index)).OrderBy(x => x.t.IsBlank ? 0 : 1)
+            .ThenBy(x => SeasonRank(x.t, today, byDate))
+            .ThenBy(x => x.t.Holiday is Holiday h && (byDate || Holidays.InSeason(h, today)) ? Holidays.DaysUntil(h, today) : 0)
+            .ThenBy(x => x.index)
+            .Select(x => x.t)];
+
+    /// <summary>0: a holiday in season (or any dated one, by date); 1: everyday templates; 2: other holiday templates.</summary>
+    private static int SeasonRank(LabelTemplate template, DateTime today, bool byDate) =>
+        template.Holiday is Holiday h && (byDate || Holidays.InSeason(h, today)) ? 0
+        : template.Category == TemplateCategory.Holidays && !byDate ? 2
+        : 1;
+
     /// <summary>Why a name cannot be used for a template, or null if it can.</summary>
     public static string? ProblemWithName(string? name)
     {

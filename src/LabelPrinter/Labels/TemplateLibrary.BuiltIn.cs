@@ -11,7 +11,7 @@ public sealed partial class TemplateLibrary
     /// <summary>A valid EAN-13 (the check digit is right), for the product barcode template.</summary>
     private const string SampleEan = "5901234123457";
 
-    /// <summary>The blank label, then the built-in templates, by group.</summary>
+    /// <summary>The blank label, then the built-in templates, by group (holidays first; see TemplateLibrary.Holidays.cs).</summary>
     public static IReadOnlyList<LabelTemplate> BuiltIn()
     {
         // Starting point for each: the defaults of a new label (Arial, bold, as large as fits, centred).
@@ -19,6 +19,8 @@ public sealed partial class TemplateLibrary
         return
         [
             new("builtin:blank", Strings.TplBlank, TemplateCategory.None, Strings.TplBlankDesc, null),
+
+            .. HolidayTemplates(),
 
             new("builtin:address", Strings.TplAddress, TemplateCategory.Home, Strings.TplAddressDesc,
                 label with { Text = Lines(Strings.TplAddressText), Bold = false, HAlign = 0 }),

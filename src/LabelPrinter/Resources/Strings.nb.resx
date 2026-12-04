@@ -1057,4 +1057,159 @@ kr 49,90</value>
   <data name="WifiTip" xml:space="preserve">
     <value>Gjester skanner koden med mobilkameraet og kobler til uten å skrive.</value>
   </data>
+  <data name="TplCatHolidays" xml:space="preserve">
+    <value>Høytider og fest</value>
+  </data>
+  <data name="TplGiftBlank" xml:space="preserve">
+    <value>Gavelapp til/fra</value>
+  </data>
+  <data name="TplGiftBlankDesc" xml:space="preserve">
+    <value>Linjer å skrive på for hånd: skriv ut en bunke og fyll inn mens du pakker.</value>
+  </data>
+  <data name="TplGiftBlankText" xml:space="preserve">
+    <value>Til: __________
+Fra: __________</value>
+  </data>
+  <data name="TplGiftList" xml:space="preserve">
+    <value>Gavelapper fra liste</value>
+  </data>
+  <data name="TplGiftListDesc" xml:space="preserve">
+    <value>Én lapp per gave: åpne en liste (CSV) med kolonnene til og fra i Liste-kortet.</value>
+  </data>
+  <data name="TplGiftListText" xml:space="preserve">
+    <value>Til {til}
+Fra {fra}</value>
+  </data>
+  <data name="TplChristmas" xml:space="preserve">
+    <value>God jul</value>
+  </data>
+  <data name="TplChristmasDesc" xml:space="preserve">
+    <value>En julehilsen med juletre, til gaver og kort.</value>
+  </data>
+  <data name="TplChristmasText" xml:space="preserve">
+    <value>God jul
+fra Kari og Ola</value>
+  </data>
+  <data name="TplAdvent" xml:space="preserve">
+    <value>Adventskalender 1–24</value>
+  </data>
+  <data name="TplAdventDesc" xml:space="preserve">
+    <value>Ett tall per dag: sett Antall til 24, så nummereres lappene fra 1 til 24.</value>
+  </data>
+  <data name="TplBaking" xml:space="preserve">
+    <value>Julekaker</value>
+  </data>
+  <data name="TplBakingDesc" xml:space="preserve">
+    <value>Til bokser og poser, med dagen kakene ble bakt.</value>
+  </data>
+  <data name="TplBakingText" xml:space="preserve">
+    <value>Pepperkaker
+Bakt {date}</value>
+  </data>
+  <data name="TplNewYear" xml:space="preserve">
+    <value>Nyttår</value>
+  </data>
+  <data name="TplNewYearDesc" xml:space="preserve">
+    <value>Til nyttårsfesten: glass, gaver og bordkort.</value>
+  </data>
+  <data name="TplNewYearText" xml:space="preserve">
+    <value>Godt
+nytt år!</value>
+  </data>
+  <data name="TplValentine" xml:space="preserve">
+    <value>Valentinsdag</value>
+  </data>
+  <data name="TplValentineDesc" xml:space="preserve">
+    <value>Et hjerte til en du er glad i, 14. februar eller en hvilken som helst dag.</value>
+  </data>
+  <data name="TplValentineText" xml:space="preserve">
+    <value>Til deg,
+med kjærlighet</value>
+  </data>
+  <data name="TplEasterEgg" xml:space="preserve">
+    <value>Påskeegg</value>
+  </data>
+  <data name="TplEasterEggDesc" xml:space="preserve">
+    <value>Hvem påskeegget er til, med en kanin.</value>
+  </data>
+  <data name="TplEasterEggText" xml:space="preserve">
+    <value>Påskeegg til
+Ola</value>
+  </data>
+  <data name="TplEaster" xml:space="preserve">
+    <value>God påske</value>
+  </data>
+  <data name="TplEasterDesc" xml:space="preserve">
+    <value>En påskehilsen med kylling.</value>
+  </data>
+  <data name="TplEasterText" xml:space="preserve">
+    <value>God
+påske!</value>
+  </data>
+  <data name="TplNationalDayDesc" xml:space="preserve">
+    <value>Til 17. mai: flagg, kaker og barnetoget.</value>
+  </data>
+  <data name="TplHalloween" xml:space="preserve">
+    <value>Halloween</value>
+  </data>
+  <data name="TplHalloweenDesc" xml:space="preserve">
+    <value>Til godteposer og døra, med gresskar.</value>
+  </data>
+  <data name="TplHalloweenText" xml:space="preserve">
+    <value>Knask
+eller knep!</value>
+  </data>
+  <data name="TplThanksgivingDesc" xml:space="preserve">
+    <value>For the Thanksgiving table and dishes, with a turkey.</value>
+  </data>
+  <data name="TplBirthday" xml:space="preserve">
+    <value>Bursdag</value>
+  </data>
+  <data name="TplBirthdayDesc" xml:space="preserve">
+    <value>Til gaver og kaker, med bursdagskake.</value>
+  </data>
+  <data name="TplBirthdayText" xml:space="preserve">
+    <value>Gratulerer med
+dagen, Ola!</value>
+  </data>
+  <data name="TplPlaceCard" xml:space="preserve">
+    <value>Bordkort</value>
+  </data>
+  <data name="TplPlaceCardDesc" xml:space="preserve">
+    <value>Én per gjest: bytt navnet, eller skriv {navn} og åpne en liste med kolonnen navn for alle på én gang.</value>
+  </data>
+  <data name="TplPlaceCardText" xml:space="preserve">
+    <value>Kari Nordmann</value>
+  </data>
+  <data name="TplWedding" xml:space="preserve">
+    <value>Bryllup</value>
+  </data>
+  <data name="TplWeddingDesc" xml:space="preserve">
+    <value>Brudeparets navn og dagen, med ringer.</value>
+  </data>
+  <data name="TplWeddingText" xml:space="preserve">
+    <value>Kari &amp; Ola
+{date:d. MMMM yyyy}</value>
+  </data>
+  <data name="TplConfirmation" xml:space="preserve">
+    <value>Konfirmasjon</value>
+  </data>
+  <data name="TplConfirmationDesc" xml:space="preserve">
+    <value>Til gaver og bordet, med en due.</value>
+  </data>
+  <data name="TplConfirmationText" xml:space="preserve">
+    <value>Gratulerer med
+konfirmasjonen,
+Ola!</value>
+  </data>
+  <data name="TplChristening" xml:space="preserve">
+    <value>Dåp</value>
+  </data>
+  <data name="TplChristeningDesc" xml:space="preserve">
+    <value>Til dåpsdagen, med en teddybjørn.</value>
+  </data>
+  <data name="TplChristeningText" xml:space="preserve">
+    <value>Velkommen,
+lille Emma!</value>
+  </data>
 </root>
