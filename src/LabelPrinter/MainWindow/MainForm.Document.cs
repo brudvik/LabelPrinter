@@ -33,6 +33,8 @@ public sealed partial class MainForm
             Invert = _invert.Checked,
             CounterNext = (int)_counterStart.Value,
             DataFile = _dataFile,
+            DataRows = _dataFile is null || string.IsNullOrWhiteSpace(_dataRowsBox.Text) ? null : _dataRowsBox.Text.Trim(),
+            CopiesColumn = _dataFile is null ? null : _copiesColumn,
         };
         var text = (basis.Nth<TextElement>(_editing.Text) ?? new TextElement()) with
         {
@@ -73,6 +75,7 @@ public sealed partial class MainForm
             _invert.Checked = d.Invert;
             _counterStart.Value = Clamp(d.CounterNext, _counterStart);
             SetDataFile(LabelDocument.ResolveDataFile(d.DataFile, labelPath));
+            SetDataPicks(d.DataRows, d.CopiesColumn);
             warning = FillCards(d);
         }
         finally

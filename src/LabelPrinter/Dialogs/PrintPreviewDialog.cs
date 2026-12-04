@@ -110,7 +110,7 @@ public sealed class PrintPreviewDialog : AppDialog
         private string Caption(int index)
         {
             var parts = new List<string> { (index + 1).ToString() };
-            if (_run.FromList) parts.Add(string.Format(Strings.PreviewRow, index / _run.Copies + 1));
+            if (_run.ListRows is { } rows) parts.Add(string.Format(Strings.PreviewRow, rows[index] + 1));
             if (_run.UsesCounter) parts.Add(string.Format(Strings.PreviewCounter, _run.FirstCounter + index));
             return string.Join(" · ", parts);
         }

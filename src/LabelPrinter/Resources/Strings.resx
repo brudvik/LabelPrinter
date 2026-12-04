@@ -1513,4 +1513,25 @@ little Emma!</value>
   <data name="LayerUnlock" xml:space="preserve">
     <value>Unlock</value>
   </data>
+  <data name="DataNothingToPrint" xml:space="preserve">
+    <value>No labels to print: check the rows chosen and the copies column in the list.</value>
+  </data>
+  <data name="DataRows" xml:space="preserve">
+    <value>Rows to print</value>
+  </data>
+  <data name="DataRowsAll" xml:space="preserve">
+    <value>All rows (or e.g. 1-5, 8)</value>
+  </data>
+  <data name="DataCopiesFrom" xml:space="preserve">
+    <value>Copies of each row</value>
+  </data>
+  <data name="DataCopiesSame" xml:space="preserve">
+    <value>The same for all (Copies)</value>
+  </data>
+  <data name="DataRowsInvalid" xml:space="preserve">
+    <value>Write row numbers from 1 to {0}, e.g. 1-5, 8</value>
+  </data>
+  <data name="DataPlan" xml:space="preserve">
+    <value>{0} labels from {1} rows</value>
+  </data>
 </root>

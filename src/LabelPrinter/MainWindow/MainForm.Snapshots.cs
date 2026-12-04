@@ -38,7 +38,9 @@ public sealed partial class MainForm
                     case var m when m.StartsWith("main"): SaveWindow(file); break;
                     case var m when m.StartsWith("status"): SaveStatusBar(file); break; // status, status2 … // main, main2 … (the window at that point)
                     case "wait": await Task.Delay(int.Parse(arg)); break;
-                    case "list": SetDataFile(arg); break;
+                    case "list": SetDataFile(arg); SetDataPicks(null, _data is { } d0 ? ListPicks.GuessCopiesColumn(d0.Columns) : null); break;
+                    case "rows": _dataRowsBox.Text = arg; break;
+                    case "showlist": for (Control? c = _dataCard!.Parent; c is not null; c = c.Parent) if (c is ScrollableControl { AutoScroll: true } sc) { sc.ScrollControlIntoView(_dataCard); break; } break;
                     case "picture": SetPicture(Convert.ToBase64String(ImageDithering.ForLabel(arg))); break;
                     case "text": _text.Text = arg.Replace("\\n", Environment.NewLine); break;
                     case "copies": _copies.Value = int.Parse(arg); break;

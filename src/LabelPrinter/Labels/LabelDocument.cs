@@ -62,6 +62,14 @@ public sealed partial record LabelDocument
     /// </summary>
     public string? DataFile { get; init; }
 
+    /// <summary>The list rows to print, as written ("1-5, 8"); null or blank for every row.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DataRows { get; init; }
+
+    /// <summary>The list column that says how many of each row to print; null: the copies field, the same for all.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CopiesColumn { get; init; }
+
     private static readonly JsonSerializerOptions Json = new()
     {
         WriteIndented = true,

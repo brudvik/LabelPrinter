@@ -7,15 +7,16 @@ namespace LabelPrinter;
 /// <param name="WidthMm">Label width.</param>
 /// <param name="HeightMm">Label height.</param>
 /// <param name="Scenes">One per label in print order, or a single one repeated.</param>
-/// <param name="Total">How many labels print: list rows × copies.</param>
-/// <param name="Copies">Copies of each row.</param>
-/// <param name="Rows">List rows, or 1 without a list.</param>
+/// <param name="Total">How many labels print: the copies of every chosen list row.</param>
+/// <param name="ListRows">The list row (0-based) each label comes from, in print order; null without a list.</param>
 /// <param name="FirstCounter">The {counter} of the first label.</param>
 /// <param name="UsesCounter">Whether the label shows {counter}.</param>
-/// <param name="FromList">Whether the labels come from a list.</param>
 public sealed record PrintRun(float WidthMm, float HeightMm, IReadOnlyList<LabelScene> Scenes, int Total,
-    int Copies, int Rows, int FirstCounter, bool UsesCounter, bool FromList)
+    IReadOnlyList<int>? ListRows, int FirstCounter, bool UsesCounter)
 {
+    /// <summary>Whether the labels come from a list.</summary>
+    public bool FromList => ListRows is not null;
+
     /// <summary>Label <paramref name="index"/> (0-based) as it will print.</summary>
     public LabelScene SceneAt(int index) => Scenes[Scenes.Count == 1 ? 0 : index];
 

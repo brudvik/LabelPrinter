@@ -108,16 +108,16 @@ public sealed partial class MainForm
     private PrintRun BuildRun()
     {
         int copies = (int)_copies.Value;
-        var rows = _data?.Rows ?? [null!];
-        int total = rows.Count * copies;
         var now = DateTime.Now;
         int first = (int)_counterStart.Value;
         var document = CurrentDocument();
-        IReadOnlyList<LabelScene> scenes = _data is not null || UsesCounter
-            ? Enumerable.Range(0, total).Select(i => document.ToScene(now, first + i, rows[i / copies], out _)).ToList()
+        // From a list: the chosen rows, each as many times as its copies (the field, or its copies column).
+        List<int>? plan = _data is { } data ? ListPicks.Plan(data.Rows, PickedRows(), CopiesColumn, copies) : null;
+        int total = plan?.Count ?? copies;
+        IReadOnlyList<LabelScene> scenes = plan is not null || UsesCounter
+            ? Enumerable.Range(0, total).Select(i => document.ToScene(now, first + i, plan is null ? null! : _data!.Rows[plan[i]], out _)).ToList()
             : [CurrentScene(out _)]; // every copy the same: one label repeated
-        return new PrintRun((float)_widthMm.Value, (float)_heightMm.Value, scenes, total, copies, rows.Count, first,
-            UsesCounter, _data is not null);
+        return new PrintRun((float)_widthMm.Value, (float)_heightMm.Value, scenes, total, plan, first, UsesCounter);
     }
 
     private async Task PrintLabels()
@@ -140,17 +140,26 @@ public sealed partial class MainForm
 
         var run = BuildRun();
         int total = run.Total;
+        if (total == 0)
+        {
+            // Chosen rows that cannot be read, or a copies column of noughts: nothing would print.
+            MessageDialog.Warning(this, Strings.DataNothingToPrint, Strings.DataHeader);
+            return;
+        }
 
         // A code that cannot be drawn would silently be left out: say so first (the first row it happens in).
         string? problem = _codeProblemText;
         if (_data is not null)
         {
             problem = null;
-            for (int r = 0; r < run.Rows && problem is null; r++)
+            // Each row once: the first label made from it.
+            var checkedRows = new HashSet<int>();
+            for (int i = 0; i < run.Total && problem is null; i++)
             {
-                foreach (var code in run.SceneAt(r * run.Copies).Items.OfType<SceneCode>())
+                if (!checkedRows.Add(run.ListRows![i])) continue;
+                foreach (var code in run.SceneAt(i).Items.OfType<SceneCode>())
                     if (problem is null && BarcodeEncoder.Encode(code.CodeType, code.Data).Error is string error)
-                        problem = string.Format(Strings.DataRowProblem, r + 1, error);
+                        problem = string.Format(Strings.DataRowProblem, run.ListRows[i] + 1, error);
             }
         }
         if (problem is not null

@@ -37,6 +37,8 @@ public sealed partial class MainForm
         _dataInfo.ForeColor = Theme.TextSecondary;
         _dataInfo.Margin = new Padding(0, Px(8), 0, 0);
         section.Controls.Add(_dataInfo);
+        section.Controls.Add(BuildDataPicks());
+        _copies.ValueChanged += (_, _) => UpdateDataPicks(); // the count of labels changes with it
         ModernButton Arrow(IconGlyph glyph, string tip, int step)
         {
             var b = new ModernButton { Image = _icons.Glyph(glyph), Margin = Padding.Empty, AccessibleName = tip };
@@ -66,8 +68,10 @@ public sealed partial class MainForm
             Filter = Strings.DataFilter,
             InitialDirectory = folder is not null && Directory.Exists(folder) ? folder : SuggestedFolder(),
         };
-        if (dlg.ShowDialog(this) == DialogResult.OK)
-            SetDataFile(dlg.FileName, showErrors: true);
+        if (dlg.ShowDialog(this) != DialogResult.OK) return;
+        SetDataFile(dlg.FileName, showErrors: true);
+        // A new list: every row, and the copies from a column named for them, if it has one.
+        SetDataPicks(null, _data is { } d ? ListPicks.GuessCopiesColumn(d.Columns) : null);
     }
 
     /// <summary>
@@ -122,6 +126,7 @@ public sealed partial class MainForm
         };
         if (_data is { Rows.Count: > 0 } data)
             _dataRowLabel.Text = string.Format(Strings.DataRow, _dataRow + 1, data.Rows.Count);
+        UpdateDataPicks();
         UpdateCards();
         UpdatePreviewBar();
     }
