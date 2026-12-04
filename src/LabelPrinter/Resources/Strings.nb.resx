@@ -1574,4 +1574,28 @@ lille Emma!</value>
   <data name="CropApply" xml:space="preserve">
     <value>Beskjær</value>
   </data>
+  <data name="RecoveredSession" xml:space="preserve">
+    <value>Appen ble ikke avsluttet ordentlig sist; etikettene dine er tilbake slik de var like før.</value>
+  </data>
+  <data name="MenuExportPng" xml:space="preserve">
+    <value>Eksporter som PNG-bilde…</value>
+  </data>
+  <data name="MenuExportPdf" xml:space="preserve">
+    <value>Eksporter som PDF…</value>
+  </data>
+  <data name="ExportPngFilter" xml:space="preserve">
+    <value>PNG-bilde (*.png)|*.png</value>
+  </data>
+  <data name="ExportPdfFilter" xml:space="preserve">
+    <value>PDF-dokument (*.pdf)|*.pdf</value>
+  </data>
+  <data name="Exported" xml:space="preserve">
+    <value>Eksporterte {0}</value>
+  </data>
+  <data name="ExportedPages" xml:space="preserve">
+    <value>Eksporterte {0} ({1} etiketter)</value>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>Kunne ikke eksportere</value>
+  </data>
 </root>

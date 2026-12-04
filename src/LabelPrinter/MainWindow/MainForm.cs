@@ -107,6 +107,7 @@ public sealed partial class MainForm : Form
         ApplySizeChoice();
         UpdateTitle();
         StartSnapshots();
+        StartAutosave();
     }
 
     private Size IconSize => new(_iconPx, _iconPx);

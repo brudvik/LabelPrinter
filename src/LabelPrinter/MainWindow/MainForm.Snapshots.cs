@@ -49,6 +49,7 @@ public sealed partial class MainForm
                     case "about": await CaptureDialog(file, ShowAbout); break;
                     case "crop": await CaptureDialog(file, () => { using var d = new CropDialog(_picture!); d.ShowDialog(this); }); break;
                     case "nobg": EditPicture(PictureEdits.RemoveBackground); break;
+                    case "pdf": { var run = BuildRun(); LabelExport.SavePdf(arg, run.Total, run.Render, run.WidthMm, run.HeightMm); break; } // pdf=<path>
                     case "bright": _pictureBrightness.Value = int.Parse(arg); break;
                     case "templatedir": _templates = new TemplateLibrary(arg); break; // keeps test templates out of the user's own
                     case "savetemplate": _templates.Save(arg, CurrentDocument()); break;

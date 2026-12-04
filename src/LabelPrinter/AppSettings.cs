@@ -37,6 +37,9 @@ public sealed class AppSettings
     /// <summary>Which of <see cref="Tabs"/> was shown, from 0.</summary>
     public int ActiveTab { get; set; }
 
+    /// <summary>Set while the app runs, cleared when it closes: still set at a start, the last run stopped without closing.</summary>
+    public bool Running { get; set; }
+
     /// <summary>Most recently used label files, newest first.</summary>
     public List<string> RecentFiles { get; set; } = [];
 

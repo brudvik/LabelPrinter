@@ -22,6 +22,7 @@ public sealed partial class MainForm
         file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuSaveAs, _icons.Glyph(Icons.SaveAs), (_, _) => SaveAs())
             { ShortcutKeys = Keys.Control | Keys.Shift | Keys.S });
         file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuSaveAsTemplate, _icons.Glyph(Icons.Tag), (_, _) => SaveAsTemplate()));
+        file.DropDownItems.AddRange(ExportItems());
         _recentMenu.Text = Strings.MenuRecent;
         _recentMenu.Image = _icons.Glyph(Icons.History);
         _recentMenu.DropDown.ShowItemToolTips = true;

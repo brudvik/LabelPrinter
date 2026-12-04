@@ -1573,4 +1573,28 @@ little Emma!</value>
   <data name="CropApply" xml:space="preserve">
     <value>Crop</value>
   </data>
+  <data name="RecoveredSession" xml:space="preserve">
+    <value>The app did not close properly last time; your labels are back as they were moments before.</value>
+  </data>
+  <data name="MenuExportPng" xml:space="preserve">
+    <value>Export as PNG picture…</value>
+  </data>
+  <data name="MenuExportPdf" xml:space="preserve">
+    <value>Export as PDF…</value>
+  </data>
+  <data name="ExportPngFilter" xml:space="preserve">
+    <value>PNG picture (*.png)|*.png</value>
+  </data>
+  <data name="ExportPdfFilter" xml:space="preserve">
+    <value>PDF document (*.pdf)|*.pdf</value>
+  </data>
+  <data name="Exported" xml:space="preserve">
+    <value>Exported {0}</value>
+  </data>
+  <data name="ExportedPages" xml:space="preserve">
+    <value>Exported {0} ({1} labels)</value>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>Could not export</value>
+  </data>
 </root>

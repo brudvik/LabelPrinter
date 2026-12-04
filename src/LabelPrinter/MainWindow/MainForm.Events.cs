@@ -90,6 +90,7 @@ public sealed partial class MainForm
                 _discardOnClose = _slots[_activeSlot].Discard;
             }
             _statusTimer.Stop();
+            StopAutosave();
             SaveSettings();
         };
     }

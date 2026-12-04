@@ -153,6 +153,7 @@ public sealed partial class MainForm
         Text = $"{DocumentName}{(IsModified ? " *" : "")} – {Strings.AppTitle}";
         UpdateDocumentTabs();
         NoteChange();
+        NoteSessionChange();
     }
 
     /// <summary>
