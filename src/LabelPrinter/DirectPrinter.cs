@@ -161,6 +161,32 @@ public static class DirectPrinter
         {
             if (!await link.WriteAsync(job, TimeSpan.FromSeconds(10), ct))
                 throw new IOException(Strings.PrintTimeout);
+
+            // Over Bluetooth, closing the connection straight after the last byte loses the job: data can
+            // still be on its way, and the printer drops a job cut off mid-way. So ask the battery level and
+            // wait for the answer: the printer handles commands in order, so once it answers, it has the job.
+            if (port.IsBluetooth && !await WaitUntilReceivedAsync(link, job.Length, ct))
+                throw new IOException(Strings.PrintTimeout);
         }
+    }
+
+    /// <summary>
+    /// Sends a battery query after a job and waits for its answer (1A 04 ..). Allows time in proportion to the
+    /// job, since the printer may answer only when it has worked through it. False if no answer came.
+    /// </summary>
+    private static async Task<bool> WaitUntilReceivedAsync(IPrinterLink link, int jobBytes, CancellationToken ct)
+    {
+        if (!await link.WriteAsync(new byte[] { 0x1F, 0x11, 0x08 }, TimeSpan.FromSeconds(10), ct))
+            return false;
+        // About 3 s per label (11.5 kB at 30 mm) and 5 s to spare.
+        var until = DateTime.UtcNow + TimeSpan.FromSeconds(5 + 3.0 * jobBytes / 11_500);
+        var received = new List<byte>();
+        while (DateTime.UtcNow < until)
+        {
+            received.AddRange(await link.ReadForAsync(TimeSpan.FromMilliseconds(500), ct));
+            for (int i = 0; i + 1 < received.Count; i++)
+                if (received[i] == 0x1A && received[i + 1] == 0x04) return true;
+        }
+        return false;
     }
 }
