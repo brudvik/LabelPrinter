@@ -75,12 +75,11 @@ public sealed partial class MainForm
                 return;
             }
         }
-        for (int i = doc.Elements.Count - 1; i >= 0; i--)
+        int touched = ElementHit.Topmost(doc.Elements, p, reach);
+        if (touched >= 0)
         {
-            var e = doc.Elements[i];
-            if (ElementFrame.HitTest(e.Bounds, (float)e.Rotation, p, reach, handles: false) != Grip.Body) continue;
-            SelectElement(KeyOf(doc, i));
-            _drag = new CanvasDrag(Grip.Body, _selection!.Value, p, at, e);
+            SelectElement(KeyOf(doc, touched));
+            _drag = new CanvasDrag(Grip.Body, _selection!.Value, p, at, doc.Elements[touched]);
             return;
         }
         SelectElement(null);
@@ -204,7 +203,6 @@ public sealed partial class MainForm
                     0 => Cursors.SizeNS, 1 => Cursors.SizeNESW, 2 => Cursors.SizeWE, _ => Cursors.SizeNWSE,
                 };
         }
-        return doc.Elements.Any(e => ElementFrame.HitTest(e.Bounds, (float)e.Rotation, p, reach, handles: false) == Grip.Body)
-            ? Cursors.SizeAll : Cursors.Default;
+        return ElementHit.Topmost(doc.Elements, p, reach) >= 0 ? Cursors.SizeAll : Cursors.Default;
     }
 }
