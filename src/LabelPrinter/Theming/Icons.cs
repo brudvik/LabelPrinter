@@ -111,6 +111,13 @@ public sealed class Icons
     public static readonly IconGlyph DistributeH = new(0xE042, 0xE042); // align_space_evenly_horizontal
     public static readonly IconGlyph DistributeV = new(0xE043, 0xE043); // align_space_evenly_vertical
     public static readonly IconGlyph RotateLeft = new(0xF187, 0xF187); // arrow_rotate_counterclockwise
+    public static readonly IconGlyph Cut = new(0xF33A, 0xF33A); // cut
+    public static readonly IconGlyph Paste = new(0xF2D5, 0xF2D5); // clipboard_paste
+    public static readonly IconGlyph LineDashes = new(0xE769, 0xE777); // line_dashes
+    public static readonly IconGlyph LineStyle = new(0xE76E, 0xE77C); // line_style
+    public static readonly IconGlyph ArrowRight = new(0xF181, 0xF181); // arrow_right
+    public static readonly IconGlyph ArrowLeft = new(0xF15B, 0xF15B); // arrow_left
+    public static readonly IconGlyph Resize = new(0xF66C, 0xF676); // resize
 
     // ---------- the fonts ----------
 

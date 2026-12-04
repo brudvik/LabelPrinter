@@ -233,13 +233,19 @@ public sealed partial class MainForm
 
     /// <summary>
     /// Keys on the label: arrows nudge what is chosen (0.5 mm, with Shift 5 mm, on the grid one grid step),
-    /// Delete deletes it, Ctrl+A chooses everything, Esc lets go.
+    /// Delete deletes it, Ctrl+A chooses everything, Ctrl+C/X/V copy, cut and paste, Esc lets go.
     /// </summary>
     private void CanvasKey(object? sender, KeyEventArgs e)
     {
         if (e.KeyCode == Keys.Escape) { SelectElement(null); return; }
         if (e.KeyCode == Keys.Delete) { DeleteSelected(); e.Handled = true; return; }
         if (e.KeyCode == Keys.A && e.Control) { SelectAll(); e.Handled = true; return; }
+        if (e.Control && e.KeyCode is Keys.C or Keys.X or Keys.V) // the label's own clipboard; text boxes keep theirs
+        {
+            if (e.KeyCode == Keys.C) CopySelected(); else if (e.KeyCode == Keys.X) CutSelected(); else Paste();
+            e.Handled = e.SuppressKeyPress = true;
+            return;
+        }
         if ((e.KeyCode == Keys.Enter || e.KeyCode == Keys.F2) && SelectedIndices(CurrentDocument()) is [var one]
             && CurrentDocument().Elements[one] is TextElement)
         {

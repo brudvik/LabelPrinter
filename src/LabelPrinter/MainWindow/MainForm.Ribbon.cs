@@ -90,6 +90,9 @@ public sealed partial class MainForm
 
     private void BuildHomePage(RibbonPage page)
     {
+        var (cut, copy, paste) = ClipboardItems(menu: false);
+        page.AddGroup(Strings.GroupClipboard, paste, cut, copy);
+
         var undo = SmallButton(Strings.UndoTip, Icons.Undo, UndoClicked);
         var redo = SmallButton(Strings.RedoTip, Icons.Redo, RedoClicked);
         _undoCommands.Add(undo);

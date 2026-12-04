@@ -81,6 +81,8 @@ public sealed partial class MainForm
                     case "delete": DeleteSelected(); break;
                     case "dup": DuplicateSelected(); break;
                     case "all": SelectAll(); break;
+                    case "copy": CopySelected(); break;
+                    case "paste": Paste(); break;
                     case "tab": _ribbon?.Show(int.Parse(arg)); break; // tab=<n>: a ribbon tab, 0 = Home
                     case "align": AlignSelected(Enum.Parse<AlignTo>(arg)); break;
                     case "spread": DistributeSelected(arg == "h"); break;

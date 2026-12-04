@@ -42,6 +42,12 @@ public static class ImageDithering
     public static byte[] ForLabel(string path)
     {
         using var source = Image.FromFile(path);
+        return ForLabel(source);
+    }
+
+    /// <summary>A picture (from a file or the clipboard) as PNG bytes for storing in a label; see <see cref="ForLabel(string)"/>.</summary>
+    public static byte[] ForLabel(Image source)
+    {
         var size = source.Width > StoredMaxPixels || source.Height > StoredMaxPixels
             ? FitSize(source.Size, new Size(StoredMaxPixels, StoredMaxPixels))
             : source.Size;
@@ -55,6 +61,20 @@ public static class ImageDithering
         using var png = new MemoryStream();
         copy.Save(png, ImageFormat.Png);
         return png.ToArray();
+    }
+
+    /// <summary>
+    /// Whether a picture looks like a photo (many shades) rather than a logo or drawing (few colours): a photo
+    /// is printed with dot patterns for its shading, a logo with crisp edges.
+    /// </summary>
+    public static bool LooksLikePhoto(Image image)
+    {
+        using var bmp = new Bitmap(image, FitSize(image.Size, new Size(64, 64)));
+        var colours = new HashSet<int>();
+        for (int y = 0; y < bmp.Height; y++)
+            for (int x = 0; x < bmp.Width; x++)
+                if (colours.Add(bmp.GetPixel(x, y).ToArgb() & 0xF0F0F0) && colours.Count > 160) return true;
+        return false;
     }
 
     /// <summary>The largest size with the picture's proportions that fits within <paramref name="max"/> (at least 1×1).</summary>

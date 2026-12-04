@@ -97,6 +97,7 @@ public sealed partial class MainForm : Form
         WireEvents();
         WireCanvas();
         WireCanvasMenu();
+        WireClipboard();
 
         _loading = false;
         ApplySizeChoice();

@@ -31,28 +31,10 @@ public sealed partial class MainForm
         var doc = CurrentDocument() with { AutoArrange = false };
         var chosen = SelectedIndices(doc);
         if (chosen.Count == 0) return;
-        int primary = IndexOf(doc, _selection);
-        int nextGroup = doc.Elements.Count == 0 ? 1 : doc.Elements.Max(e => e.Group) + 1;
-        var newGroups = new Dictionary<int, int>();
-        var copies = chosen.Select(i =>
-        {
-            var e = doc.Elements[i];
-            int g = e.Group == 0 ? 0 : newGroups.TryGetValue(e.Group, out int n) ? n : newGroups[e.Group] = nextGroup++;
-            return e.Placed(ElementDrag.Move(e.Bounds, new SizeF(2, 2)), (float)e.Rotation) with { Group = g };
-        }).ToList();
-        var list = new List<LabelElement>([.. doc.Elements, .. LayerOrder.Normalize(copies)]);
-        var after = doc with { Elements = list };
-        int first = doc.Elements.Count;
-        _selected = [];
-        _arrangement = after;
-        int copyOfPrimary = chosen.IndexOf(primary) is var k and >= 0 ? first + k : list.Count - 1;
-        var key = KeyOf(after, copyOfPrimary);
-        _editing = EditingFor(key.Kind, key.Nth);
-        RefillCards(after);
-        SelectMany(after, Enumerable.Range(first, copies.Count), copyOfPrimary);
-        UpdateArrangeCommands();
-        UpdatePreview();
-        UpdateTitle();
+        var copies = chosen.Select(i => doc.Elements[i].Placed(ElementDrag.Move(doc.Elements[i].Bounds, new SizeF(2, 2)),
+            (float)doc.Elements[i].Rotation)).ToList();
+        AddMany(doc, ElementClipboard.Placed(doc.Elements, copies, new SizeF(float.MaxValue, float.MaxValue)),
+            chosen.IndexOf(IndexOf(doc, _selection)));
     }
 
     /// <summary>Takes what is chosen off the label; the cards then show what is left.</summary>
@@ -158,7 +140,8 @@ public sealed partial class MainForm
         _elementCommands.AddRange([hide, duplicate, delete]);
         var menu = new ContextMenuStrip { ImageScalingSize = IconSize, Font = Font };
         var groupItems = GroupItems(shortcuts: false);
-        menu.Items.AddRange([.. groupItems, new ToolStripSeparator(), duplicate, delete,
+        var (cut, copy, paste) = ClipboardItems(menu: true);
+        menu.Items.AddRange([cut, copy, paste, new ToolStripSeparator(), .. groupItems, new ToolStripSeparator(), duplicate, delete,
             new ToolStripSeparator(), .. OrderItems(shortcuts: false),
             new ToolStripMenuItem(Strings.MenuAlign, _icons.Glyph(Icons.ObjectLeft), AlignItems()),
             new ToolStripMenuItem(Strings.MenuTurn, _icons.Glyph(Icons.Rotate), TurnItems(shortcuts: false)),
@@ -166,9 +149,10 @@ public sealed partial class MainForm
         menu.Opening += (_, _) =>
         {
             UpdateElementCommands();
+            UpdatePasteCommands();
             foreach (var item in groupItems) item.Visible = item.Enabled; // only Group or Ungroup, whichever applies
             delete.Text = DeleteText(CurrentDocument());
-            menu.Items[groupItems.Length].Visible = groupItems.Any(i => i.Visible);
+            menu.Items[4 + groupItems.Length].Visible = groupItems.Any(i => i.Visible);
         };
         _preview.MouseUp += (_, e) =>
         {
@@ -181,8 +165,8 @@ public sealed partial class MainForm
             bool onChoice = chosen.Contains(touched) || (chosen.Count > 1 && SelectionBox.Around(chosen.Select(i => doc.Elements[i])).Contains(p));
             if (!onChoice)
             {
-                if (touched < 0) { SelectElement(null); return; }
-                SelectWithGroup(doc, touched);
+                if (touched < 0) SelectElement(null); // on empty label: the menu still offers Paste
+                else SelectWithGroup(doc, touched);
             }
             menu.Show(_preview, e.Location);
         };
