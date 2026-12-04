@@ -30,6 +30,13 @@ public abstract record LabelElement
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Hidden { get; init; }
 
+    /// <summary>
+    /// The group the element belongs to (0: none): elements with the same number are chosen, moved and
+    /// sized together, and lie together in the order (see <see cref="LayerOrder"/>). Left out while 0.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int Group { get; init; }
+
     /// <summary>The box as the renderer takes it.</summary>
     [JsonIgnore]
     public RectangleF Bounds => new((float)X, (float)Y, (float)Width, (float)Height);
