@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-04
+
 ### Added
 
 - Printing on Phomemo M110 / M110S label printers (also sold by Clas Ohlson as BT-M110) directly over USB
@@ -42,4 +44,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Documentation with screenshots, a demo label set, and a release script.
 - The About box names the author, with an e-mail address.
 
-[Unreleased]: https://github.com/brudvik/LabelPrinter/commits/HEAD
+[Unreleased]: https://github.com/brudvik/LabelPrinter/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/brudvik/LabelPrinter/releases/tag/v1.0.0
