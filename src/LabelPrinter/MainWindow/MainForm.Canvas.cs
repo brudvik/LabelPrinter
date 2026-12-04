@@ -132,6 +132,9 @@ public sealed partial class MainForm
 
     private void CanvasMove(Point at)
     {
+#if DEBUG
+        if (_snapshotRun) return; // a snapshot holds its own drag; the real pointer must not move it
+#endif
         if (_bandStart is not null)
         {
             _bandEnd = ToMm(at);
@@ -177,13 +180,13 @@ public sealed partial class MainForm
         var targets = SnapTargets.For(new SizeF((float)doc.WidthMm, (float)doc.HeightMm), (float)doc.PaddingMm,
             doc.Elements.Where((e, i) => !dragged.Contains(i) && !e.Hidden).Select(e => ElementFrame.AxisBounds(e.Bounds, (float)e.Rotation)));
 
-        _guides = [];
+        (_guides, _gaps) = ([], []);
         var placed = new Dictionary<int, LabelElement>();
         if (drag.Grip == Grip.Rotate) placed = TurnTo(drag, p, modifiers);
         else if (drag.Grip == Grip.Body)
         {
             var delta = new SizeF(p.X - drag.StartMm.X, p.Y - drag.StartMm.Y);
-            if (snap) (delta, _guides) = Snapping.Move(drag.StartBox, delta, targets, reach, grid);
+            if (snap) (delta, _guides, _gaps) = Snapping.Move(drag.StartBox, delta, targets, reach, grid);
             foreach (var (index, start) in drag.Items)
                 placed[index] = start.Placed(ElementDrag.Move(start.Bounds, delta), (float)start.Rotation);
         }
@@ -226,7 +229,7 @@ public sealed partial class MainForm
         bool moved = _drag?.Started == true;
         int reselect = _drag?.Reselect ?? -1;
         _drag = null;
-        _guides = [];
+        (_guides, _gaps) = ([], []);
         _turnShown = null;
         if (moved) UpdateTitle(); // one undo step for the whole drag
         else if (reselect >= 0) SelectWithGroup(CurrentDocument(), reselect);

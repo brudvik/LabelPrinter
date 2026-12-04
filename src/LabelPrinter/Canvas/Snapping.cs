@@ -10,16 +10,20 @@ public readonly record struct Guide(bool Vertical, float Position);
 /// </summary>
 public sealed record SnapTargets(IReadOnlyList<float> Xs, IReadOnlyList<float> Ys)
 {
+    /// <summary>The other elements' boxes, for equal spacing (see <see cref="Spacing"/>).</summary>
+    public IReadOnlyList<RectangleF> Boxes { get; init; } = [];
+
     public static SnapTargets For(SizeF label, float margin, IEnumerable<RectangleF> others)
     {
         var xs = new List<float> { 0, margin, label.Width / 2, label.Width - margin, label.Width };
         var ys = new List<float> { 0, margin, label.Height / 2, label.Height - margin, label.Height };
-        foreach (var o in others)
+        var boxes = others.ToList();
+        foreach (var o in boxes)
         {
             xs.AddRange([o.Left, o.X + o.Width / 2, o.Right]);
             ys.AddRange([o.Top, o.Y + o.Height / 2, o.Bottom]);
         }
-        return new SnapTargets(xs, ys);
+        return new SnapTargets(xs, ys) { Boxes = boxes };
     }
 }
 
@@ -32,15 +36,25 @@ public static class Snapping
 {
     /// <summary>
     /// The move <paramref name="delta"/> adjusted so the moved box (<paramref name="start"/>: around the
-    /// turned element) lines up, and the guides to show. <paramref name="grid"/>: grid step in mm, or 0.
+    /// turned element) lines up, and the guides and equal gaps to show. <paramref name="grid"/>: grid step in
+    /// mm, or 0. Lining up with an edge or a middle wins over an equal gap, which wins over the grid.
     /// </summary>
-    public static (SizeF Delta, Guide[] Guides) Move(RectangleF start, SizeF delta, SnapTargets targets, float reach, float grid)
+    public static (SizeF Delta, Guide[] Guides, GapMark[] Gaps) Move(RectangleF start, SizeF delta, SnapTargets targets, float reach, float grid)
     {
         var moved = ElementDrag.Move(start, delta);
         var guides = new List<Guide>();
-        float dx = Axis([moved.Left, moved.X + moved.Width / 2, moved.Right], targets.Xs, reach, moved.Left, grid, true, guides);
-        float dy = Axis([moved.Top, moved.Y + moved.Height / 2, moved.Bottom], targets.Ys, reach, moved.Top, grid, false, guides);
-        return (new SizeF(delta.Width + dx, delta.Height + dy), [.. guides]);
+        var gaps = new List<GapMark>();
+        float Along(bool across, float[] own, IReadOnlyList<float> lines, float gridLine)
+        {
+            int before = guides.Count;
+            float d = Axis(own, lines, reach, gridLine, grid, across, guides);
+            if (guides.Count > before || Spacing.Equalize(moved, targets.Boxes, reach, across) is not var (shift, marks)) return d;
+            gaps.AddRange(marks);
+            return shift;
+        }
+        float dx = Along(true, [moved.Left, moved.X + moved.Width / 2, moved.Right], targets.Xs, moved.Left);
+        float dy = Along(false, [moved.Top, moved.Y + moved.Height / 2, moved.Bottom], targets.Ys, moved.Top);
+        return (new SizeF(delta.Width + dx, delta.Height + dy), [.. guides], [.. gaps]);
     }
 
     /// <summary>

@@ -122,6 +122,8 @@ public sealed partial class MainForm
                 }
             }
         }
+        PaintGaps(g, label, k);
+        PaintDragBadge(g, label, k);
         g.SmoothingMode = smoothing;
     }
 

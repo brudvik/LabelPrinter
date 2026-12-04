@@ -85,6 +85,7 @@ public sealed partial class MainForm
                     case "newtab": MakeRoomForLabel(); break; // another label tab (empty), shown
                     case "slot": SwitchToSlot(int.Parse(arg)); break;
                     case "placex": _placeX.Value = decimal.Parse(arg, System.Globalization.CultureInfo.InvariantCulture); break;
+                    case "placew": _placeW.Value = decimal.Parse(arg, System.Globalization.CultureInfo.InvariantCulture); break;
                     case "placeangle": _placeAngle.Value = decimal.Parse(arg, System.Globalization.CultureInfo.InvariantCulture); break;
                     case "dash": _shapeDash.SelectedIndex = int.Parse(arg); break; // dash=<0..2> on the chosen shape
                     case "arrows": _shapeStartArrow.Checked = arg.Contains('s'); _shapeEndArrow.Checked = arg.Contains('e'); break;

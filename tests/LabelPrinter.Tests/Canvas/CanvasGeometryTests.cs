@@ -85,7 +85,7 @@ public class CanvasGeometryTests
     {
         var targets = SnapTargets.For(new SizeF(40, 30), 1.5f, []);
         // Box centre at 20 + 0.3 → snaps back to the label's middle (20).
-        var (delta, guides) = Snapping.Move(Box, new SizeF(0.3f, 7f), targets, reach: 0.5f, grid: 0);
+        var (delta, guides, _) = Snapping.Move(Box, new SizeF(0.3f, 7f), targets, reach: 0.5f, grid: 0);
         Near(0, delta.Width);
         Assert.Contains(new Guide(true, 20), guides);
     }
@@ -94,7 +94,7 @@ public class CanvasGeometryTests
     public void A_moved_box_lines_up_with_another_elements_edge()
     {
         var targets = SnapTargets.For(new SizeF(40, 30), 1.5f, [new RectangleF(3, 22, 5, 5)]);
-        var (delta, guides) = Snapping.Move(Box, new SizeF(0, 2.2f), targets, reach: 0.5f, grid: 0);
+        var (delta, guides, _) = Snapping.Move(Box, new SizeF(0, 2.2f), targets, reach: 0.5f, grid: 0);
         Near(2f, delta.Height); // its bottom (20 + 2) meets the other's top (22)
         Assert.Contains(new Guide(false, 22), guides);
     }
@@ -103,9 +103,9 @@ public class CanvasGeometryTests
     public void Without_anything_near_it_rests_on_the_grid_or_where_it_was_left()
     {
         var targets = SnapTargets.For(new SizeF(40, 30), 1.5f, []);
-        var (free, _) = Snapping.Move(new RectangleF(5, 5, 7, 7), new SizeF(0.37f, 0.37f), targets, reach: 0.1f, grid: 0);
+        var (free, _, _) = Snapping.Move(new RectangleF(5, 5, 7, 7), new SizeF(0.37f, 0.37f), targets, reach: 0.1f, grid: 0);
         Near(0.37f, free.Width);
-        var (gridded, guides) = Snapping.Move(new RectangleF(5, 5, 7, 7), new SizeF(0.37f, 0.37f), targets, reach: 0.1f, grid: 1);
+        var (gridded, guides, _) = Snapping.Move(new RectangleF(5, 5, 7, 7), new SizeF(0.37f, 0.37f), targets, reach: 0.1f, grid: 1);
         Near(0f, gridded.Width); // left 5.37 → 5
         Assert.Empty(guides);
     }
