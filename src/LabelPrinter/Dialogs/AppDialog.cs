@@ -62,6 +62,23 @@ public class AppDialog : Form
     }
 
     /// <summary>
+    /// Makes the dialog a window of its own, laid out as the main window: <paramref name="content"/> fills it
+    /// edge to edge (its own toolbar at the top, status bar at the bottom), with no button band. It can be
+    /// resized and maximised, and starts at <paramref name="size"/> (pixels at 100 %).
+    /// </summary>
+    protected void SetWindowContent(Control content, Size size)
+    {
+        AutoSize = false;
+        FormBorderStyle = FormBorderStyle.Sizable;
+        MaximizeBox = true;
+        Controls.Remove(_frame); // no button band: the content has its own commands
+        content.Dock = DockStyle.Fill;
+        Controls.Add(content);
+        ClientSize = new Size(S(size.Width), S(size.Height));
+        MinimumSize = new Size(S(640), S(400));
+    }
+
+    /// <summary>
     /// Adds a button, left to right. The first is the default (Enter) and drawn in the accent colour; one
     /// returning Cancel answers Esc, otherwise a lone button or the last one does.
     /// </summary>

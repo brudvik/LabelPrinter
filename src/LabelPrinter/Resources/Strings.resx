@@ -1732,14 +1732,8 @@ little Emma!</value>
   <data name="ListSearch" xml:space="preserve">
     <value>Search the list</value>
   </data>
-  <data name="ListOpenOther" xml:space="preserve">
-    <value>Open another list…</value>
-  </data>
   <data name="ListApply" xml:space="preserve">
     <value>Use</value>
-  </data>
-  <data name="ListResetEdits" xml:space="preserve">
-    <value>Undo changes</value>
   </data>
   <data name="ListSummary" xml:space="preserve">
     <value>{0} of {1} rows ticked: {2} labels</value>
@@ -1836,5 +1830,47 @@ little Emma!</value>
   </data>
   <data name="ListSaveFirstText" xml:space="preserve">
     <value>Rows, their order or the columns have changed. The list is printed from its file, so it must be saved first. Save it now?</value>
+  </data>
+  <data name="ListGroupFile" xml:space="preserve">
+    <value>List</value>
+  </data>
+  <data name="ListGroupRows" xml:space="preserve">
+    <value>Rows</value>
+  </data>
+  <data name="ListGroupColumns" xml:space="preserve">
+    <value>Columns</value>
+  </data>
+  <data name="ListGroupChoose" xml:space="preserve">
+    <value>Choose</value>
+  </data>
+  <data name="ListNewShort" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="ListOpenShort" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="ListDeleteShort" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ListUpShort" xml:space="preserve">
+    <value>Up</value>
+  </data>
+  <data name="ListDownShort" xml:space="preserve">
+    <value>Down</value>
+  </data>
+  <data name="ListAddColumnShort" xml:space="preserve">
+    <value>New column</value>
+  </data>
+  <data name="ListRenameShort" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="ListApplyTip" xml:space="preserve">
+    <value>Use the ticked rows and changes on the label, without printing</value>
+  </data>
+  <data name="ListAllShort" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="ListNoneShort" xml:space="preserve">
+    <value>None</value>
   </data>
 </root>

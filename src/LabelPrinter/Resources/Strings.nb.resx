@@ -1733,14 +1733,8 @@ lille Emma!</value>
   <data name="ListSearch" xml:space="preserve">
     <value>Søk i listen</value>
   </data>
-  <data name="ListOpenOther" xml:space="preserve">
-    <value>Åpne en annen liste…</value>
-  </data>
   <data name="ListApply" xml:space="preserve">
     <value>Bruk</value>
-  </data>
-  <data name="ListResetEdits" xml:space="preserve">
-    <value>Angre endringer</value>
   </data>
   <data name="ListSummary" xml:space="preserve">
     <value>{0} av {1} rader valgt: {2} etiketter</value>
@@ -1837,5 +1831,47 @@ lille Emma!</value>
   </data>
   <data name="ListSaveFirstText" xml:space="preserve">
     <value>Rader, rekkefølge eller kolonner er endret. Det skrives ut fra listefilen, så listen må lagres først. Vil du lagre den nå?</value>
+  </data>
+  <data name="ListGroupFile" xml:space="preserve">
+    <value>Liste</value>
+  </data>
+  <data name="ListGroupRows" xml:space="preserve">
+    <value>Rader</value>
+  </data>
+  <data name="ListGroupColumns" xml:space="preserve">
+    <value>Kolonner</value>
+  </data>
+  <data name="ListGroupChoose" xml:space="preserve">
+    <value>Velg</value>
+  </data>
+  <data name="ListNewShort" xml:space="preserve">
+    <value>Ny</value>
+  </data>
+  <data name="ListOpenShort" xml:space="preserve">
+    <value>Åpne</value>
+  </data>
+  <data name="ListDeleteShort" xml:space="preserve">
+    <value>Slett</value>
+  </data>
+  <data name="ListUpShort" xml:space="preserve">
+    <value>Opp</value>
+  </data>
+  <data name="ListDownShort" xml:space="preserve">
+    <value>Ned</value>
+  </data>
+  <data name="ListAddColumnShort" xml:space="preserve">
+    <value>Ny kolonne</value>
+  </data>
+  <data name="ListRenameShort" xml:space="preserve">
+    <value>Gi nytt navn</value>
+  </data>
+  <data name="ListApplyTip" xml:space="preserve">
+    <value>Bruk de avkryssede radene og endringene på etiketten, uten å skrive ut</value>
+  </data>
+  <data name="ListAllShort" xml:space="preserve">
+    <value>Alle</value>
+  </data>
+  <data name="ListNoneShort" xml:space="preserve">
+    <value>Ingen</value>
   </data>
 </root>

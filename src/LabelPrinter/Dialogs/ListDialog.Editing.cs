@@ -155,6 +155,7 @@ public sealed partial class ListDialog
         var column = AddGridColumn(name, fileName: null);
         foreach (DataGridViewRow row in _grid.Rows) row.Cells[column.Index].Value = "";
         column.Width = Math.Max(S(120), TextRenderer.MeasureText(name, Font).Width + S(34));
+        FillLast();
         Reshaped();
     }
 
@@ -181,6 +182,7 @@ public sealed partial class ListDialog
         if (column.Tag is string fileName)
             foreach (var key in _edits.Keys.Where(k => k.Column == fileName).ToList()) _edits.Remove(key);
         _grid.Columns.Remove(column);
+        FillLast();
         Reshaped();
     }
 

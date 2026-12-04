@@ -4,12 +4,14 @@ namespace LabelPrinter;
 /// The list window: a list to print labels from, shown and built as a table. A CSV or Excel list is opened
 /// here, or a new one made; rows are ticked for printing, typed in, added, deleted, moved and sorted, columns
 /// added, renamed and deleted, and the list saved as a CSV file. The labels the ticked rows make can be
-/// previewed and printed from here.
+/// previewed and printed from here. Laid out as the main window: a ribbon at the top, the table filling the
+/// rest, a status bar at the bottom; it can be resized and maximised.
 /// <para>
 /// Only typing in cells can be used without saving: those changes are kept with the label and laid over the
 /// file (see <see cref="DataEdits"/>). Anything that changes the list's shape (rows, order, columns) must be
-/// saved first, as the file is what is printed from. The parts: the toolbar and results here, the table in
-/// ListDialog.Grid.cs, editing in ListDialog.Editing.cs, files in ListDialog.Files.cs.
+/// saved first, as the file is what is printed from. The parts: the window and results here, the ribbon and
+/// status bar in ListDialog.Ribbon.cs, the table in ListDialog.Grid.cs, editing in ListDialog.Editing.cs,
+/// files in ListDialog.Files.cs.
 /// </para>
 /// </summary>
 public sealed partial class ListDialog : AppDialog
@@ -17,10 +19,6 @@ public sealed partial class ListDialog : AppDialog
     private readonly Func<string?> _pickFile;
     private readonly Func<LabelData, IReadOnlyList<int>, PrintRun> _buildRun;
     private readonly Func<LabelData, IReadOnlyList<int>, int> _countLabels;
-    private readonly Label _fileLabel = new() { AutoSize = true };
-    private readonly Label _summary = new() { AutoSize = true };
-    private readonly TextBox _search = new() { PlaceholderText = Strings.ListSearch };
-    private readonly Button _print, _preview;
 
     /// <param name="file">The list's file; null for a new list.</param>
     /// <param name="data">The list as its file has it (no edits); null for a new list.</param>
@@ -37,21 +35,21 @@ public sealed partial class ListDialog : AppDialog
         _buildRun = buildRun;
         _countLabels = countLabels;
 
-        var layout = new TableLayoutPanel { AutoSize = true, ColumnCount = 1, Margin = Padding.Empty };
-        layout.Controls.Add(BuildTop());
-        layout.Controls.Add(BuildTools());
         _grid = BuildGrid();
-        layout.Controls.Add(_grid);
-        _summary.ForeColor = Theme.TextSecondary;
-        _summary.Margin = new Padding(0, S(10), 0, 0);
-        layout.Controls.Add(_summary);
-        SetContent(layout);
-
-        _print = AddButton(Strings.Print, DialogResult.Yes);
-        _preview = AddButton(Strings.ListPreview, DialogResult.None);
-        _preview.Click += (_, _) => ShowPreview();
-        AddButton(Strings.ListApply, DialogResult.OK);
-        AddButton(Strings.Cancel, DialogResult.Cancel);
+        // The table in from the sides as the ribbon's panel is, so their edges line up.
+        var table = new Panel
+        {
+            Dock = DockStyle.Fill, BackColor = Theme.Surface,
+            Padding = new Padding(S(Ribbon.SideGap), 0, S(Ribbon.SideGap), S(Ribbon.SideGap)),
+        };
+        _grid.Dock = DockStyle.Fill;
+        table.Controls.Add(_grid);
+        var window = new Panel { BackColor = Theme.Surface };
+        // Docking: the fill area first, then the bars from the inside out, as in the main window.
+        window.Controls.Add(table);
+        window.Controls.Add(BuildRibbon());
+        window.Controls.Add(BuildStatusBar());
+        SetWindowContent(window, new Size(1120, 660));
 
         if (data is null) FillNew();
         else Fill(file, data, edits, chosen);
@@ -73,56 +71,6 @@ public sealed partial class ListDialog : AppDialog
     /// <summary>The changed cells to lay over the file, or null when none are (or they were saved into it).</summary>
     public DataEdits? Edits => _edits.Count > 0 ? new DataEdits(_edits.Select(e => new DataEdit(e.Key.Row, e.Key.Column, e.Value))) : null;
 
-    /// <summary>The file's name, and the search box.</summary>
-    private Control BuildTop()
-    {
-        var top = new TableLayoutPanel { AutoSize = true, ColumnCount = 2, Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, S(8)) };
-        top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        top.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        _fileLabel.Anchor = AnchorStyles.Left;
-        _fileLabel.Font = new Font(Font, FontStyle.Bold);
-        top.Controls.Add(_fileLabel);
-        top.Controls.Add(new FieldFrame(_search) { Width = S(240), Anchor = AnchorStyles.Right, Margin = Padding.Empty });
-        _search.TextChanged += (_, _) => ApplySearch();
-        return top;
-    }
-
-    /// <summary>
-    /// The toolbar: the file (new, open, save, save as), rows (add, delete, up, down), columns (add, rename,
-    /// delete) and ticking all or none.
-    /// </summary>
-    private ToolStrip BuildTools()
-    {
-        int icon = Math.Max(S(16), Font.Height); // grows with larger text, as the text beside it does
-        var tools = new ToolStrip
-        {
-            Dock = DockStyle.None, GripStyle = ToolStripGripStyle.Hidden, BackColor = Theme.Card, Font = Font, AutoSize = true,
-            Padding = Padding.Empty, Margin = new Padding(0, 0, 0, S(8)), ImageScalingSize = new Size(icon, icon),
-        };
-        ToolStripButton Tool(string text, IconGlyph glyph, Action click, bool withText = false) =>
-            new(text, Icons.Render(glyph, icon, Theme.Text), (_, _) => click())
-            {
-                DisplayStyle = withText ? ToolStripItemDisplayStyle.ImageAndText : ToolStripItemDisplayStyle.Image, ToolTipText = text,
-            };
-        _saveTool = Tool(Strings.ListSave, Icons.Save, () => Save(saveAs: false), withText: true);
-        tools.Items.AddRange([
-            Tool(Strings.ListNew, Icons.NewDoc, NewList), Tool(Strings.ListOpen, Icons.Open, OpenOther),
-            _saveTool, Tool(Strings.ListSaveAs, Icons.SaveAs, () => Save(saveAs: true)),
-            new ToolStripSeparator(),
-            Tool(Strings.ListAddRow, Icons.RowAdd, AddRow, withText: true), Tool(Strings.ListDeleteRows, Icons.RowDelete, DeleteRows),
-            Tool(Strings.ListMoveUp, Icons.ArrowUp, () => MoveRow(-1)), Tool(Strings.ListMoveDown, Icons.ArrowDown, () => MoveRow(+1)),
-            new ToolStripSeparator(),
-            Tool(Strings.ListAddColumn, Icons.ColumnAdd, AddColumn), Tool(Strings.ListRenameColumn, Icons.Rename, RenameColumn),
-            Tool(Strings.ListDeleteColumn, Icons.ColumnDelete, DeleteColumn),
-            new ToolStripSeparator(),
-            Tool(Strings.ChooseAll, Icons.Checkmark, () => TickShown(true), withText: true),
-            Tool(Strings.ChooseNone, Icons.Clear, () => TickShown(false), withText: true),
-        ]);
-        return tools;
-    }
-
-    private ToolStripButton _saveTool = null!;
-
     /// <summary>
     /// The list as it would be saved and printed: the table's columns and its rows with something in them (a
     /// list file has no empty rows, so they are left out here too), and the ticked ones among those.
@@ -141,15 +89,17 @@ public sealed partial class ListDialog : AppDialog
         return (LabelData.FromRecords([[.. Columns], .. rows.Select(v => v.ToList())]), chosen, rows);
     }
 
-    /// <summary>How many rows and labels are ticked, whether there are unsaved changes, and the buttons that need rows.</summary>
+    /// <summary>The status bar (file, rows and labels ticked, changes) and the commands that need rows or changes.</summary>
     private void UpdateSummary()
     {
         _fileLabel.Text = (File is null ? Strings.ListUntitled : Path.GetFileName(File)) + (Unsaved ? " *" : "");
+        _fileLabel.ToolTipText = File ?? "";
         var (data, chosen, _) = Table();
         int labels = chosen.Count == 0 ? 0 : _countLabels(data, chosen);
-        string changes = _reshaped ? Strings.ListUnsaved
+        _summary.Text = string.Format(Strings.ListSummary, chosen.Count, data.Rows.Count, labels);
+        _changes.Text = _reshaped ? Strings.ListUnsaved
             : _edits.Count switch { 0 => "", 1 => Strings.ListEditOne, int n => string.Format(Strings.ListEditCount, n) };
-        _summary.Text = string.Format(Strings.ListSummary, chosen.Count, data.Rows.Count, labels) + (changes.Length > 0 ? "  ·  " + changes : "");
+        _changesSeparator.Visible = _changes.Text.Length > 0;
         _print.Text = string.Format(Strings.PrintCount, labels);
         _print.Enabled = _preview.Enabled = labels > 0;
         _saveTool.Enabled = Unsaved || File is null || IsExcel(File);
@@ -161,14 +111,31 @@ public sealed partial class ListDialog : AppDialog
         _grid.EndEdit();
         var (data, chosen, _) = Table();
         using var preview = new PrintPreviewDialog(_buildRun(data, chosen));
-        if (preview.ShowDialog(this) != DialogResult.OK) return;
-        DialogResult = DialogResult.Yes;
-        Close();
+        if (preview.ShowDialog(this) == DialogResult.OK) Finish(DialogResult.Yes);
+    }
+
+    /// <summary>Closes the window with <paramref name="result"/>: Yes prints, OK uses the list, Cancel leaves it.</summary>
+    private void Finish(DialogResult result)
+    {
+        _grid.EndEdit();
+        DialogResult = result; // a modal window closes on this, unless OnFormClosing refuses
+        if (!Modal) Close();
+    }
+
+    /// <summary>Esc closes the window (as Cancel), unless a cell is being typed in: there it puts the cell back.</summary>
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData == Keys.Escape && !_grid.IsCurrentCellInEditMode)
+        {
+            Finish(DialogResult.Cancel);
+            return true;
+        }
+        return base.ProcessCmdKey(ref msg, keyData);
     }
 
     /// <summary>
     /// Before the list is used (Use, Print): a list whose shape changed is saved first, as the file is what
-    /// prints. Before it is left (Cancel, the close box): unsaved changes are confirmed away.
+    /// prints. Before it is left (Cancel, Esc, the close box): changes made here are confirmed away.
     /// </summary>
     protected override void OnFormClosing(FormClosingEventArgs e)
     {

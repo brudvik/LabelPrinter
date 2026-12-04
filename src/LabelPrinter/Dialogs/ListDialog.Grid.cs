@@ -19,7 +19,7 @@ public sealed partial class ListDialog
     {
         var grid = new TickGrid
         {
-            Size = new Size(S(900), S(420)), Margin = Padding.Empty, BorderStyle = BorderStyle.None,
+            Margin = Padding.Empty, BorderStyle = BorderStyle.None,
             AllowUserToAddRows = false, AllowUserToDeleteRows = false, AllowUserToResizeRows = false,
             AllowUserToOrderColumns = false, RowHeadersVisible = false, MultiSelect = true,
             SelectionMode = DataGridViewSelectionMode.CellSelect, EditMode = DataGridViewEditMode.EditOnKeystrokeOrF2,
@@ -135,6 +135,16 @@ public sealed partial class ListDialog
                 widest = Math.Max(widest, TextRenderer.MeasureText(_grid.Rows[r].Cells[c].Value as string ?? "", Font).Width);
             _grid.Columns[c].Width = Math.Clamp(widest + pad, S(80), S(320));
         }
+        FillLast();
+    }
+
+    /// <summary>The last column takes the room left, so the table reaches the window's right side.</summary>
+    private void FillLast()
+    {
+        var last = _grid.Columns.GetLastColumn(DataGridViewElementStates.None, DataGridViewElementStates.None);
+        foreach (DataGridViewColumn c in _grid.Columns)
+            if (c.Index >= FirstDataColumn)
+                c.AutoSizeMode = c == last ? DataGridViewAutoSizeColumnMode.Fill : DataGridViewAutoSizeColumnMode.None;
     }
 
     private bool IsTicked(int row) => _grid.Rows[row].Cells[TickColumn].Value is true;
