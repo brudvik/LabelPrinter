@@ -15,6 +15,7 @@ public sealed partial class MainForm
             UpdateTitle();
         }
 
+        WireMultiEdit(); // first: the other chosen texts change before the label is redrawn
         _text.TextChanged += (_, _) => Changed();
         _codeType.SelectedIndexChanged += (_, _) => { UpdateCodeField(); UpdateCards(); Changed(); };
         _codeData.TextChanged += (_, _) => { UpdateCards(); Changed(); };

@@ -65,13 +65,15 @@ public sealed partial class MainForm
         _shapeRounded.Margin = new Padding(0, Px(4), 0, 0);
         section.Controls.Add(_shapeRounded);
 
-        _shapeKind.SelectedIndexChanged += (_, _) => ShapeCardChanged();
-        _shapeStroke.ValueChanged += (_, _) => ShapeCardChanged();
-        _shapeFilled.CheckedChanged += (_, _) => ShapeCardChanged();
-        _shapeRounded.CheckedChanged += (_, _) => ShapeCardChanged();
-        _shapeDash.SelectedIndexChanged += (_, _) => ShapeCardChanged();
-        _shapeStartArrow.CheckedChanged += (_, _) => ShapeCardChanged();
-        _shapeEndArrow.CheckedChanged += (_, _) => ShapeCardChanged();
+        // Each change is made on every chosen shape (see MainForm.MultiEdit.cs), then on the one the card edits.
+        void On(Func<ShapeElement, ShapeElement> change) { SpreadToChosen(change); ShapeCardChanged(); }
+        _shapeKind.SelectedIndexChanged += (_, _) => On(s => s with { Shape = (_shapeKind.SelectedItem as ShapeChoice)?.Kind ?? s.Shape });
+        _shapeStroke.ValueChanged += (_, _) => On(s => s with { StrokeMm = _shapeStroke.Value });
+        _shapeFilled.CheckedChanged += (_, _) => On(s => s with { Filled = _shapeFilled.Checked });
+        _shapeRounded.CheckedChanged += (_, _) => On(s => s with { Rounded = _shapeRounded.Checked });
+        _shapeDash.SelectedIndexChanged += (_, _) => On(s => s with { Dash = (LineDash)Math.Max(0, _shapeDash.SelectedIndex) });
+        _shapeStartArrow.CheckedChanged += (_, _) => On(s => s with { StartArrow = _shapeStartArrow.Checked });
+        _shapeEndArrow.CheckedChanged += (_, _) => On(s => s with { EndArrow = _shapeEndArrow.Checked });
         return _shapeCard;
     }
 
