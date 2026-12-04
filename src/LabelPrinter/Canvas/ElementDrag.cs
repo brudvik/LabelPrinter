@@ -18,7 +18,7 @@ public static class ElementDrag
     /// <paramref name="to"/> (points on the label). With <paramref name="keepAspect"/> a corner keeps the
     /// box's proportions (pictures always do; others with Shift). Never smaller than <see cref="MinSizeMm"/>.
     /// </summary>
-    public static RectangleF Resize(RectangleF box, float rotation, Handle h, PointF from, PointF to, bool keepAspect)
+    public static RectangleF Resize(RectangleF box, float rotation, Grip h, PointF from, PointF to, bool keepAspect)
     {
         var u = ElementFrame.Unit(h);
         if (u == PointF.Empty) return box;

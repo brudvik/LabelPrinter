@@ -1212,4 +1212,13 @@ Ola!</value>
     <value>Velkommen,
 lille Emma!</value>
   </data>
+  <data name="SnapGrid" xml:space="preserve">
+    <value>Fest til rutenett</value>
+  </data>
+  <data name="AutoArrange" xml:space="preserve">
+    <value>Ordne automatisk</value>
+  </data>
+  <data name="AutoArrangeTip" xml:space="preserve">
+    <value>La programmet plassere tekst, kode og bilde igjen, som på en ny etikett</value>
+  </data>
 </root>

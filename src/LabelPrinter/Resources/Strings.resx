@@ -1211,4 +1211,13 @@ Oliver!</value>
     <value>Welcome,
 little Emma!</value>
   </data>
+  <data name="SnapGrid" xml:space="preserve">
+    <value>Snap to grid</value>
+  </data>
+  <data name="AutoArrange" xml:space="preserve">
+    <value>Arrange automatically</value>
+  </data>
+  <data name="AutoArrangeTip" xml:space="preserve">
+    <value>Let the app place the text, code and picture again, as on a new label</value>
+  </data>
 </root>

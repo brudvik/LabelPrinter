@@ -30,6 +30,9 @@ public sealed partial class MainForm
                 string[] parts = step.Split('=', 2);
                 string arg = parts.Length > 1 ? parts[1] : "";
                 string file = Path.Combine(dir, parts[0] == "menu" ? $"{prefix}-menu{arg}.png" : $"{prefix}-{parts[0]}.png");
+                // A step that fails is written down and skipped, so the run goes on instead of stopping at an error dialog.
+                try
+                {
                 switch (parts[0])
                 {
                     case var m when m.StartsWith("main"): SaveWindow(file); break;
@@ -70,6 +73,10 @@ public sealed partial class MainForm
                         break;
                     case "zoom": SetZoom(arg == "fit" ? null : float.Parse(arg, System.Globalization.CultureInfo.InvariantCulture)); break;
                     case "dots": _showDots.Checked = arg != "off"; break;
+                    case "grid": _snapGrid.Checked = arg != "off"; break;
+                    case "select": _selection = KeyOf(CurrentDocument(), int.Parse(arg)); _preview.Focus(); _preview.Invalidate(); break;
+                    case "drag": SnapshotDrag(arg); break; // drag=<grip>:<dx mm>:<dy mm>: as a mouse would, still held
+                    case "drop": EndDrag(); break;
                     case "state": // shows a made-up printer state, to see every colour without the printer in that state
                         _statusTimer.Stop();
                         ShowState(arg switch
@@ -88,6 +95,11 @@ public sealed partial class MainForm
                     case "settings": await CaptureDropDown(_printerSettingsButton!, file); break;
                     case "menu": await CaptureDropDown((ToolStripDropDownItem)MainMenuStrip!.Items[int.Parse(arg)], file); break;
                     default: OnSnapshotStep(parts[0], arg, file); break;
+                }
+                }
+                catch (Exception ex)
+                {
+                    File.AppendAllText(Path.Combine(dir, $"{prefix}-errors.txt"), $"{step}: {ex}{Environment.NewLine}");
                 }
                 await Task.Delay(300);
             }
@@ -179,6 +191,22 @@ public sealed partial class MainForm
         using var bmp = new Bitmap(control.Width, control.Height);
         control.DrawToBitmap(bmp, new Rectangle(Point.Empty, control.Size));
         bmp.Save(file, System.Drawing.Imaging.ImageFormat.Png);
+    }
+
+    /// <summary>Drags the chosen element's <paramref name="arg"/> grip (Body, SE …) by dx, dy mm, through the same steps as the mouse.</summary>
+    private void SnapshotDrag(string arg)
+    {
+        var parts = arg.Split(':');
+        var grip = Enum.Parse<Grip>(parts[0]);
+        float dx = float.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture);
+        float dy = float.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture);
+        var doc = CurrentDocument();
+        var e = doc.Elements[IndexOf(doc, _selection)];
+        var from = grip == Grip.Body ? ElementFrame.Centre(e.Bounds) : ElementFrame.HandleAt(e.Bounds, (float)e.Rotation, grip);
+        _drag = new CanvasDrag(grip, _selection!.Value, from, Point.Empty, e) { Started = true };
+        TakeOverLayout();
+        DragTo(new PointF(from.X + dx, from.Y + dy), Keys.None);
+        _preview.Invalidate();
     }
 }
 #endif

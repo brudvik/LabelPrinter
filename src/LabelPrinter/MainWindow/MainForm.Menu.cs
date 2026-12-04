@@ -62,11 +62,14 @@ public sealed partial class MainForm
         format.DropDownItems.Add(_border.MenuItem);
         format.DropDownItems.Add(_rotate.MenuItem);
         format.DropDownItems.Add(_invert.MenuItem);
+        format.DropDownItems.Add(new ToolStripSeparator());
+        format.DropDownItems.Add(AutoArrangeMenuItem());
 
         var view = new ToolStripMenuItem(Strings.MenuView);
         view.DropDownItems.AddRange(ZoomMenuItems());
         view.DropDownItems.Add(new ToolStripSeparator());
         view.DropDownItems.Add(_showDots.MenuItem);
+        view.DropDownItems.Add(_snapGrid.MenuItem);
         view.DropDownItems.Add(new ToolStripSeparator());
         view.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuRefreshStatus, _icons.Glyph(Icons.Refresh), async (_, _) =>
         {

@@ -32,7 +32,7 @@ public sealed partial class MainForm : Form
         BorderStyle = BorderStyle.None, Font = Theme.UiFont(12f), // grows with Windows' text size like the rest
     };
 
-    private readonly PictureBox _preview = new();   // the canvas the label is drawn on (see MainForm.Preview.cs)
+    private readonly LabelCanvas _preview = new();  // the canvas the label is drawn on and worked on (MainForm.Preview.cs, .Canvas.cs)
     private readonly SplitContainer _split = new() { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1, SplitterWidth = 5 };
 
     /// <summary>Set when the user picked another language or appearance: Program opens the window again.</summary>
@@ -67,6 +67,7 @@ public sealed partial class MainForm : Form
         _rotate = new Toggle(Strings.Rotate, _icons, Icons.Rotate);
         _invert = new Toggle(Strings.Invert, _icons, Icons.Invert);
         _showDots = new Toggle(Strings.ShowDots, _icons, Icons.Grid);
+        _snapGrid = new Toggle(Strings.SnapGrid, _icons, Icons.Ruler);
         _hAlign = new Choice([Strings.AlignLeft, Strings.AlignCenter, Strings.AlignRight], _icons,
             [Icons.AlignLeft, Icons.AlignCenter, Icons.AlignRight]);
         _vAlign = new Choice([Strings.AlignTop, Strings.AlignMiddle, Strings.AlignBottom], _icons,
@@ -96,6 +97,7 @@ public sealed partial class MainForm : Form
         UpdateConnectionLabel(); // the printer from last time is chosen now
         ResetUndo(); // the label from last time is where undo starts
         WireEvents();
+        WireCanvas();
 
         _loading = false;
         ApplySizeChoice();

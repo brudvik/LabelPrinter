@@ -167,17 +167,32 @@ public sealed partial class MainForm
         _zoomIn!.Enabled = _zoom is null || _zoom < ZoomSteps[^1];
     }
 
+    /// <summary>
+    /// Where the label is on the canvas, in screen pixels: centred in the space above the bar (or at the
+    /// margin when larger than the pane). Empty before the label is drawn.
+    /// </summary>
+    private Rectangle LabelOnScreen()
+    {
+        if (_label is null) return Rectangle.Empty;
+        float scale = PreviewScale;
+        int w = (int)(_label.Width * scale), h = (int)(_label.Height * scale);
+        int margin = Px(32);
+        int x = Math.Max(margin, (_preview.Width - w) / 2);
+        int y = Math.Max(margin, (_preview.Height - BarRoom + margin - h) / 2);
+        return new Rectangle(x, y, w, h);
+    }
+
+    /// <summary>Screen pixels per millimetre on the label at the current zoom.</summary>
+    private float PixelsPerMm => PreviewScale * LabelRenderer.Dpi / 25.4f;
+
     private void PaintPreview(object? sender, PaintEventArgs e)
     {
         if (_label is null) return;
         var g = e.Graphics;
         float scale = PreviewScale;
-        int w = (int)(_label.Width * scale), h = (int)(_label.Height * scale);
+        var onScreen = LabelOnScreen();
+        int x = onScreen.X, y = onScreen.Y, w = onScreen.Width, h = onScreen.Height;
         if (w <= 0 || h <= 0) return;
-        int margin = Px(32);
-        // Centred in the space above the bar (or at the margin when larger than the pane).
-        int x = Math.Max(margin, (_preview.Width - w) / 2);
-        int y = Math.Max(margin, (_preview.Height - BarRoom + margin - h) / 2);
         var rect = new RectangleF(x, y, w, h);
         // Die-cut labels have corners rounded by about 1 mm (8 printer dots).
         float radius = Math.Min(8 * scale, Math.Min(w, h) / 4f);
@@ -192,6 +207,7 @@ public sealed partial class MainForm
         // A hairline edge so the white label stands apart from a light canvas.
         using var edge = new Pen(Color.FromArgb(Theme.IsDark ? 0 : 30, 0, 0, 0));
         g.DrawPath(edge, path);
+        PaintCanvasOverlay(g, onScreen);
     }
 
     /// <summary>

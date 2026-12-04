@@ -1,0 +1,109 @@
+using System.Drawing.Drawing2D;
+
+namespace LabelPrinter;
+
+/// <summary>
+/// What is drawn over the label while working on it: the grid (when on), the chosen element's outline and
+/// handles, and the guides while dragging. Also the commands that go with it: the grid toggle and
+/// Format › Arrange automatically, which gives the layout back to the app.
+/// </summary>
+public sealed partial class MainForm
+{
+    /// <summary>The grid's step: one millimetre, a line every five drawn stronger.</summary>
+    private const float GridMm = 1f;
+
+    // Fixed colours, because the label is white in both themes: a clear blue for the chosen element and
+    // magenta for guides, as drawing programs use.
+    private static readonly Color SelectionColor = Color.FromArgb(0, 103, 192);
+    private static readonly Color GuideColor = Color.FromArgb(220, 0, 150);
+
+    private readonly Toggle _snapGrid;
+    private ToolStripMenuItem? _autoArrangeItem;
+
+    /// <summary>Format › Arrange automatically: the app places text, code and picture again, as on a new label.</summary>
+    private ToolStripMenuItem AutoArrangeMenuItem() => _autoArrangeItem = new ToolStripMenuItem(Strings.AutoArrange, _icons.Glyph(Icons.FitToBox), (_, _) =>
+    {
+        _arrangement = (_arrangement with { AutoArrange = true }).Arranged();
+        UpdateArrangeCommands();
+        UpdatePreview();
+        UpdateTitle();
+    }) { ToolTipText = Strings.AutoArrangeTip };
+
+    /// <summary>
+    /// Arranging by hand turns off what only the app's layout uses: "turn a quarter" turns the whole layout,
+    /// which means nothing once every element has its own place.
+    /// </summary>
+    private void UpdateArrangeCommands()
+    {
+        bool auto = _arrangement.AutoArrange;
+        if (_autoArrangeItem is not null) _autoArrangeItem.Enabled = !auto;
+        _rotate.Button.Enabled = _rotate.MenuItem.Enabled = auto;
+    }
+
+    private void PaintCanvasOverlay(Graphics g, Rectangle label)
+    {
+        float k = PixelsPerMm;
+        PointF Screen(PointF mm) => new(label.X + mm.X * k, label.Y + mm.Y * k);
+        var smoothing = g.SmoothingMode;
+
+        if (_snapGrid.Checked) PaintGrid(g, label, k, Px(1));
+
+        var doc = CurrentDocument();
+        int chosen = IndexOf(doc, _selection);
+        if (chosen >= 0)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            var e = doc.Elements[chosen];
+            var corners = ElementFrame.Corners(e.Bounds, (float)e.Rotation).Select(Screen).ToArray();
+            using var outline = new Pen(SelectionColor, Math.Max(1f, Px(1) * 1.5f));
+            if (!_preview.Focused) outline.DashStyle = DashStyle.Dash; // chosen, but the keys go elsewhere
+            g.DrawPolygon(outline, corners);
+            int size = Px(8);
+            using var fill = new SolidBrush(Color.White);
+            using var border = new Pen(SelectionColor, Math.Max(1f, Px(1) * 1.5f));
+            foreach (var h in ElementFrame.Handles)
+            {
+                var at = Screen(ElementFrame.HandleAt(e.Bounds, (float)e.Rotation, h));
+                var square = new RectangleF(at.X - size / 2f, at.Y - size / 2f, size, size);
+                g.FillRectangle(fill, square);
+                g.DrawRectangle(border, square.X, square.Y, square.Width, square.Height);
+            }
+        }
+
+        if (_guides.Length > 0)
+        {
+            g.SmoothingMode = SmoothingMode.None;
+            using var pen = new Pen(GuideColor, Math.Max(1, Px(1)));
+            foreach (var guide in _guides)
+            {
+                if (guide.Vertical)
+                {
+                    float x = label.X + guide.Position * k;
+                    g.DrawLine(pen, x, label.Top - Px(6), x, label.Bottom + Px(6));
+                }
+                else
+                {
+                    float y = label.Y + guide.Position * k;
+                    g.DrawLine(pen, label.Left - Px(6), y, label.Right + Px(6), y);
+                }
+            }
+        }
+        g.SmoothingMode = smoothing;
+    }
+
+    /// <summary>Small dots where the grid lines cross, every millimetre (when they are not too close), stronger every five.</summary>
+    private static void PaintGrid(Graphics g, Rectangle label, float pxPerMm, int onePixel)
+    {
+        float step = pxPerMm * GridMm < 6 ? 5 : GridMm;
+        using var light = new SolidBrush(Color.FromArgb(120, 0, 103, 192));
+        using var strong = new SolidBrush(Color.FromArgb(220, 0, 103, 192));
+        float widthMm = label.Width / pxPerMm, heightMm = label.Height / pxPerMm;
+        for (float y = step; y < heightMm - 0.05f; y += step)
+            for (float x = step; x < widthMm - 0.05f; x += step)
+            {
+                bool five = MathF.Round(x) % 5 == 0 && MathF.Round(y) % 5 == 0;
+                float r = (five ? 2.5f : 1.5f) * onePixel;
+                g.FillRectangle(five ? strong : light, label.X + x * pxPerMm - r / 2, label.Y + y * pxPerMm - r / 2, r, r);
+            }
+    }
+}

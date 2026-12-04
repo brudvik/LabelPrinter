@@ -50,6 +50,7 @@ public sealed partial class MainForm
         _density.Value = Clamp(s.Density, _density);
         _density.Enabled = PrintsDirect;
         _showDots.Checked = s.ShowDots;
+        _snapGrid.Checked = s.SnapToGrid;
 
         if (s.WindowBounds is [int x, int y, int w, int h]
             && new Rectangle(x, y, w, h) is var b
@@ -88,6 +89,7 @@ public sealed partial class MainForm
             _ => DirectUsbKey,
         };
         s.ShowDots = _showDots.Checked;
+        s.SnapToGrid = _snapGrid.Checked;
         s.LabelOffsetMm = _offsetX.Value;
         s.Density = (int)_density.Value;
         s.Session = _discardOnClose && _savedDocument is not null ? _savedDocument : CurrentDocument();

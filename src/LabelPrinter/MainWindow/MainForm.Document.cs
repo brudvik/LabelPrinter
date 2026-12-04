@@ -56,6 +56,8 @@ public sealed partial class MainForm
         bool wasLoading = _loading;
         _loading = true;
         _arrangement = d;
+        if (IndexOf(d, _selection) < 0) _selection = null; // the chosen element is not on this label
+        UpdateArrangeCommands();
         var text = d.MainText ?? new TextElement();
         try
         {

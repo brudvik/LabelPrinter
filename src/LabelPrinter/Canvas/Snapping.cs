@@ -47,7 +47,7 @@ public static class Snapping
     /// A straight box being sized by <paramref name="h"/>: the sides the handle moves line up with a target
     /// (or the grid), the others stay. Returns the box and the guides to show.
     /// </summary>
-    public static (RectangleF Box, Guide[] Guides) Resize(RectangleF box, Handle h, SnapTargets targets, float reach, float grid)
+    public static (RectangleF Box, Guide[] Guides) Resize(RectangleF box, Grip h, SnapTargets targets, float reach, float grid)
     {
         var u = ElementFrame.Unit(h);
         var guides = new List<Guide>();

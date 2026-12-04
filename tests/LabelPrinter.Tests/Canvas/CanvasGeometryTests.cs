@@ -16,11 +16,11 @@ public class CanvasGeometryTests
     }
 
     [Theory]
-    [InlineData(20f, 15f, Handle.Body)]
-    [InlineData(10f, 10f, Handle.NW)]
-    [InlineData(30.3f, 15.2f, Handle.E)]
-    [InlineData(5f, 15f, Handle.None)]
-    public void A_click_touches_a_handle_the_body_or_nothing(float x, float y, Handle expected)
+    [InlineData(20f, 15f, Grip.Body)]
+    [InlineData(10f, 10f, Grip.NW)]
+    [InlineData(30.3f, 15.2f, Grip.E)]
+    [InlineData(5f, 15f, Grip.None)]
+    public void A_click_touches_a_handle_the_body_or_nothing(float x, float y, Grip expected)
     {
         Assert.Equal(expected, ElementFrame.HitTest(Box, 0, new PointF(x, y), reach: 1));
     }
@@ -29,9 +29,9 @@ public class CanvasGeometryTests
     public void A_turned_box_is_touched_where_it_is_drawn()
     {
         // Turned a quarter about its centre (20, 15): 10 wide, 20 high, from x 15 to 25 and y 5 to 25.
-        Assert.Equal(Handle.Body, ElementFrame.HitTest(Box, 90, new PointF(20, 6), reach: 0.5f));
-        Assert.Equal(Handle.None, ElementFrame.HitTest(Box, 90, new PointF(12, 15), reach: 0.5f));
-        var top = ElementFrame.HandleAt(Box, 90, Handle.N); // the box's top side now faces right
+        Assert.Equal(Grip.Body, ElementFrame.HitTest(Box, 90, new PointF(20, 6), reach: 0.5f));
+        Assert.Equal(Grip.None, ElementFrame.HitTest(Box, 90, new PointF(12, 15), reach: 0.5f));
+        var top = ElementFrame.HandleAt(Box, 90, Grip.N); // the box's top side now faces right
         Near(25, top.X); Near(15, top.Y);
         Near(new RectangleF(15, 5, 10, 20), ElementFrame.AxisBounds(Box, 90));
     }
@@ -39,23 +39,23 @@ public class CanvasGeometryTests
     [Fact]
     public void Sizing_by_a_corner_keeps_the_opposite_corner()
     {
-        var r = ElementDrag.Resize(Box, 0, Handle.SE, new PointF(30, 20), new PointF(35, 22), keepAspect: false);
+        var r = ElementDrag.Resize(Box, 0, Grip.SE, new PointF(30, 20), new PointF(35, 22), keepAspect: false);
         Near(new RectangleF(10, 10, 25, 12), r);
-        var l = ElementDrag.Resize(Box, 0, Handle.NW, new PointF(10, 10), new PointF(12, 8), keepAspect: false);
+        var l = ElementDrag.Resize(Box, 0, Grip.NW, new PointF(10, 10), new PointF(12, 8), keepAspect: false);
         Near(new RectangleF(12, 8, 18, 12), l);
     }
 
     [Fact]
     public void Sizing_by_a_side_moves_that_side_only()
     {
-        var r = ElementDrag.Resize(Box, 0, Handle.E, new PointF(30, 15), new PointF(33, 40), keepAspect: false);
+        var r = ElementDrag.Resize(Box, 0, Grip.E, new PointF(30, 15), new PointF(33, 40), keepAspect: false);
         Near(new RectangleF(10, 10, 23, 10), r);
     }
 
     [Fact]
     public void A_corner_can_keep_the_proportions()
     {
-        var r = ElementDrag.Resize(Box, 0, Handle.SE, new PointF(30, 20), new PointF(50, 21), keepAspect: true);
+        var r = ElementDrag.Resize(Box, 0, Grip.SE, new PointF(30, 20), new PointF(50, 21), keepAspect: true);
         Near(2f, r.Width / r.Height); // proportions 2:1 kept
         Near(10, r.X); Near(10, r.Y);
     }
@@ -64,18 +64,18 @@ public class CanvasGeometryTests
     public void A_turned_box_grows_along_its_own_side_and_its_far_side_stays()
     {
         // Turned a quarter: its right side (E) faces down. Dragging that handle down 4 mm makes it 4 mm longer.
-        var far = ElementFrame.HandleAt(Box, 90, Handle.W);
-        var from = ElementFrame.HandleAt(Box, 90, Handle.E);
-        var r = ElementDrag.Resize(Box, 90, Handle.E, from, new PointF(from.X, from.Y + 4), keepAspect: false);
+        var far = ElementFrame.HandleAt(Box, 90, Grip.W);
+        var from = ElementFrame.HandleAt(Box, 90, Grip.E);
+        var r = ElementDrag.Resize(Box, 90, Grip.E, from, new PointF(from.X, from.Y + 4), keepAspect: false);
         Near(24, r.Width); Near(10, r.Height);
-        var farAfter = ElementFrame.HandleAt(r, 90, Handle.W);
+        var farAfter = ElementFrame.HandleAt(r, 90, Grip.W);
         Near(far.X, farAfter.X); Near(far.Y, farAfter.Y);
     }
 
     [Fact]
     public void Never_smaller_than_the_least_size()
     {
-        var r = ElementDrag.Resize(Box, 0, Handle.E, new PointF(30, 15), new PointF(0, 15), keepAspect: false);
+        var r = ElementDrag.Resize(Box, 0, Grip.E, new PointF(30, 15), new PointF(0, 15), keepAspect: false);
         Near(ElementDrag.MinSizeMm, r.Width);
         Near(10, r.X);
     }
@@ -114,18 +114,18 @@ public class CanvasGeometryTests
     public void Sizing_snaps_the_moving_side_only()
     {
         var targets = SnapTargets.For(new SizeF(40, 30), 1.5f, []);
-        var (box, guides) = Snapping.Resize(RectangleF.FromLTRB(10, 10, 38.3f, 20), Handle.E, targets, reach: 0.5f, grid: 0);
+        var (box, guides) = Snapping.Resize(RectangleF.FromLTRB(10, 10, 38.3f, 20), Grip.E, targets, reach: 0.5f, grid: 0);
         Near(38.5f, box.Right); // the margin line at 40 − 1.5
         Near(10, box.Left);
         Assert.Contains(new Guide(true, 38.5f), guides);
     }
 
     [Theory]
-    [InlineData(Handle.N, 0f, 0f)]
-    [InlineData(Handle.E, 0f, 90f)]
-    [InlineData(Handle.N, 90f, 90f)]
-    [InlineData(Handle.SE, 0f, 135f)]
-    public void Handles_point_where_they_face(Handle h, float rotation, float expected)
+    [InlineData(Grip.N, 0f, 0f)]
+    [InlineData(Grip.E, 0f, 90f)]
+    [InlineData(Grip.N, 90f, 90f)]
+    [InlineData(Grip.SE, 0f, 135f)]
+    public void Handles_point_where_they_face(Grip h, float rotation, float expected)
     {
         Near(expected, ElementFrame.Direction(h, rotation));
     }

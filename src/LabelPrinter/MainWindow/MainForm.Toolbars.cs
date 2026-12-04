@@ -230,6 +230,7 @@ public sealed partial class MainForm
         bar.Items.Add(_invert.Button);
         bar.Items.Add(new ToolStripSeparator());
         bar.Items.Add(_showDots.Button);
+        bar.Items.Add(_snapGrid.Button);
         return CenterItems(bar);
     }
 

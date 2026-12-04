@@ -44,6 +44,9 @@ public sealed class AppSettings
     /// <summary>Bluetooth printers connected from this PC, offered in the printer list.</summary>
     public List<SavedBluetoothPrinter> BluetoothPrinters { get; set; } = [];
     public bool ShowDots { get; set; }
+
+    /// <summary>Elements dragged on the label come to rest on a millimetre grid (View › Snap to grid).</summary>
+    public bool SnapToGrid { get; set; }
     /// <summary>x, y, width, height of the window in its normal (not maximised) state.</summary>
     public int[]? WindowBounds { get; set; }
     public bool WindowMaximized { get; set; }

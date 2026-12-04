@@ -1,7 +1,7 @@
 namespace LabelPrinter;
 
 /// <summary>What a point on the label touches: an element's body, one of its eight handles, or nothing.</summary>
-public enum Handle
+public enum Grip
 {
     None,
     Body,
@@ -23,14 +23,14 @@ public enum Handle
 public static class ElementFrame
 {
     /// <summary>Every handle, corners and edges, in the order they are drawn.</summary>
-    public static readonly Handle[] Handles = [Handle.NW, Handle.N, Handle.NE, Handle.E, Handle.SE, Handle.S, Handle.SW, Handle.W];
+    public static readonly Grip[] Handles = [Grip.NW, Grip.N, Grip.NE, Grip.E, Grip.SE, Grip.S, Grip.SW, Grip.W];
 
     /// <summary>Where on the box's sides a handle sits: −0.5 (left/top) … 0.5 (right/bottom).</summary>
-    public static PointF Unit(Handle h) => h switch
+    public static PointF Unit(Grip h) => h switch
     {
-        Handle.NW => new(-0.5f, -0.5f), Handle.N => new(0, -0.5f), Handle.NE => new(0.5f, -0.5f),
-        Handle.E => new(0.5f, 0), Handle.SE => new(0.5f, 0.5f), Handle.S => new(0, 0.5f),
-        Handle.SW => new(-0.5f, 0.5f), Handle.W => new(-0.5f, 0),
+        Grip.NW => new(-0.5f, -0.5f), Grip.N => new(0, -0.5f), Grip.NE => new(0.5f, -0.5f),
+        Grip.E => new(0.5f, 0), Grip.SE => new(0.5f, 0.5f), Grip.S => new(0, 0.5f),
+        Grip.SW => new(-0.5f, 0.5f), Grip.W => new(-0.5f, 0),
         _ => PointF.Empty,
     };
 
@@ -59,7 +59,7 @@ public static class ElementFrame
     }
 
     /// <summary>Where a handle is on the label.</summary>
-    public static PointF HandleAt(RectangleF box, float rotation, Handle h)
+    public static PointF HandleAt(RectangleF box, float rotation, Grip h)
     {
         var u = Unit(h);
         return ToLabel(box, rotation, new PointF(u.X * box.Width, u.Y * box.Height));
@@ -67,7 +67,7 @@ public static class ElementFrame
 
     /// <summary>The box's four corners on the label, clockwise from the top left.</summary>
     public static PointF[] Corners(RectangleF box, float rotation) =>
-        [HandleAt(box, rotation, Handle.NW), HandleAt(box, rotation, Handle.NE), HandleAt(box, rotation, Handle.SE), HandleAt(box, rotation, Handle.SW)];
+        [HandleAt(box, rotation, Grip.NW), HandleAt(box, rotation, Grip.NE), HandleAt(box, rotation, Grip.SE), HandleAt(box, rotation, Grip.SW)];
 
     /// <summary>The smallest straight rectangle around the turned box.</summary>
     public static RectangleF AxisBounds(RectangleF box, float rotation)
@@ -81,11 +81,11 @@ public static class ElementFrame
     /// What <paramref name="p"/> touches: a handle within <paramref name="reach"/> mm (handles take
     /// precedence, so a small element can still be sized), the body, or nothing.
     /// </summary>
-    public static Handle HitTest(RectangleF box, float rotation, PointF p, float reach, bool handles = true)
+    public static Grip HitTest(RectangleF box, float rotation, PointF p, float reach, bool handles = true)
     {
         if (handles)
         {
-            Handle best = Handle.None;
+            Grip best = Grip.None;
             float bestDistance = reach;
             foreach (var h in Handles)
             {
@@ -93,17 +93,17 @@ public static class ElementFrame
                 float d = MathF.Sqrt((at.X - p.X) * (at.X - p.X) + (at.Y - p.Y) * (at.Y - p.Y));
                 if (d <= bestDistance) { best = h; bestDistance = d; }
             }
-            if (best != Handle.None) return best;
+            if (best != Grip.None) return best;
         }
         var local = ToLocal(box, rotation, p);
-        return Math.Abs(local.X) <= box.Width / 2 && Math.Abs(local.Y) <= box.Height / 2 ? Handle.Body : Handle.None;
+        return Math.Abs(local.X) <= box.Width / 2 && Math.Abs(local.Y) <= box.Height / 2 ? Grip.Body : Grip.None;
     }
 
     /// <summary>
     /// The direction a handle points on the label, in degrees clockwise from "up" (0 = N, 90 = E), for the
     /// matching sizing cursor of a turned element.
     /// </summary>
-    public static float Direction(Handle h, float rotation)
+    public static float Direction(Grip h, float rotation)
     {
         var u = Unit(h);
         float baseAngle = MathF.Atan2(u.X, -u.Y) * 180 / MathF.PI;
