@@ -13,7 +13,7 @@ public sealed partial class MainForm
 
     private Card? _shapeCard;
     private readonly SearchDropDown _shapeKind = new() { Dock = DockStyle.Fill };
-    private readonly NumericUpDown _shapeStroke = new()
+    private readonly NumberBox _shapeStroke = new()
     {
         Minimum = 0.1m, Maximum = 10, Value = 0.5m, DecimalPlaces = 1, Increment = 0.1m, TextAlign = HorizontalAlignment.Right,
     };

@@ -103,7 +103,7 @@ public sealed partial class MainForm
         s.Save();
     }
 
-    private static decimal Clamp(decimal value, NumericUpDown n) => Math.Clamp(value, n.Minimum, n.Maximum);
+    private static decimal Clamp(decimal value, NumberBox n) => Math.Clamp(value, n.Minimum, n.Maximum);
 
     /// <summary>How a size choice is stored: preset name, or "custom" whatever the language.</summary>
     private static string SizeKey(SizeChoice c) => c.IsCustom ? LabelDocument.CustomSize : c.Name;

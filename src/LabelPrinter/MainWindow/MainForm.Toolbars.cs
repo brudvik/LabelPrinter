@@ -9,23 +9,23 @@ public sealed partial class MainForm
     // The printer and label toolbar
     private readonly ToolStripSearchDropDown _printer = new(225, Strings.Printer); // room for "Phomemo M110 – direkte via USB"
     private readonly ToolStripSearchDropDown _size = new(120, Strings.FormatTip);
-    private readonly NumericUpDown _widthMm = Num(10, 48, 40, 1);
-    private readonly NumericUpDown _heightMm = Num(10, 300, 30, 1);
-    private readonly NumericUpDown _copies = Num(1, 100, 1, 0);
+    private readonly NumberBox _widthMm = Num(10, 48, 40, 1);
+    private readonly NumberBox _heightMm = Num(10, 300, 30, 1);
+    private readonly NumberBox _copies = Num(1, 100, 1, 0);
 
     /// <summary>The number {counter} has on the first label printed; enabled only when the label uses a counter.</summary>
-    private readonly NumericUpDown _counterStart = Num(0, 999999, 1, 0);
-    private readonly NumericUpDown _offsetX = Num(-10, 10, 0, 1);
+    private readonly NumberBox _counterStart = Num(0, 999999, 1, 0);
+    private readonly NumberBox _offsetX = Num(-10, 10, 0, 1);
 
     /// <summary>Print darkness for direct USB; disabled while a Windows driver prints (it has its own).</summary>
-    private readonly NumericUpDown _density = Num(DirectPrinter.MinDensity, DirectPrinter.MaxDensity, DirectPrinter.DefaultDensity, 0);
+    private readonly NumberBox _density = Num(DirectPrinter.MinDensity, DirectPrinter.MaxDensity, DirectPrinter.DefaultDensity, 0);
     private readonly List<ToolStripItem> _customSizeItems = [];
     private ToolStripDropDownButton? _printerSettingsButton;   // offset, darkness and calibration
 
     // The text toolbar
     private readonly ToolStripSearchDropDown _font = new(160, Strings.Font);
-    private readonly NumericUpDown _fontSize = Num(4, 200, 14, 0);
-    private readonly NumericUpDown _padding = Num(0, 10, 1.5m, 1);
+    private readonly NumberBox _fontSize = Num(4, 200, 14, 0);
+    private readonly NumberBox _padding = Num(0, 10, 1.5m, 1);
     private readonly Toggle _autoFit, _bold, _border, _rotate, _invert, _showDots;
     private readonly Choice _hAlign, _vAlign;
 
@@ -119,7 +119,7 @@ public sealed partial class MainForm
         };
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        void Row(string label, string hint, NumericUpDown field)
+        void Row(string label, string hint, NumberBox field)
         {
             var name = new Label { Text = label, AutoSize = true, Anchor = AnchorStyles.Left, ForeColor = Theme.Text, Margin = new Padding(0, Px(4), Px(16), Px(4)) };
             field.Width = Tx(64);
@@ -276,7 +276,7 @@ public sealed partial class MainForm
         return new ToolStripControlHost(control) { AutoSize = false, Width = Tx(width), Height = control.PreferredSize.Height, ToolTipText = tip, Margin = new Padding(Px(2), 1, Px(2), 1) };
     }
 
-    private static NumericUpDown Num(decimal min, decimal max, decimal value, int decimals) => new()
+    private static NumberBox Num(decimal min, decimal max, decimal value, int decimals) => new()
     {
         Minimum = min, Maximum = max, Value = value, DecimalPlaces = decimals,
         Increment = decimals == 0 ? 1 : 0.5m, TextAlign = HorizontalAlignment.Right,
