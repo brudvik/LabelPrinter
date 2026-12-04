@@ -49,7 +49,10 @@ $repoUrl = "https://github.com/brudvik/LabelPrinter"
 $utf8 = New-Object System.Text.UTF8Encoding $false
 
 function Invoke-Native([string]$What, [scriptblock]$Command) {
-    & $Command
+    # The exit code says whether it worked: git and gh write warnings and progress to their error output,
+    # which Windows PowerShell would otherwise take as a stopping error.
+    $ErrorActionPreference = "Continue"
+    & $Command 2>&1 | ForEach-Object { "$_" }
     if ($LASTEXITCODE -ne 0) { throw "$What failed (exit code $LASTEXITCODE)." }
 }
 
