@@ -17,6 +17,9 @@ public sealed class ModernRenderer : ToolStripProfessionalRenderer
     /// <summary>Put in a button's <c>Tag</c> to draw it as the main action.</summary>
     public const string AccentTag = "accent";
 
+    /// <summary>A ribbon group's toolbar (its <c>Tag</c>): drawn on the ribbon's card colour.</summary>
+    public const string RibbonTag = "ribbon";
+
     public ModernRenderer() : base(new Colors())
     {
         RoundedEdges = false;
@@ -57,7 +60,7 @@ public sealed class ModernRenderer : ToolStripProfessionalRenderer
     protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e)
     {
         // Menus and drop-down panels a shade lighter than the window, like Windows 11 flyouts.
-        var color = e.ToolStrip is ToolStripDropDown ? Theme.Flyout : Theme.Surface;
+        var color = e.ToolStrip is ToolStripDropDown ? Theme.Flyout : Equals(e.ToolStrip.Tag, RibbonTag) ? Theme.Card : Theme.Surface;
         using var brush = new SolidBrush(color);
         e.Graphics.FillRectangle(brush, e.AffectedBounds);
     }
@@ -123,6 +126,12 @@ public sealed class ModernRenderer : ToolStripProfessionalRenderer
     protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
     {
         var item = e.Item;
+        if (item.Tag is RibbonTab { Selected: true })
+        {
+            // The shown ribbon tab: an accent bar under its name, as in Office.
+            float k = item.Owner!.DeviceDpi / 96f, w = Math.Max(16 * k, item.Width - 20 * k);
+            Theme.FillRounded(e.Graphics, Theme.Accent, new RectangleF((item.Width - w) / 2, item.Height - 4 * k, w, 3 * k), 1.5f * k);
+        }
         if (!item.Selected && !item.Pressed) return;
         if (!item.Enabled && item.IsOnDropDown) return;
         // Top-level menu items get a rounded highlight; items in a menu one inset from the panel's edges.

@@ -1364,4 +1364,70 @@ lille Emma!</value>
   <data name="TplFrom" xml:space="preserve">
     <value>Fra:</value>
   </data>
+  <data name="TabHome" xml:space="preserve">
+    <value>Hjem</value>
+  </data>
+  <data name="TabInsert" xml:space="preserve">
+    <value>Sett inn</value>
+  </data>
+  <data name="TabDesign" xml:space="preserve">
+    <value>Utforming</value>
+  </data>
+  <data name="TabPrinter" xml:space="preserve">
+    <value>Skriver</value>
+  </data>
+  <data name="TabView" xml:space="preserve">
+    <value>Vis</value>
+  </data>
+  <data name="GroupUndo" xml:space="preserve">
+    <value>Angre</value>
+  </data>
+  <data name="GroupFont" xml:space="preserve">
+    <value>Skrift</value>
+  </data>
+  <data name="GroupAlignment" xml:space="preserve">
+    <value>Justering</value>
+  </data>
+  <data name="GroupElement" xml:space="preserve">
+    <value>Element</value>
+  </data>
+  <data name="GroupPrint" xml:space="preserve">
+    <value>Skriv ut</value>
+  </data>
+  <data name="GroupContent" xml:space="preserve">
+    <value>Innhold</value>
+  </data>
+  <data name="GroupShapes" xml:space="preserve">
+    <value>Former</value>
+  </data>
+  <data name="GroupFields" xml:space="preserve">
+    <value>Felt</value>
+  </data>
+  <data name="GroupLabel" xml:space="preserve">
+    <value>Etikett</value>
+  </data>
+  <data name="GroupArrange" xml:space="preserve">
+    <value>Ordne</value>
+  </data>
+  <data name="GroupPrinter" xml:space="preserve">
+    <value>Skriver</value>
+  </data>
+  <data name="GroupCopies" xml:space="preserve">
+    <value>Nummerering</value>
+  </data>
+  <data name="GroupZoom" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="GroupShow" xml:space="preserve">
+    <value>Vis</value>
+  </data>
+  <data name="GroupLook" xml:space="preserve">
+    <value>Språk og utseende</value>
+  </data>
+  <data name="GroupHelp" xml:space="preserve">
+    <value>Hjelp</value>
+  </data>
+  <data name="MotifShort" xml:space="preserve">
+    <value>Motiv</value>
+  </data>
 </root>

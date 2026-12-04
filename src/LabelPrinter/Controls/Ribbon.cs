@@ -1,0 +1,196 @@
+namespace LabelPrinter;
+
+/// <summary>Put in a tab's <c>Tag</c>: whether it is the shown one (drawn underlined by <see cref="ModernRenderer"/>).</summary>
+public sealed class RibbonTab
+{
+    public bool Selected { get; set; }
+}
+
+/// <summary>
+/// An Office-style ribbon: a row of tabs (a menu bar, so a File menu sits first and works as menus do) over
+/// a rounded panel that shows the chosen tab's page, its commands in named groups side by side. When the
+/// window is narrow, groups wrap to a further row rather than hiding. Its height follows what it shows.
+/// </summary>
+public sealed class Ribbon : Control
+{
+    private readonly List<(ToolStripMenuItem Tab, RibbonPage Page)> _pages = [];
+    private int _shown = -1;
+
+    public Ribbon(Font font, Size iconSize)
+    {
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw
+            | ControlStyles.UserPaint, true);
+        Font = font;
+        BackColor = Theme.Surface;
+        Dock = DockStyle.Top;
+        Tabs = new MenuStrip
+        {
+            ImageScalingSize = iconSize, Font = font, BackColor = Theme.Surface, Dock = DockStyle.None,
+            Padding = new Padding(LogicalToDeviceUnits(6), LogicalToDeviceUnits(2), 0, 0),
+        };
+        Controls.Add(Tabs);
+    }
+
+    /// <summary>The tab row: a menu bar. Put a File menu in it first with <see cref="AddMenu"/>.</summary>
+    public MenuStrip Tabs { get; }
+
+    /// <summary>The shown page's place, from 0.</summary>
+    public int Shown => _shown;
+
+    /// <summary>A menu in the tab row (File), before the tabs.</summary>
+    public void AddMenu(ToolStripMenuItem menu) => Tabs.Items.Add(menu);
+
+    /// <summary>A new tab and its empty page; the first one added is shown.</summary>
+    public RibbonPage AddPage(string name)
+    {
+        var page = new RibbonPage(Font) { Visible = false };
+        var tab = new ToolStripMenuItem(name) { Tag = new RibbonTab() };
+        int index = _pages.Count;
+        tab.Click += (_, _) => Show(index);
+        _pages.Add((tab, page));
+        Tabs.Items.Add(tab);
+        Controls.Add(page);
+        // A group that grows or shrinks (a field shown or hidden) can change the page's height.
+        page.Layout += (_, e) => { if (e.AffectedControl != page) PerformLayout(); };
+        if (_shown < 0) Show(0);
+        return page;
+    }
+
+    /// <summary>Shows page <paramref name="index"/> under its tab.</summary>
+    public void Show(int index)
+    {
+        if (index < 0 || index >= _pages.Count) return;
+        _shown = index;
+        for (int i = 0; i < _pages.Count; i++)
+        {
+            ((RibbonTab)_pages[i].Tab.Tag!).Selected = i == index;
+            _pages[i].Page.Visible = i == index;
+        }
+        Tabs.Invalidate();
+        PerformLayout();
+        Invalidate();
+    }
+
+    private int Gap => LogicalToDeviceUnits(8);
+    private int Radius => LogicalToDeviceUnits(6);
+
+    /// <summary>Where the rounded panel is: under the tabs, a little in from the window's sides.</summary>
+    private Rectangle PanelArea(int pageHeight)
+    {
+        int top = Tabs.Bottom + LogicalToDeviceUnits(2);
+        return new Rectangle(Gap, top, Math.Max(0, Width - 2 * Gap), pageHeight + 2 * Radius);
+    }
+
+    protected override void OnLayout(LayoutEventArgs e)
+    {
+        base.OnLayout(e);
+        if (Tabs is null) return; // setting the font in the constructor lays out before the tabs exist
+        Tabs.Bounds = new Rectangle(0, 0, Width, Tabs.GetPreferredSize(new Size(Width, 0)).Height);
+        if (_shown < 0) return;
+        var page = _pages[_shown].Page;
+        int inner = Math.Max(0, Width - 2 * Gap - 2 * Radius);
+        int height = page.GetPreferredSize(new Size(inner, 0)).Height;
+        var panel = PanelArea(height);
+        page.Bounds = new Rectangle(panel.X + Radius, panel.Y + Radius, inner, height);
+        int wanted = panel.Bottom + Gap / 2;
+        if (Height != wanted) Height = wanted;
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        using (var back = new SolidBrush(Theme.Surface)) e.Graphics.FillRectangle(back, ClientRectangle);
+        if (_shown < 0 || Tabs is null) return;
+        var panel = PanelArea(_pages[_shown].Page.Height);
+        var box = new RectangleF(panel.X, panel.Y, panel.Width - 1, panel.Height - 1);
+        Theme.FillRounded(e.Graphics, Theme.Card, box, Radius);
+        Theme.DrawRounded(e.Graphics, Theme.Border, box, Radius);
+    }
+}
+
+/// <summary>One tab's page of the ribbon: its groups side by side (wrapping when the window is narrow).</summary>
+public sealed class RibbonPage : FlowLayoutPanel
+{
+    public RibbonPage(Font font)
+    {
+        Font = font;
+        BackColor = Theme.Card;
+        WrapContents = true;
+        Margin = Padding.Empty;
+        Padding = Padding.Empty;
+    }
+
+    /// <summary>The height a group's row of commands has (big buttons: icon over text), so captions line up.</summary>
+    public int RowHeight => Math.Max(LogicalToDeviceUnits(48), Font.Height * 2 + LogicalToDeviceUnits(18));
+
+    /// <summary>A named group of commands; returns its toolbar (items can be added later).</summary>
+    public ToolStrip AddGroup(string name, params ToolStripItem[] items)
+    {
+        var group = new RibbonGroup(name, RowHeight, Font);
+        group.Strip.Items.AddRange(items);
+        group.Fit();
+        Controls.Add(group);
+        return group.Strip;
+    }
+}
+
+/// <summary>A group on a ribbon page: a row of commands, its name under them, a thin line at its right.</summary>
+internal sealed class RibbonGroup : Control
+{
+    private readonly string _name;
+    private readonly int _row;
+
+    public RibbonGroup(string name, int row, Font font)
+    {
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw
+            | ControlStyles.UserPaint, true);
+        _name = name;
+        _row = row;
+        Font = font;
+        BackColor = Theme.Card;
+        Margin = Padding.Empty;
+        Strip = new ToolStrip
+        {
+            LayoutStyle = ToolStripLayoutStyle.Flow, GripStyle = ToolStripGripStyle.Hidden, AutoSize = false,
+            BackColor = Theme.Card, Font = font, Padding = Padding.Empty, Tag = ModernRenderer.RibbonTag,
+            ImageScalingSize = new Size(LogicalToDeviceUnits(16), LogicalToDeviceUnits(16)),
+        };
+        Controls.Add(Strip);
+        Strip.ItemAdded += (_, _) => Fit();
+        Strip.LayoutCompleted += (_, _) => { if (Strip.Width != StripWidth()) Fit(); };
+    }
+
+    public ToolStrip Strip { get; }
+
+    private int Side => LogicalToDeviceUnits(8);
+    private int CaptionHeight => Font.Height + LogicalToDeviceUnits(4);
+
+    private int StripWidth() => Strip.Items.Cast<ToolStripItem>().Where(i => i.Available)
+        .Sum(i => i.GetPreferredSize(Size.Empty).Width + i.Margin.Horizontal) + LogicalToDeviceUnits(2);
+
+    /// <summary>Sizes the group to its commands (all in one row, each centred on it) and its name.</summary>
+    public void Fit()
+    {
+        foreach (ToolStripItem item in Strip.Items)
+        {
+            int free = Math.Max(0, _row - item.GetPreferredSize(Size.Empty).Height);
+            item.Margin = new Padding(item.Margin.Left, free / 2, item.Margin.Right, free - free / 2);
+        }
+        int strip = StripWidth();
+        int caption = TextRenderer.MeasureText(_name, Font).Width + LogicalToDeviceUnits(8);
+        int width = Math.Max(strip, caption);
+        Strip.Bounds = new Rectangle(Side + (width - strip) / 2, 0, strip, _row);
+        Size = new Size(width + 2 * Side + 1, _row + CaptionHeight);
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics;
+        using (var back = new SolidBrush(BackColor)) g.FillRectangle(back, ClientRectangle);
+        var caption = new Rectangle(0, _row, Width - 1, CaptionHeight);
+        TextRenderer.DrawText(g, _name, Font, caption, Theme.TextSecondary,
+            TextFormatFlags.HorizontalCenter | TextFormatFlags.Top | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+        using var pen = new Pen(Theme.Divider);
+        int pad = LogicalToDeviceUnits(6);
+        g.DrawLine(pen, Width - 1, pad, Width - 1, Height - pad);
+    }
+}

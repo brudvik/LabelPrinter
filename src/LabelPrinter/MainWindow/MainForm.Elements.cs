@@ -96,19 +96,6 @@ public sealed partial class MainForm
         ];
     }
 
-    /// <summary>Edit's commands for the chosen element: Duplicate (Ctrl+D) and Delete (the Delete key on the label).</summary>
-    private ToolStripItem[] ElementEditItems()
-    {
-        var duplicate = new ToolStripMenuItem(Strings.MenuDuplicate, _icons.Glyph(Icons.Copy), (_, _) => DuplicateSelected())
-            { ShortcutKeys = Keys.Control | Keys.D };
-        // No real shortcut: Delete must still delete letters in the text box. The label handles the key itself.
-        var delete = new ToolStripMenuItem(Strings.MenuDeleteElement, _icons.Glyph(Icons.Delete), (_, _) => DeleteSelected())
-            { ShortcutKeyDisplayString = "Del" };
-        _elementCommands.AddRange([duplicate, delete]);
-        UpdateElementCommands();
-        return [duplicate, delete];
-    }
-
     private SizeF LabelSizeMm => new((float)_widthMm.Value, (float)_heightMm.Value);
     private float ShortSideMm => Math.Min(LabelSizeMm.Width, LabelSizeMm.Height);
 

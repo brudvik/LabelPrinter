@@ -73,19 +73,6 @@ public sealed partial class MainForm
         UpdatePreviewBar();
     }
 
-    /// <summary>The menu items for zoom (View menu), with their shortcuts.</summary>
-    private ToolStripItem[] ZoomMenuItems() =>
-    [
-        new ToolStripMenuItem(Strings.ZoomIn, _icons.Glyph(Icons.ZoomIn), (_, _) => StepZoom(+1))
-            { ShortcutKeys = Keys.Control | Keys.Oemplus, ShortcutKeyDisplayString = "Ctrl++" },
-        new ToolStripMenuItem(Strings.ZoomOut, _icons.Glyph(Icons.ZoomOut), (_, _) => StepZoom(-1))
-            { ShortcutKeys = Keys.Control | Keys.OemMinus, ShortcutKeyDisplayString = "Ctrl+−" },
-        new ToolStripMenuItem(Strings.ZoomFit, _icons.Glyph(Icons.ZoomFit), (_, _) => SetZoom(null))
-            { ShortcutKeys = Keys.Control | Keys.D0 },
-        new ToolStripMenuItem(Strings.ZoomActual, null, (_, _) => SetZoom(1f))
-            { ShortcutKeys = Keys.Control | Keys.D1 },
-    ];
-
     /// <summary>The bar sits centred near the bottom of the pane.</summary>
     private void PlaceBar()
     {

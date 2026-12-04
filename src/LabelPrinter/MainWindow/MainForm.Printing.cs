@@ -12,7 +12,6 @@ public sealed partial class MainForm
 
     private string? _busyMessage;   // the progress text shown, cleared at the end unless a result replaced it
     private readonly List<ToolStripItem> _printCommands = [];
-    private ToolStripButton _printButton = null!;
     private readonly ToolStripProgressBar _printProgress = new() { Style = ProgressBarStyle.Marquee, Visible = false, MarqueeAnimationSpeed = 30 };
 
     /// <summary>Checks the printer before sending a job. Returns false if the user should act first.</summary>
@@ -72,7 +71,7 @@ public sealed partial class MainForm
     {
         _printing = printing;
         foreach (var command in _printCommands) command.Enabled = !printing;
-        _printButton.Text = printing ? Strings.Printing : Strings.Print;
+        foreach (var b in _printButtons) b.Text = printing ? Strings.Printing : Strings.Print;
         _printProgress.Visible = printing;
         if (printing) ShowBusy(Strings.CheckingPrinter);
         else if (_messageLabel.Text == _busyMessage) _messageLabel.Text = ""; // cancelled or failed: no stale "sending…"

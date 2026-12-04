@@ -18,16 +18,25 @@ public sealed partial class MainForm
     private static readonly Color GuideColor = Color.FromArgb(220, 0, 150);
 
     private readonly Toggle _snapGrid;
-    private ToolStripMenuItem? _autoArrangeItem;
+    private ToolStripItem? _autoArrangeItem;
 
-    /// <summary>Format › Arrange automatically: the app places text, code and picture again, as on a new label.</summary>
-    private ToolStripMenuItem AutoArrangeMenuItem() => _autoArrangeItem = new ToolStripMenuItem(Strings.AutoArrange, _icons.Glyph(Icons.FitToBox), (_, _) =>
+    /// <summary>Design › Arrange automatically: the app places text, code and picture again, as on a new label.</summary>
+    private ToolStripButton AutoArrangeButton()
     {
-        _arrangement = (_arrangement with { AutoArrange = true }).Arranged();
-        UpdateArrangeCommands();
-        UpdatePreview();
-        UpdateTitle();
-    }) { ToolTipText = Strings.AutoArrangeTip };
+        var button = new ToolStripButton(Strings.AutoArrange, _icons.Glyph(Icons.FitToBox))
+        {
+            DisplayStyle = ToolStripItemDisplayStyle.ImageAndText, ToolTipText = Strings.AutoArrangeTip,
+        };
+        button.Click += (_, _) =>
+        {
+            _arrangement = (_arrangement with { AutoArrange = true }).Arranged();
+            UpdateArrangeCommands();
+            UpdatePreview();
+            UpdateTitle();
+        };
+        _autoArrangeItem = button;
+        return button;
+    }
 
     /// <summary>
     /// Arranging by hand turns off what only the app's layout uses: "turn a quarter" turns the whole layout,

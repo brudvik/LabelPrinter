@@ -1,16 +1,15 @@
 namespace LabelPrinter;
 
 /// <summary>
-/// The menu bar: File (with recent files), Edit, Format, View (language, appearance) and Help (About).
+/// The File menu (with recent files), the language and appearance choices the View tab offers, and About.
 /// </summary>
 public sealed partial class MainForm
 {
     private readonly ToolStripMenuItem _recentMenu = new();
 
-    private MenuStrip BuildMenu()
+    /// <summary>File, first in the ribbon's tab row: new, open, save, recent files, printing, exit.</summary>
+    private ToolStripMenuItem BuildFileMenu()
     {
-        var menu = new MenuStrip { ImageScalingSize = IconSize, Font = Font, BackColor = Theme.Surface, Padding = new Padding(Px(4), Px(2), 0, Px(2)) };
-
         var file = new ToolStripMenuItem(Strings.MenuFile);
         file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuNewLabel, _icons.Glyph(Icons.NewDoc), (_, _) => NewLabel())
             { ShortcutKeys = Keys.Control | Keys.N });
@@ -38,66 +37,10 @@ public sealed partial class MainForm
         file.DropDownItems.Add(calibrateItem);
         file.DropDownItems.Add(new ToolStripSeparator());
         file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuExit, _icons.Glyph(Icons.Exit), (_, _) => Close()));
-
-        // Menu shortcuts are handled before the text box sees the key, so Ctrl+Z undoes the whole label
-        // (not only the text box's own last edit). Ctrl+Shift+Z also redoes, as in many programs.
-        var edit = new ToolStripMenuItem(Strings.MenuEdit);
-        var undo = new ToolStripMenuItem(Strings.MenuUndo, _icons.Glyph(Icons.Undo), (_, _) => UndoClicked())
-            { ShortcutKeys = Keys.Control | Keys.Z };
-        var redo = new ToolStripMenuItem(Strings.MenuRedo, _icons.Glyph(Icons.Redo), (_, _) => RedoClicked())
-            { ShortcutKeys = Keys.Control | Keys.Y };
-        var redoAlt = new ToolStripMenuItem(Strings.MenuRedo, null, (_, _) => RedoClicked())
-            { ShortcutKeys = Keys.Control | Keys.Shift | Keys.Z, Visible = false };
-        // Ctrl+A only on the label (the label handles it): in the text box it still selects the text.
-        var selectAll = new ToolStripMenuItem(Strings.MenuSelectAll, null, (_, _) => { SelectAll(); _preview.Focus(); })
-            { ShortcutKeyDisplayString = "Ctrl+A" };
-        edit.DropDownItems.AddRange([undo, redo, redoAlt, new ToolStripSeparator(), .. ElementEditItems(), selectAll]);
-
-        var insert = new ToolStripMenuItem(Strings.MenuInsert);
-        insert.DropDownItems.AddRange(InsertItems());
-        _undoCommands.Add(undo);
-        _redoCommands.AddRange([redo, redoAlt]);
-
-        var format = new ToolStripMenuItem(Strings.MenuFormat);
-        format.DropDownItems.Add(_bold.MenuItem);
-        format.DropDownItems.Add(_autoFit.MenuItem);
-        format.DropDownItems.Add(new ToolStripSeparator());
-        format.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuHAlign, null, _hAlign.MenuItems));
-        format.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuVAlign, null, _vAlign.MenuItems));
-        format.DropDownItems.Add(new ToolStripSeparator());
-        format.DropDownItems.Add(_border.MenuItem);
-        format.DropDownItems.Add(_rotate.MenuItem);
-        format.DropDownItems.Add(_invert.MenuItem);
-        format.DropDownItems.Add(new ToolStripSeparator());
-        format.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuOrder, _icons.Glyph(Icons.ToFront), OrderItems(shortcuts: true)));
-        format.DropDownItems.AddRange(GroupItems(shortcuts: true));
-        format.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuAlign, _icons.Glyph(Icons.ObjectLeft), AlignItems()));
-        format.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuTurn, _icons.Glyph(Icons.Rotate), TurnItems(shortcuts: true)));
-        format.DropDownItems.Add(AutoArrangeMenuItem());
-
-        var view = new ToolStripMenuItem(Strings.MenuView);
-        view.DropDownItems.AddRange(ZoomMenuItems());
-        view.DropDownItems.Add(new ToolStripSeparator());
-        view.DropDownItems.Add(_showDots.MenuItem);
-        view.DropDownItems.Add(_snapGrid.MenuItem);
-        view.DropDownItems.Add(new ToolStripSeparator());
-        view.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuRefreshStatus, _icons.Glyph(Icons.Refresh), async (_, _) =>
-        {
-            _quietUntil = DateTime.MinValue;
-            await RefreshPrinterState();
-        }) { ShortcutKeys = Keys.F5 });
-        view.DropDownItems.Add(new ToolStripSeparator());
-        view.DropDownItems.Add(BuildLanguageMenu());
-        view.DropDownItems.Add(BuildThemeMenu());
-
-        var help = new ToolStripMenuItem(Strings.MenuHelp);
-        help.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuAbout, _icons.Glyph(Icons.Info), (_, _) => ShowAbout()));
-
-        menu.Items.AddRange([file, edit, insert, format, view, help]);
-        return menu;
+        return file;
     }
 
-    /// <summary>View → Language: Windows' language, or a fixed one. Picking one reopens the window.</summary>
+    /// <summary>View › Language: Windows' language, or a fixed one. Picking one reopens the window.</summary>
     private ToolStripMenuItem BuildLanguageMenu()
     {
         var menu = new ToolStripMenuItem(Strings.MenuLanguage, _icons.Glyph(Icons.Language));
@@ -119,7 +62,7 @@ public sealed partial class MainForm
         return menu;
     }
 
-    /// <summary>View → Appearance: as Windows, light or dark. Picking one reopens the window.</summary>
+    /// <summary>View › Appearance: as Windows, light or dark. Picking one reopens the window.</summary>
     private ToolStripMenuItem BuildThemeMenu()
     {
         var menu = new ToolStripMenuItem(Strings.MenuTheme, _icons.Glyph(Icons.Invert));

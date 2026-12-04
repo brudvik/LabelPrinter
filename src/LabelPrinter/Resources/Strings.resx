@@ -1363,4 +1363,70 @@ little Emma!</value>
   <data name="TplFrom" xml:space="preserve">
     <value>From:</value>
   </data>
+  <data name="TabHome" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="TabInsert" xml:space="preserve">
+    <value>Insert</value>
+  </data>
+  <data name="TabDesign" xml:space="preserve">
+    <value>Design</value>
+  </data>
+  <data name="TabPrinter" xml:space="preserve">
+    <value>Printer</value>
+  </data>
+  <data name="TabView" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="GroupUndo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="GroupFont" xml:space="preserve">
+    <value>Font</value>
+  </data>
+  <data name="GroupAlignment" xml:space="preserve">
+    <value>Alignment</value>
+  </data>
+  <data name="GroupElement" xml:space="preserve">
+    <value>Element</value>
+  </data>
+  <data name="GroupPrint" xml:space="preserve">
+    <value>Print</value>
+  </data>
+  <data name="GroupContent" xml:space="preserve">
+    <value>Content</value>
+  </data>
+  <data name="GroupShapes" xml:space="preserve">
+    <value>Shapes</value>
+  </data>
+  <data name="GroupFields" xml:space="preserve">
+    <value>Fields</value>
+  </data>
+  <data name="GroupLabel" xml:space="preserve">
+    <value>Label</value>
+  </data>
+  <data name="GroupArrange" xml:space="preserve">
+    <value>Arrange</value>
+  </data>
+  <data name="GroupPrinter" xml:space="preserve">
+    <value>Printer</value>
+  </data>
+  <data name="GroupCopies" xml:space="preserve">
+    <value>Numbering</value>
+  </data>
+  <data name="GroupZoom" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="GroupShow" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="GroupLook" xml:space="preserve">
+    <value>Language and look</value>
+  </data>
+  <data name="GroupHelp" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="MotifShort" xml:space="preserve">
+    <value>Motif</value>
+  </data>
 </root>

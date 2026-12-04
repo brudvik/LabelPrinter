@@ -77,18 +77,16 @@ public sealed partial class MainForm : Form
             field.Fit(Font, DeviceDpi / 96f, Theme.TextScale);
 
         var statusStrip = BuildStatusBar();
-        var textBar = BuildTextToolbar();
-        var printBar = BuildPrinterToolbar();
-        var menu = BuildMenu();
+        BuildCustomSizeItems();
+        var ribbon = BuildRibbon();
         BuildBody();
 
         // Docking: the fill area first, then the bars from the inside out.
         Controls.Add(_split);
-        Controls.Add(textBar);
-        Controls.Add(printBar);
-        Controls.Add(menu);
+        Controls.Add(ribbon);
         Controls.Add(statusStrip);
-        MainMenuStrip = menu;
+        MainMenuStrip = ribbon.Tabs;
+        TakeShortcuts(StripsIn(ribbon));
 
         LoadPrinters();
         LoadFonts();
