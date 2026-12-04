@@ -1,8 +1,9 @@
 namespace LabelPrinter;
 
 /// <summary>
-/// The row of open labels over the canvas, as tabs in a browser: click one to show it, its × (or a middle
-/// click) to close it, + for a new label. The shown tab joins the canvas below it; a label with unsaved
+/// The row of open labels above the canvas, as tabs in a browser: click one to show it, its × (or a middle
+/// click) to close it, + for a new label. The row is in the window's surface colour and the shown tab in the
+/// canvas's, so it runs into the canvas below it (with curved feet, as a browser tab); a label with unsaved
 /// changes shows a dot after its name. Drawn in the app's style; tabs narrow when many are open.
 /// </summary>
 public sealed class DocumentTabs : Control
@@ -43,24 +44,27 @@ public sealed class DocumentTabs : Control
 
     private int Px(int v) => LogicalToDeviceUnits(v);
     private int TabHeight => Font.Height + Px(14);
+
+    /// <summary>The room above the tabs, in logical pixels: the card column starts as far down, so the tops line up.</summary>
+    public const int TopGap = 8;
     private int CloseSize => Px(16);
 
     protected override void OnFontChanged(EventArgs e)
     {
         base.OnFontChanged(e);
-        Height = TabHeight + Px(6);
+        Height = TabHeight + Px(TopGap);
     }
 
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
-        Height = TabHeight + Px(6);
+        Height = TabHeight + Px(TopGap);
     }
 
     /// <summary>Each tab's box, and the + button's, left to right; tabs share the width when many.</summary>
     private (Rectangle[] Tabs, Rectangle Add) TabBoxes()
     {
-        int left = Px(12), top = Height - TabHeight, add = TabHeight;
+        int left = Px(8), top = Height - TabHeight, add = TabHeight;
         int room = Math.Max(0, Width - left - add - Px(16));
         int each = _tabs.Count == 0 ? 0 : Math.Clamp(room / _tabs.Count, Px(90), Px(200));
         var boxes = new Rectangle[_tabs.Count];
@@ -76,7 +80,7 @@ public sealed class DocumentTabs : Control
     {
         var g = e.Graphics;
         g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-        using (var back = new SolidBrush(Theme.Canvas)) g.FillRectangle(back, ClientRectangle);
+        using (var back = new SolidBrush(Theme.Surface)) g.FillRectangle(back, ClientRectangle);
         var (boxes, add) = TabBoxes();
         for (int i = 0; i < boxes.Length; i++)
         {
@@ -84,16 +88,18 @@ public sealed class DocumentTabs : Control
             bool active = i == _active, hover = i == _hover;
             if (active || hover)
             {
-                // The shown tab: the card colour, rounded at the top only, running into the canvas edge.
+                // The shown tab: the canvas's colour, rounded at the top and curving out at its feet into the
+                // canvas below; a tab under the pointer is only shaded.
                 using var path = new System.Drawing.Drawing2D.GraphicsPath();
-                int r = Px(6);
+                int r = Px(7), f = active ? Px(6) : 0;
+                if (f > 0) path.AddArc(box.X - 2 * f, box.Bottom - 2 * f, 2 * f, 2 * f, 90, -90);
                 path.AddArc(box.X, box.Y, 2 * r, 2 * r, 180, 90);
-                path.AddArc(box.Right - 2 * r - 1, box.Y, 2 * r, 2 * r, 270, 90);
-                path.AddLine(box.Right - 1, box.Bottom, box.X, box.Bottom);
+                path.AddArc(box.Right - 2 * r, box.Y, 2 * r, 2 * r, 270, 90);
+                if (f > 0) path.AddArc(box.Right, box.Bottom - 2 * f, 2 * f, 2 * f, 180, -90);
+                else path.AddLine(box.Right, box.Bottom, box.X, box.Bottom);
                 path.CloseFigure();
-                using var fill = new SolidBrush(active ? Theme.Card : Theme.Hover);
+                using var fill = new SolidBrush(active ? Theme.Canvas : Theme.Hover);
                 g.FillPath(fill, path);
-                if (active) { using var edge = new Pen(Theme.Border); g.DrawPath(edge, path); }
             }
             else if (i + 1 != _active && i + 1 < boxes.Length)
             {

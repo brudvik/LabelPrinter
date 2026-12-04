@@ -143,7 +143,8 @@ public sealed partial class MainForm
         // plus room for three lines of text: when the panel is shorter than that (a small window, large text)
         // the panel scrolls rather than squeezing the text away. The column is sized here, not docked:
         // a docked child makes a scrolling panel's area grow with it.
-        var column = new Panel { BackColor = Theme.Surface, Padding = new Padding(Px(12), Px(12), Px(4), Px(12)) };
+        // Its top is level with the tops of the label tabs over the preview.
+        var column = new Panel { BackColor = Theme.Surface, Padding = new Padding(Px(12), Px(DocumentTabs.TopGap), Px(4), Px(12)) };
         // Docking order: the filling text card first, then the stack at the bottom.
         column.Controls.Add(textCard);
         column.Controls.Add(stack);

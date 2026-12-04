@@ -30,7 +30,7 @@ public sealed partial class MainForm
     private void BuildDocumentTabs()
     {
         _documentTabs.Font = Font;
-        _documentTabs.BackColor = Theme.Canvas;
+        _documentTabs.BackColor = Theme.Surface;
         _split.Panel2.Controls.Add(_documentTabs);
         _documentTabs.TabClicked += SwitchToSlot;
         _documentTabs.CloseClicked += i => CloseSlot(i);
