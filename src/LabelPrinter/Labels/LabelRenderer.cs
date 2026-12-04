@@ -159,6 +159,25 @@ public static partial class LabelRenderer
         }
     }
 
+    /// <summary>
+    /// The size in points a text is drawn at in its box: its own size, or as large as fits (an empty text:
+    /// as large as one line would be). Used to type on the label at the size the text will have.
+    /// </summary>
+    public static float TextSizePt(SceneText t)
+    {
+        if (!t.AutoFit) return t.FontSizePt;
+        float dotsPerMm = Dpi / 25.4f;
+        var area = new RectangleF(0, 0, t.BoundsMm.Width * dotsPerMm, t.BoundsMm.Height * dotsPerMm);
+        using var bmp = new Bitmap(1, 1);
+        bmp.SetResolution(Dpi, Dpi);
+        using var g = Graphics.FromImage(bmp);
+        g.PageUnit = GraphicsUnit.Pixel;
+        g.TextRenderingHint = TextRenderingHint.AntiAlias;
+        using var fmt = new StringFormat { Alignment = t.HAlign, LineAlignment = t.VAlign, Trimming = StringTrimming.None };
+        string text = string.IsNullOrEmpty(t.Text) ? "Ag" : t.Text;
+        return FindFittingSize(g, text, t.FontFamily, t.Bold ? FontStyle.Bold : FontStyle.Regular, area, fmt);
+    }
+
     /// <summary>Largest font size (in points) at which the text fits inside the area.</summary>
     private static float FindFittingSize(Graphics g, string text, string family, FontStyle style,
         RectangleF area, StringFormat fmt)

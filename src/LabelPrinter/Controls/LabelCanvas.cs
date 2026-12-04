@@ -20,5 +20,5 @@ public sealed class LabelCanvas : PictureBox
     }
 
     protected override bool IsInputKey(Keys keyData) =>
-        (keyData & Keys.KeyCode) is Keys.Left or Keys.Right or Keys.Up or Keys.Down or Keys.Escape || base.IsInputKey(keyData);
+        (keyData & Keys.KeyCode) is Keys.Left or Keys.Right or Keys.Up or Keys.Down or Keys.Escape or Keys.Enter || base.IsInputKey(keyData);
 }

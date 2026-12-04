@@ -81,6 +81,7 @@ public sealed partial class MainForm
                     case "delete": DeleteSelected(); break;
                     case "dup": DuplicateSelected(); break;
                     case "all": SelectAll(); break;
+                    case "type": BeginTextInPlace(SelectedIndices(CurrentDocument()).LastOrDefault(-1)); break; // open the chosen text on the label
                     case "add": ToggleInSelection(CurrentDocument(), int.Parse(arg)); break; // add=<index>: as a Ctrl-click
                     case "group": GroupSelected(); break;
                     case "ungroup": UngroupSelected(); break;

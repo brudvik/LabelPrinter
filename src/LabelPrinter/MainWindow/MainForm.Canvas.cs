@@ -4,7 +4,8 @@ namespace LabelPrinter;
 /// Working on the label in the preview: clicking an element chooses it (a group whole), Shift/Ctrl-click
 /// adds or removes, dragging on empty label draws a selection rectangle; dragging moves what is chosen,
 /// dragging a handle sizes it (several at once in step), the arrow keys nudge it, and edges and middles
-/// line up with guides (Alt drags freely; an optional grid). A double click chooses one member of a group.
+/// line up with guides (Alt drags freely; an optional grid). A double click chooses one member of a group,
+/// or types a text right on the label (MainForm.TextInPlace.cs).
 /// The first move hands the layout over from the app to the user, until Format › Arrange automatically.
 /// </summary>
 public sealed partial class MainForm
@@ -34,6 +35,7 @@ public sealed partial class MainForm
         _preview.MouseDoubleClick += (_, e) => { if (e.Button == MouseButtons.Left) CanvasDoubleClick(e.Location); };
         _preview.KeyDown += CanvasKey;
         _preview.LostFocus += (_, _) => _preview.Invalidate();
+        _preview.Resize += (_, _) => EndTextInPlace(); // the label moves; the box would be left behind
         _snapGrid.Changed += () => _preview.Invalidate();
     }
 
@@ -115,13 +117,19 @@ public sealed partial class MainForm
         _bandAdds = adds;
     }
 
-    /// <summary>A double click chooses the one element under the pointer, even inside a group.</summary>
+    /// <summary>
+    /// A double click chooses the one element under the pointer, even inside a group; on a text chosen alone
+    /// (or one outside any group) it opens the text for typing right on the label.
+    /// </summary>
     private void CanvasDoubleClick(Point at)
     {
         _drag = null; // the second click's drag must not choose the whole group again when it ends
         var doc = CurrentDocument();
         int touched = ElementHit.Topmost(doc.Elements, ToMm(at), HandleReach / PixelsPerMm);
-        if (touched >= 0) SelectElement(KeyOf(doc, touched));
+        if (touched < 0) return;
+        bool alone = doc.Elements[touched].Group == 0 || SelectedIndices(doc) is [var only] && only == touched;
+        if (alone && doc.Elements[touched] is TextElement) BeginTextInPlace(touched);
+        else SelectElement(KeyOf(doc, touched));
     }
 
     private void CanvasMove(Point at)
@@ -234,6 +242,13 @@ public sealed partial class MainForm
         if (e.KeyCode == Keys.Escape) { SelectElement(null); return; }
         if (e.KeyCode == Keys.Delete) { DeleteSelected(); e.Handled = true; return; }
         if (e.KeyCode == Keys.A && e.Control) { SelectAll(); e.Handled = true; return; }
+        if ((e.KeyCode == Keys.Enter || e.KeyCode == Keys.F2) && SelectedIndices(CurrentDocument()) is [var one]
+            && CurrentDocument().Elements[one] is TextElement)
+        {
+            BeginTextInPlace(one);
+            e.Handled = e.SuppressKeyPress = true;
+            return;
+        }
         float step = e.Shift ? 5f : _snapGrid.Checked ? GridMm : 0.5f;
         var delta = e.KeyCode switch
         {
