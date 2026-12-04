@@ -542,4 +542,10 @@ Av: skarpt svart-hvitt, bra for logoer og tegninger.</value>
 Mørkere bruker mer batteri og kan gjøre fine detaljer uskarpe.
 Bare ved utskrift direkte via USB; en Windows-skriverdriver har sin egen innstilling.</value>
   </data>
+  <data name="BtNotFound" xml:space="preserve">
+    <value>Fant ikke Bluetooth-skriveren. Er Bluetooth slått på på denne PC-en?</value>
+  </data>
+  <data name="BtNotReachable" xml:space="preserve">
+    <value>Ingen svar fra Bluetooth-skriveren. Er den slått på og i nærheten, og ikke koblet til en mobil?</value>
+  </data>
 </root>

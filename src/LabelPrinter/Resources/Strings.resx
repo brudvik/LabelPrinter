@@ -542,4 +542,10 @@ Off: sharp black and white, good for logos and drawings.</value>
 Darker uses more battery and can smudge fine detail.
 Only when printing directly over USB; a Windows printer driver has its own setting.</value>
   </data>
+  <data name="BtNotFound" xml:space="preserve">
+    <value>The Bluetooth printer was not found. Is Bluetooth turned on on this PC?</value>
+  </data>
+  <data name="BtNotReachable" xml:space="preserve">
+    <value>No answer from the Bluetooth printer. Is it switched on and nearby, and not connected to a phone?</value>
+  </data>
 </root>

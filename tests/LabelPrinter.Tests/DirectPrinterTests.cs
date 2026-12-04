@@ -2,7 +2,7 @@ namespace LabelPrinter.Tests;
 
 /// <summary>Printing without the driver: the commands must be exactly what the driver would send.</summary>
 [Collection(PrinterDriverCollection.Name)]
-public class DirectUsbPrinterTests
+public class DirectPrinterTests
 {
     private static LabelContent Content(string text = "Blåbærsyltetøy") =>
         new(text, "Arial", true, 14, true, StringAlignment.Center, StringAlignment.Center, 1.5f,
@@ -24,7 +24,7 @@ public class DirectUsbPrinterTests
             LabelPrintService.Print(LabelPrintService.DefaultPrinterName, label, widthMm, heightMm, copies, printToFile: file);
             byte[] driver = DriverOutputTests.WaitForFile(file);
 
-            byte[] ours = DirectUsbPrinter.BuildJob(label, LabelPrintService.DefaultLeftMm(widthMm), heightMm, copies);
+            byte[] ours = DirectPrinter.BuildJob(label, LabelPrintService.DefaultLeftMm(widthMm), heightMm, copies);
 
             Assert.Equal(Convert.ToHexString(driver), Convert.ToHexString(ours));
         }
@@ -47,7 +47,7 @@ public class DirectUsbPrinterTests
         {
             LabelPrintService.Print(LabelPrintService.DefaultPrinterName, labels, 40, 30, printToFile: file);
             byte[] driver = DriverOutputTests.WaitForFile(file);
-            byte[] ours = DirectUsbPrinter.BuildJob(labels, LabelPrintService.DefaultLeftMm(40), 30);
+            byte[] ours = DirectPrinter.BuildJob(labels, LabelPrintService.DefaultLeftMm(40), 30);
 
             Assert.Equal(Convert.ToHexString(driver), Convert.ToHexString(ours));
         }
@@ -65,8 +65,8 @@ public class DirectUsbPrinterTests
         var made = new List<Bitmap>();
         try
         {
-            byte[] fromList = DirectUsbPrinter.BuildJob(kept, 8.5f, 30);
-            byte[] onDemand = DirectUsbPrinter.BuildJob(3, i =>
+            byte[] fromList = DirectPrinter.BuildJob(kept, 8.5f, 30);
+            byte[] onDemand = DirectPrinter.BuildJob(3, i =>
             {
                 var b = LabelRenderer.Render(40, 30, Content($"Nr {i + 1}"));
                 made.Add(b);
@@ -92,7 +92,7 @@ public class DirectUsbPrinterTests
     public void Density_goes_into_every_label_and_stays_in_range(int asked, int sent)
     {
         using var label = LabelRenderer.Render(40, 30, Content());
-        byte[] job = DirectUsbPrinter.BuildJob(label, 8.5f, 30, copies: 2, DirectUsbPrinter.ClampDensity(asked));
+        byte[] job = DirectPrinter.BuildJob(label, 8.5f, 30, copies: 2, DirectPrinter.ClampDensity(asked));
 
         // The density command 1B 4E 04 <n>, once per label.
         var found = Enumerable.Range(0, job.Length - 3)
@@ -112,7 +112,7 @@ public class DirectUsbPrinterTests
     public void Job_has_set_up_image_and_end_commands()
     {
         using var label = LabelRenderer.Render(40, 30, Content());
-        string hex = Convert.ToHexString(DirectUsbPrinter.BuildJob(label, 8.5f, 30, copies: 1));
+        string hex = Convert.ToHexString(DirectPrinter.BuildJob(label, 8.5f, 30, copies: 1));
 
         Assert.StartsWith("1F112305" + "1B4E0406" + "1F110A" + "1D763000" + "3000" + "EF00", hex); // 48 bytes x 239 lines
         Assert.EndsWith("1FF00500" + "1FF00300", hex);
@@ -122,8 +122,8 @@ public class DirectUsbPrinterTests
     public void Each_copy_repeats_the_label_and_the_job_ends_once()
     {
         using var label = LabelRenderer.Render(40, 30, Content());
-        string one = Convert.ToHexString(DirectUsbPrinter.BuildJob(label, 8.5f, 30, copies: 1));
-        string three = Convert.ToHexString(DirectUsbPrinter.BuildJob(label, 8.5f, 30, copies: 3));
+        string one = Convert.ToHexString(DirectPrinter.BuildJob(label, 8.5f, 30, copies: 1));
+        string three = Convert.ToHexString(DirectPrinter.BuildJob(label, 8.5f, 30, copies: 3));
 
         string perLabel = one[..^8];   // without the final 1FF00300
         Assert.Equal(perLabel + perLabel + perLabel + "1FF00300", three);
@@ -137,7 +137,7 @@ public class DirectUsbPrinterTests
         using var black = new Bitmap(320, 240);
         using (var g = Graphics.FromImage(black)) g.Clear(Color.Black);
 
-        byte[] raster = DirectUsbPrinter.Raster(black, 8.5f, 30, out int widthBytes, out int lines);
+        byte[] raster = DirectPrinter.Raster(black, 8.5f, 30, out int widthBytes, out int lines);
 
         Assert.Equal(48, widthBytes);
         Assert.Equal(239, lines);
@@ -153,7 +153,7 @@ public class DirectUsbPrinterTests
     public void Calibration_ruler_fills_the_whole_head_width()
     {
         using var ruler = LabelRenderer.RenderCalibration(48, 30);
-        byte[] raster = DirectUsbPrinter.Raster(ruler, 0, 30, out int widthBytes, out _);
+        byte[] raster = DirectPrinter.Raster(ruler, 0, 30, out int widthBytes, out _);
 
         // first row: the 0 mm tick at the far left
         Assert.Equal(48, widthBytes);

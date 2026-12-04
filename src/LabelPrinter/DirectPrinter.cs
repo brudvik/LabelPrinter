@@ -1,10 +1,10 @@
 namespace LabelPrinter;
 
 /// <summary>
-/// Prints straight to the M110S over USB, without the printer maker's Windows driver. It sends the same
+/// Prints straight to the M110S over USB or Bluetooth, without the printer maker's Windows driver. It sends the same
 /// commands that driver sends (captured from its output), so the printer cannot tell the difference.
 /// </summary>
-public static class DirectUsbPrinter
+public static class DirectPrinter
 {
     /// <summary>
     /// The driver's print density, which Phomemo's own app calls "Normal". Higher is darker:
@@ -130,10 +130,10 @@ public static class DirectUsbPrinter
 
     /// <summary>Sends labels to the printer as one job, one label per bitmap, in order.</summary>
     public static Task PrintAsync(IReadOnlyList<Bitmap> labels, float widthMm, float heightMm, float offsetXMm,
-        CancellationToken ct = default, byte density = DefaultDensity)
+        CancellationToken ct = default, byte density = DefaultDensity, PrinterPort port = default)
     {
         float leftMm = LabelPrintService.DefaultLeftMm(widthMm) + offsetXMm;
-        return SendAsync(BuildJob(labels, leftMm, heightMm, ClampDensity(density)), ct);
+        return SendAsync(BuildJob(labels, leftMm, heightMm, ClampDensity(density)), port, ct);
     }
 
     /// <summary>
@@ -141,25 +141,25 @@ public static class DirectUsbPrinter
     /// it is needed and disposing it after; see <see cref="BuildJob(int, Func{int, Bitmap}, float, float, byte)"/>.
     /// </summary>
     public static Task PrintAsync(int count, Func<int, Bitmap> labelAt, float widthMm, float heightMm, float offsetXMm,
-        CancellationToken ct = default, byte density = DefaultDensity)
+        CancellationToken ct = default, byte density = DefaultDensity, PrinterPort port = default)
     {
         float leftMm = LabelPrintService.DefaultLeftMm(widthMm) + offsetXMm;
-        return SendAsync(BuildJob(count, labelAt, leftMm, heightMm, ClampDensity(density)), ct);
+        return SendAsync(BuildJob(count, labelAt, leftMm, heightMm, ClampDensity(density)), port, ct);
     }
 
     /// <summary>A density the printer accepts: values outside its range are moved to the nearest end.</summary>
     internal static byte ClampDensity(int density) => (byte)Math.Clamp(density, MinDensity, MaxDensity);
 
-    /// <summary>Sends a finished job over USB. Throws with a message for the user if it cannot.</summary>
-    private static async Task SendAsync(byte[] job, CancellationToken ct)
+    /// <summary>Sends a finished job over USB or Bluetooth. Throws with a message for the user if it cannot.</summary>
+    private static async Task SendAsync(byte[] job, PrinterPort port, CancellationToken ct)
     {
-        var (usb, problem) = UsbPrinterConnection.Open();
-        if (usb is null)
+        var (link, problem) = await PrinterLink.OpenAsync(port, ct);
+        if (link is null)
             throw new IOException(problem);
 
-        await using (usb)
+        await using (link)
         {
-            if (!await usb.WriteAsync(job, TimeSpan.FromSeconds(10), ct))
+            if (!await link.WriteAsync(job, TimeSpan.FromSeconds(10), ct))
                 throw new IOException(Strings.PrintTimeout);
         }
     }

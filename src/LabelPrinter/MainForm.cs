@@ -127,7 +127,7 @@ public sealed class MainForm : Form
     private readonly NumericUpDown _counterStart = Num(0, 999999, 1, 0);
     private readonly NumericUpDown _offsetX = Num(-10, 10, 0, 1);
     /// <summary>Print darkness for direct USB; disabled while a Windows driver prints (it has its own).</summary>
-    private readonly NumericUpDown _density = Num(DirectUsbPrinter.MinDensity, DirectUsbPrinter.MaxDensity, DirectUsbPrinter.DefaultDensity, 0);
+    private readonly NumericUpDown _density = Num(DirectPrinter.MinDensity, DirectPrinter.MaxDensity, DirectPrinter.DefaultDensity, 0);
     private readonly List<ToolStripItem> _customSizeItems = [];
 
     // Toolbar: text
@@ -1464,7 +1464,7 @@ public sealed class MainForm : Form
                 try
                 {
                     byte density = (byte)_density.Value; // read here: the job is built off the window's thread
-                    await Task.Run(() => DirectUsbPrinter.PrintAsync(count, labelAt, widthMm, heightMm, offsetMm, density: density));
+                    await Task.Run(() => DirectPrinter.PrintAsync(count, labelAt, widthMm, heightMm, offsetMm, density: density));
                 }
                 finally
                 {

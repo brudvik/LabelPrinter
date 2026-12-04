@@ -22,8 +22,8 @@ public sealed record PrinterState(PrinterPower Power, int? BatteryPercent = null
 }
 
 /// <summary>
-/// Asks the printer directly over USB how it is. The M110 stays visible to Windows while switched off
-/// (it charges over the cable), but then it does not answer status queries.
+/// Asks the printer directly, over USB or Bluetooth, how it is. Over USB the M110 stays visible to Windows while
+/// switched off (it charges over the cable), but then it does not answer status queries.
 /// </summary>
 public static class PrinterStatus
 {
@@ -33,11 +33,13 @@ public static class PrinterStatus
     private static readonly byte[] QueryFirmware = [0x1F, 0x11, 0x07]; // reply 1A 07 <major> <minor> <patch>
     // Tested on an M110S with firmware 2.2.6. 1F 11 0A/0B/26 SET the paper type: never send those as queries.
 
-    public static async Task<PrinterState> QueryAsync(CancellationToken ct = default)
+    /// <summary>Asks the printer at <paramref name="port"/> for battery, labels, lid and firmware.</summary>
+    public static async Task<PrinterState> QueryAsync(PrinterPort port = default, CancellationToken ct = default)
     {
-        var (usb, problem) = UsbPrinterConnection.Open();
+        var (usb, problem) = await PrinterLink.OpenAsync(port, ct);
         if (usb is null)
-            return new PrinterState(PrinterPower.Unknown, Detail: problem);
+            // Over Bluetooth, a printer that cannot be reached is most likely switched off.
+            return port.IsBluetooth ? new PrinterState(PrinterPower.Off, Detail: problem) : new PrinterState(PrinterPower.Unknown, Detail: problem);
 
         await using (usb)
         {

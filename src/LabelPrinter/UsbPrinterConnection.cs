@@ -7,7 +7,7 @@ namespace LabelPrinter;
 /// A direct line to the M110S over USB, through Windows' own USB printer class driver (usbprint.sys).
 /// Works without the printer maker's driver. Used both for status queries and for printing.
 /// </summary>
-public sealed class UsbPrinterConnection : IAsyncDisposable
+public sealed class UsbPrinterConnection : IPrinterLink
 {
     // GUID_DEVINTERFACE_USBPRINT
     private static readonly Guid UsbPrintInterface = new("28d78fad-5a12-11d1-ae5b-0000f803a8c2");
