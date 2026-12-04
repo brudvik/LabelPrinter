@@ -65,6 +65,7 @@ public sealed partial class MainForm : Form
         _bold = new Toggle(Strings.Bold, _icons, Icons.Bold, Keys.Control | Keys.B);
         _italic = new Toggle(Strings.Italic, _icons, Icons.Italic, Keys.Control | Keys.I);
         _underline = new Toggle(Strings.Underline, _icons, Icons.Underline, Keys.Control | Keys.U);
+        _textOnBlack = new Toggle(Strings.TextOnBlack, _icons, Icons.TextOnBlack);
         _border = new Toggle(Strings.Border, _icons, Icons.Square);
         _rotate = new Toggle(Strings.Rotate, _icons, Icons.Rotate);
         _invert = new Toggle(Strings.Invert, _icons, Icons.Invert);

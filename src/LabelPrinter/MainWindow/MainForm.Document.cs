@@ -45,6 +45,7 @@ public sealed partial class MainForm
             Bold = _bold.Checked,
             Italic = _italic.Checked,
             Underline = _underline.Checked,
+            Inverted = _textOnBlack.Checked,
             LineSpacing = _lineSpacing.Value,
             LetterSpacing = _letterSpacing.Value,
             HAlign = _hAlign.Selected,
@@ -119,6 +120,7 @@ public sealed partial class MainForm
         _bold.Checked = text.Bold;
         _italic.Checked = text.Italic;
         _underline.Checked = text.Underline;
+        _textOnBlack.Checked = text.Inverted;
         _lineSpacing.Value = Clamp(text.LineSpacing, _lineSpacing);
         _letterSpacing.Value = Clamp(text.LetterSpacing, _letterSpacing);
         // An unknown type (a file from a newer version) shows as no code rather than failing.

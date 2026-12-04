@@ -91,6 +91,13 @@ public sealed record TextElement : LabelElement
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public decimal LetterSpacing { get; init; }
 
+    /// <summary>
+    /// White text on a black box filling the element (a heading bar, a warning); on an inverted label the
+    /// other way round. Saved only when set.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Inverted { get; init; }
+
     /// <summary>0 = left, 1 = centre, 2 = right.</summary>
     public int HAlign { get; init; } = 1;
 

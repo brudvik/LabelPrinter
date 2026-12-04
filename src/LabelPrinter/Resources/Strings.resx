@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -1602,5 +1602,8 @@ little Emma!</value>
   </data>
   <data name="DataNotWorkbook" xml:space="preserve">
     <value>The file could not be read as an Excel workbook.</value>
+  </data>
+  <data name="TextOnBlack" xml:space="preserve">
+    <value>White on black</value>
   </data>
 </root>

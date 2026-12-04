@@ -20,13 +20,14 @@ public abstract record SceneItem(RectangleF BoundsMm, float Rotation);
 /// </summary>
 public sealed record SceneText(RectangleF BoundsMm, float Rotation, string Text, string FontFamily, bool Bold,
     float FontSizePt, bool AutoFit, StringAlignment HAlign, StringAlignment VAlign,
-    bool Italic = false, bool Underline = false, float LineSpacing = 1, float LetterSpacing = 0) : SceneItem(BoundsMm, Rotation)
+    bool Italic = false, bool Underline = false, float LineSpacing = 1, float LetterSpacing = 0, bool Inverted = false)
+    : SceneItem(BoundsMm, Rotation)
 {
     /// <summary>A text element as drawn, its text given (variables filled in, or as typed).</summary>
     public static SceneText Of(TextElement t, string text, float rotation) =>
         new(t.Bounds, rotation, text, t.FontFamily, t.Bold, (float)t.FontSizePt, t.AutoFit,
             (StringAlignment)Math.Clamp(t.HAlign, 0, 2), (StringAlignment)Math.Clamp(t.VAlign, 0, 2),
-            t.Italic, t.Underline, (float)t.LineSpacing, (float)t.LetterSpacing);
+            t.Italic, t.Underline, (float)t.LineSpacing, (float)t.LetterSpacing, t.Inverted);
 }
 
 /// <summary>

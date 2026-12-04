@@ -26,7 +26,7 @@ public sealed partial class MainForm
     private readonly ToolStripSearchDropDown _font = new(160, Strings.Font);
     private readonly NumberBox _fontSize = Num(4, 200, 14, 0);
     private readonly NumberBox _padding = Num(0, 10, 1.5m, 1);
-    private readonly Toggle _autoFit, _bold, _italic, _underline, _border, _rotate, _invert, _showDots;
+    private readonly Toggle _autoFit, _bold, _italic, _underline, _border, _rotate, _invert, _showDots, _textOnBlack;
     private readonly Choice _hAlign, _vAlign;
 
     /// <summary>The fields that show only for a size of the user's own: width and height.</summary>

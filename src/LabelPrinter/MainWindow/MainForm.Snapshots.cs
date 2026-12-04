@@ -98,7 +98,7 @@ public sealed partial class MainForm
                     case "arrows": _shapeStartArrow.Checked = arg.Contains('s'); _shapeEndArrow.Checked = arg.Contains('e'); break;
                     case "rounded": _shapeRounded.Checked = true; break;
                     case "style": // style=<b,i,u letters>:<line spacing>:<letter spacing %>
-                        { var p = arg.Split(':'); _bold.Checked = p[0].Contains('b'); _italic.Checked = p[0].Contains('i'); _underline.Checked = p[0].Contains('u');
+                        { var p = arg.Split(':'); _bold.Checked = p[0].Contains('b'); _italic.Checked = p[0].Contains('i'); _underline.Checked = p[0].Contains('u'); _textOnBlack.Checked = p[0].Contains('w');
                           _lineSpacing.Value = decimal.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture); _letterSpacing.Value = decimal.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture); break; }
                     case "paste": Paste(); break;
                     case "tab": _ribbon?.Show(int.Parse(arg)); break; // tab=<n>: a ribbon tab, 0 = Home

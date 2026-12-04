@@ -25,7 +25,7 @@ public sealed partial class MainForm
         _font.SelectedIndexChanged += (_, _) => Changed();
         foreach (var n in new[] { _widthMm, _heightMm, _fontSize, _padding, _lineSpacing, _letterSpacing, _pictureBrightness })
             n.ValueChanged += (_, _) => Changed();
-        foreach (var t in new[] { _bold, _italic, _underline, _border, _rotate, _invert })
+        foreach (var t in new[] { _bold, _italic, _underline, _border, _rotate, _invert, _textOnBlack })
             t.Changed += Changed;
         _hAlign.Changed += Changed;
         _vAlign.Changed += Changed;

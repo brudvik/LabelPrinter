@@ -62,6 +62,19 @@ public static partial class LabelRenderer
     }
 
     /// <summary>
+    /// The text the other way round in its own box: the box filled with ink and the letters left as paper,
+    /// kept a little in from the box's edges (0.6 mm, less in a thin box) so they do not touch them.
+    /// </summary>
+    private static void DrawTextOnBlack(Graphics g, SceneText t, RectangleF area, Color fg, float pixelsPerMm)
+    {
+        using (var ink = new SolidBrush(fg)) g.FillRectangle(ink, area);
+        float inset = Math.Min(0.6f * pixelsPerMm, Math.Min(area.Width, area.Height) / 8);
+        var inner = RectangleF.Inflate(area, -inset, -inset);
+        var paper = fg.GetBrightness() < 0.5f ? Color.White : Color.Black;
+        DrawText(g, t, inner, paper);
+    }
+
+    /// <summary>
     /// The lines broken at spaces so each fits <paramref name="width"/> (spacing counted); a word longer than
     /// the width stays whole on its own line (and is cut at the box's edge), as GDI+ does with a long word.
     /// </summary>

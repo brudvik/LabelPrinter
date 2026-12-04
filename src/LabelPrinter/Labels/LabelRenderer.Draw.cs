@@ -46,6 +46,9 @@ public static partial class LabelRenderer
 
             switch (item)
             {
+                case SceneText { Inverted: true } text:
+                    DrawTextOnBlack(g, text, px, fg, dotsPerMm * k);
+                    return null;
                 case SceneText text:
                     DrawText(g, text, px, fg);
                     return null;

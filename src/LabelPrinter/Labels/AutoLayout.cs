@@ -69,7 +69,7 @@ public static class AutoLayout
         {
             var (bounds, rotation) = OnLabel(area, ch, c.Rotate90);
             items.Add(new SceneText(bounds, rotation, c.Text, c.FontFamily, c.Bold, c.FontSizePt, c.AutoFit, c.HAlign, c.VAlign,
-                c.Italic, c.Underline, c.LineSpacing, c.LetterSpacing));
+                c.Italic, c.Underline, c.LineSpacing, c.LetterSpacing, c.TextInverted));
         }
         return new LabelScene(widthMm, heightMm, c.Invert, c.Border, items);
     }

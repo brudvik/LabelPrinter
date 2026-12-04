@@ -64,9 +64,25 @@ public class TextStyleTests
     }
 
     [Fact]
+    public void White_on_black_fills_the_box_with_ink_and_leaves_the_letters_as_paper()
+    {
+        var box = new RectangleF(10, 5, 30, 12);
+        var text = new SceneText(box, 0, "HI", "Arial", Bold: true, FontSizePt: 12, AutoFit: true,
+            StringAlignment.Center, StringAlignment.Center, Inverted: true);
+        using var bmp = LabelRenderer.Render(new LabelScene(60, 30, Invert: false, Border: false, [text]), out _);
+        int dots(float mm) => LabelRenderer.MmToDots(mm);
+        Assert.True(bmp.GetPixel(dots(11), dots(6)).R < 128, "the box's corner is ink");
+        Assert.True(bmp.GetPixel(dots(5), dots(3)).R > 128, "outside the box is paper");
+        int paper = 0;
+        for (int x = dots(12); x < dots(38); x++)
+            if (bmp.GetPixel(x, dots(11)).R > 128) paper++;
+        Assert.True(paper > 10, "the letters across the middle are paper");
+    }
+
+    [Fact]
     public void The_style_is_kept_in_the_file_and_left_out_when_plain()
     {
-        var styled = new TextElement { Text = "a", Italic = true, Underline = true, LineSpacing = 1.4m, LetterSpacing = 10 };
+        var styled = new TextElement { Text = "a", Italic = true, Underline = true, LineSpacing = 1.4m, LetterSpacing = 10, Inverted = true };
         string json = ElementClipboard.Write([styled, new TextElement { Text = "b" }]);
         var back = (TextElement)ElementClipboard.Read(json)![0];
         Assert.Equal(styled with { }, back with { Group = back.Group });

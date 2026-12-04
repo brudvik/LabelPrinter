@@ -35,4 +35,5 @@ public sealed record LabelContent(
     bool Underline = false,
     float LineSpacing = 1,
     float LetterSpacing = 0,
-    float PictureBrightness = 0);
+    float PictureBrightness = 0,
+    bool TextInverted = false);

@@ -53,7 +53,8 @@ public sealed partial class MainForm
         _letterSpacing.Increment = 5;
         _formatTextGroup = page.AddGroup(Strings.TextHeader, editText,
             new ToolStripLabel(null, _icons.Glyph(Icons.LineSpacing)) { ToolTipText = Strings.LineSpacingTip }, Host(_lineSpacing, 56, Strings.LineSpacingTip),
-            new ToolStripLabel(null, _icons.Glyph(Icons.LetterSpacing)) { ToolTipText = Strings.LetterSpacingTip }, Host(_letterSpacing, 56, Strings.LetterSpacingTip));
+            new ToolStripLabel(null, _icons.Glyph(Icons.LetterSpacing)) { ToolTipText = Strings.LetterSpacingTip }, Host(_letterSpacing, 56, Strings.LetterSpacingTip),
+            _textOnBlack.Button);
 
         ToolStripButton Toggle(string text, IconGlyph icon, CheckBox card) =>
             new(text, _icons.Glyph(icon), (_, _) => card.Checked = !card.Checked) { ToolTipText = text, DisplayStyle = ToolStripItemDisplayStyle.ImageAndText };

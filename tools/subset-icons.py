@@ -41,6 +41,8 @@ WANT = {
  "RotateLeft": "arrow_rotate_counterclockwise",
  "Cut": "cut", "Paste": "clipboard_paste", "LineDashes": "line_dashes", "LineStyle": "line_style",
  "ArrowRight": "arrow_right", "ArrowLeft": "arrow_left", "Resize": "resize", "LockClosed": "lock_closed", "LockOpen": "lock_open",
+ "TextOnBlack": "color_background", "Triangle": "triangle", "Star": "star", "Diamond": "diamond", "FillPattern": "color_fill",
+ "Reprint": "arrow_repeat_all", "WeekNumber": "calendar_week_numbers",
 }
 
 SIZES = (20, 24, 16)   # the 20 px design is preferred; it matches 16-20 px toolbar icons best

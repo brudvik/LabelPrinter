@@ -126,6 +126,13 @@ public sealed class Icons
     public static readonly IconGlyph Resize = new(0xF66C, 0xF676); // resize
     public static readonly IconGlyph LockClosed = new(0xE78F, 0xE79D); // lock_closed
     public static readonly IconGlyph LockOpen = new(0xE795, 0xE7A3); // lock_open
+    public static readonly IconGlyph TextOnBlack = new(0xF2F7, 0xF2F7); // color_background
+    public static readonly IconGlyph Triangle = new(0xEDA6, 0xEDA6); // triangle
+    public static readonly IconGlyph Star = new(0xF70F, 0xF718); // star
+    public static readonly IconGlyph Diamond = new(0xE4BB, 0xE4C7); // diamond
+    public static readonly IconGlyph FillPattern = new(0xF2F9, 0xF2F9); // color_fill
+    public static readonly IconGlyph Reprint = new(0xF171, 0xF171); // arrow_repeat_all
+    public static readonly IconGlyph WeekNumber = new(0xE26D, 0xE281); // calendar_week_numbers
 
     // ---------- the fonts ----------
 

@@ -157,7 +157,8 @@ public sealed partial record LabelDocument
         return new LabelContent(expand(text.Text), text.FontFamily, text.Bold, (float)text.FontSizePt, text.AutoFit,
             Align(text.HAlign), Align(text.VAlign), (float)PaddingMm, Border, Invert, Rotate90,
             code?.CodeType ?? CodeType.None, code is null ? null : expand(code.Data), picture, MainPicture?.Dither ?? true,
-            text.Italic, text.Underline, (float)text.LineSpacing, (float)text.LetterSpacing, MainPicture?.Brightness ?? 0);
+            text.Italic, text.Underline, (float)text.LineSpacing, (float)text.LetterSpacing, MainPicture?.Brightness ?? 0,
+            text.Inverted);
     }
 
     private static StringAlignment Align(int value) => (StringAlignment)Math.Clamp(value, 0, 2);
