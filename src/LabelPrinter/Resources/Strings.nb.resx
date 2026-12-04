@@ -2090,4 +2090,13 @@ lille Emma!</value>
   <data name="AutoStartup" xml:space="preserve">
     <value>Start når jeg logger på Windows</value>
   </data>
+  <data name="AutoDoneFolder" xml:space="preserve">
+    <value>Ferdig</value>
+  </data>
+  <data name="AutoFailedFolder" xml:space="preserve">
+    <value>Feil</value>
+  </data>
+  <data name="AutoInboxNoTemplate" xml:space="preserve">
+    <value>Legg filen i mappen til en mal (Innboks\&lt;mal&gt;), ikke rett i innboksen.</value>
+  </data>
 </root>

@@ -2089,4 +2089,13 @@ little Emma!</value>
   <data name="AutoStartup" xml:space="preserve">
     <value>Start when I sign in to Windows</value>
   </data>
+  <data name="AutoDoneFolder" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="AutoFailedFolder" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="AutoInboxNoTemplate" xml:space="preserve">
+    <value>Put the file in the folder of a template (Inbox\&lt;template&gt;), not in the inbox itself.</value>
+  </data>
 </root>

@@ -26,6 +26,7 @@ public sealed class AutomationHost : IDisposable
 {
     private readonly AutomationTray _tray;
     private IJobWindow? _window;
+    private InboxWatcher? _inbox;
     private bool _applied;   // settings were put in force before (so a change of the start at sign-in is the user's)
 
     private AutomationHost(AutomationSettings settings, bool startHidden)
@@ -77,6 +78,17 @@ public sealed class AutomationHost : IDisposable
         _applied = true;
         Settings = settings;
         var problems = new List<string>();
+        // Started again on every change: a new folder, or new templates to make folders for.
+        _inbox?.Dispose();
+        _inbox = null;
+        if (settings.InboxEnabled)
+        {
+            try { _inbox = new InboxWatcher(settings.InboxFolder, Queue); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+            {
+                problems.Add(string.Format(Strings.AutoInboxProblem, ex.Message));
+            }
+        }
         Problem = problems.Count > 0 ? string.Join("\n", problems) : null;
         _tray.Update();
         StateChanged?.Invoke();
@@ -98,6 +110,7 @@ public sealed class AutomationHost : IDisposable
 
     public void Dispose()
     {
+        _inbox?.Dispose();
         _tray.Dispose();
         Queue.Dispose();
         if (Current == this) Current = null;
