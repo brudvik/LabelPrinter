@@ -53,7 +53,10 @@ public sealed partial class MainForm
         var code = SelectedCodeType == CodeType.None ? null
             : (basis.Nth<CodeElement>(_editing.Code) ?? new CodeElement()) with { CodeType = SelectedCodeType, Data = _codeData.Text.Trim() };
         var picture = _pictureData is null ? null
-            : (basis.Nth<PictureElement>(_editing.Picture) ?? new PictureElement()) with { Picture = _pictureData, Dither = _pictureDither.Checked };
+            : (basis.Nth<PictureElement>(_editing.Picture) ?? new PictureElement()) with
+            {
+                Picture = _pictureData, Dither = _pictureDither.Checked, Brightness = (int)_pictureBrightness.Value,
+            };
         return basis.WithEdited(text, code, picture, _editing);
     }
 
@@ -129,6 +132,7 @@ public sealed partial class MainForm
         var picture = d.Nth<PictureElement>(_editing.Picture);
         SetPicture(picture?.Picture);
         _pictureDither.Checked = picture?.Dither ?? true;
+        _pictureBrightness.Value = Clamp(picture?.Brightness ?? 0, _pictureBrightness);
         _hAlign.Select(text.HAlign, notify: false);
         _vAlign.Select(text.VAlign, notify: false);
         _text.Text = LabelDocument.ForTextBox(text.Text);

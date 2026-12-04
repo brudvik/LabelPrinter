@@ -1546,4 +1546,31 @@ little Emma!</value>
   <data name="LetterSpacingTip" xml:space="preserve">
     <value>Letter spacing, in % of the font size</value>
   </data>
+  <data name="PictureCrop" xml:space="preserve">
+    <value>Crop…</value>
+  </data>
+  <data name="PictureBackground" xml:space="preserve">
+    <value>Remove background</value>
+  </data>
+  <data name="PictureBackgroundTip" xml:space="preserve">
+    <value>Makes the light background around the motif white, so it prints clean instead of as scattered dots</value>
+  </data>
+  <data name="PictureBrightness" xml:space="preserve">
+    <value>Brightness</value>
+  </data>
+  <data name="PictureBrightnessTip" xml:space="preserve">
+    <value>Lighter or darker (−100 to 100); for a logo it moves where grey becomes black</value>
+  </data>
+  <data name="CropTitle" xml:space="preserve">
+    <value>Crop picture</value>
+  </data>
+  <data name="CropIntro" xml:space="preserve">
+    <value>Drag the frame or its edges to choose the part to keep, or drag outside it to draw a new one.</value>
+  </data>
+  <data name="CropTrim" xml:space="preserve">
+    <value>Cut away empty edges</value>
+  </data>
+  <data name="CropApply" xml:space="preserve">
+    <value>Crop</value>
+  </data>
 </root>

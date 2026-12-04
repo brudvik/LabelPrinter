@@ -34,4 +34,5 @@ public sealed record LabelContent(
     bool Italic = false,
     bool Underline = false,
     float LineSpacing = 1,
-    float LetterSpacing = 0);
+    float LetterSpacing = 0,
+    float PictureBrightness = 0);

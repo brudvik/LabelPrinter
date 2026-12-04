@@ -117,6 +117,10 @@ public sealed record PictureElement : LabelElement
 
     /// <summary>Dot patterns for shading (photos) rather than a plain threshold (logos, motifs).</summary>
     public bool Dither { get; init; } = true;
+
+    /// <summary>−100 (darker) … 100 (lighter): lifts or lowers the greys, white and black kept; 0 as it is.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int Brightness { get; init; }
 }
 
 /// <summary>The kinds of shape: a line across the middle of the box, a frame along its edge, or an ellipse in it.</summary>

@@ -38,7 +38,8 @@ public sealed record SceneCode(RectangleF BoundsMm, float Rotation, CodeType Cod
 
 /// <summary>A picture, as large as its box allows with its proportions kept, centred in it. The caller keeps the image.</summary>
 /// <param name="Dither">Dot patterns for shading (photos), or a plain threshold for crisp edges (logos, motifs).</param>
-public sealed record ScenePicture(RectangleF BoundsMm, float Rotation, Image Picture, bool Dither) : SceneItem(BoundsMm, Rotation);
+/// <param name="Brightness">−100 (darker) … 100 (lighter); see <see cref="ImageDithering.BrightnessCurve"/>.</param>
+public sealed record ScenePicture(RectangleF BoundsMm, float Rotation, Image Picture, bool Dither, float Brightness = 0) : SceneItem(BoundsMm, Rotation);
 
 /// <summary>
 /// A line (across the middle of the box, as long as the box is wide), a frame along the box's edge or an

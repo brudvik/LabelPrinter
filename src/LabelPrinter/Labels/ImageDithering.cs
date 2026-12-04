@@ -19,13 +19,48 @@ public static class ImageDithering
     /// proportions; small pictures are enlarged too) and converts it to pure black and white.
     /// Transparent parts become white. The result is exactly the fitted size.
     /// </summary>
-    public static Bitmap ToDots(Image source, Size maxSize, bool dither)
+    public static Bitmap ToDots(Image source, Size maxSize, bool dither, float brightness = 0)
     {
         var size = FitSize(source.Size, maxSize);
         var grey = ToGrey(source, size);
+        if (brightness != 0)
+        {
+            var curve = BrightnessCurve(brightness);
+            for (int i = 0; i < grey.Length; i++) grey[i] = curve[(int)Math.Clamp(grey[i], 0, 255)];
+        }
         if (dither) FloydSteinberg(grey, size.Width, size.Height);
         else Threshold(grey);
         return ToBitmap(grey, size);
+    }
+
+    /// <summary>
+    /// What each brightness 0–255 becomes at <paramref name="brightness"/> (−100 … 100): a curve that keeps
+    /// black black and white white (so paper and transparent parts never turn into ink) and lifts or lowers
+    /// everything between; for a logo it moves where grey tips over to black.
+    /// </summary>
+    public static float[] BrightnessCurve(float brightness)
+    {
+        float gamma = MathF.Pow(2, -Math.Clamp(brightness, -100, 100) / 50f);
+        return [.. Enumerable.Range(0, 256).Select(v => 255 * MathF.Pow(v / 255f, gamma))];
+    }
+
+    /// <summary>A copy of <paramref name="source"/> with its colours put through <see cref="BrightnessCurve"/>, transparency kept.</summary>
+    public static Bitmap Brightened(Image source, float brightness)
+    {
+        var curve = BrightnessCurve(brightness);
+        var copy = new Bitmap(source.Width, source.Height, PixelFormat.Format32bppArgb);
+        using (var g = Graphics.FromImage(copy)) g.DrawImage(source, new Rectangle(Point.Empty, source.Size));
+        var data = copy.LockBits(new Rectangle(Point.Empty, copy.Size), ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
+        try
+        {
+            var bytes = new byte[data.Stride * copy.Height];
+            Marshal.Copy(data.Scan0, bytes, 0, bytes.Length);
+            for (int i = 0; i < bytes.Length; i += 4)
+                for (int ch = 0; ch < 3; ch++) bytes[i + ch] = (byte)MathF.Round(curve[bytes[i + ch]]);
+            Marshal.Copy(bytes, 0, data.Scan0, bytes.Length);
+        }
+        finally { copy.UnlockBits(data); }
+        return copy;
     }
 
     /// <summary>

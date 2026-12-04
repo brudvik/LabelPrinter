@@ -40,13 +40,16 @@ public sealed partial class MainForm
                     case "wait": await Task.Delay(int.Parse(arg)); break;
                     case "list": SetDataFile(arg); SetDataPicks(null, _data is { } d0 ? ListPicks.GuessCopiesColumn(d0.Columns) : null); break;
                     case "rows": _dataRowsBox.Text = arg; break;
-                    case "showlist": for (Control? c = _dataCard!.Parent; c is not null; c = c.Parent) if (c is ScrollableControl { AutoScroll: true } sc) { sc.ScrollControlIntoView(_dataCard); break; } break;
+                    case "showcard": { Control card = arg == "picture" ? _pictureCard! : _dataCard!; for (Control? c = card.Parent; c is not null; c = c.Parent) if (c is ScrollableControl { AutoScroll: true } sc) { sc.ScrollControlIntoView(card); break; } break; } // showcard=list|picture
                     case "picture": SetPicture(Convert.ToBase64String(ImageDithering.ForLabel(arg))); break;
                     case "text": _text.Text = arg.Replace("\\n", Environment.NewLine); break;
                     case "copies": _copies.Value = int.Parse(arg); break;
                     case "preview": await CaptureDialog(file, () => { using var d = new PrintPreviewDialog(BuildRun()); d.ShowDialog(this); }); break;
                     case "bluetooth": await CaptureDialog(file, () => { using var d = new BluetoothDialog(); d.ShowDialog(this); }, 6000); break;
                     case "about": await CaptureDialog(file, ShowAbout); break;
+                    case "crop": await CaptureDialog(file, () => { using var d = new CropDialog(_picture!); d.ShowDialog(this); }); break;
+                    case "nobg": EditPicture(PictureEdits.RemoveBackground); break;
+                    case "bright": _pictureBrightness.Value = int.Parse(arg); break;
                     case "templatedir": _templates = new TemplateLibrary(arg); break; // keeps test templates out of the user's own
                     case "savetemplate": _templates.Save(arg, CurrentDocument()); break;
                     case "saveprompt": await CaptureDialog(file, SaveAsTemplate); break;

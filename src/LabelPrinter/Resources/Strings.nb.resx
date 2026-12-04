@@ -1547,4 +1547,31 @@ lille Emma!</value>
   <data name="LetterSpacingTip" xml:space="preserve">
     <value>Bokstavavstand, i % av skriftstørrelsen</value>
   </data>
+  <data name="PictureCrop" xml:space="preserve">
+    <value>Beskjær…</value>
+  </data>
+  <data name="PictureBackground" xml:space="preserve">
+    <value>Fjern bakgrunn</value>
+  </data>
+  <data name="PictureBackgroundTip" xml:space="preserve">
+    <value>Gjør den lyse bakgrunnen rundt motivet hvit, så den skrives ut ren i stedet for som spredte prikker</value>
+  </data>
+  <data name="PictureBrightness" xml:space="preserve">
+    <value>Lysstyrke</value>
+  </data>
+  <data name="PictureBrightnessTip" xml:space="preserve">
+    <value>Lysere eller mørkere (−100 til 100); for en logo flytter den hvor grått blir svart</value>
+  </data>
+  <data name="CropTitle" xml:space="preserve">
+    <value>Beskjær bilde</value>
+  </data>
+  <data name="CropIntro" xml:space="preserve">
+    <value>Dra rammen eller kantene for å velge delen som skal beholdes, eller dra utenfor for å tegne en ny.</value>
+  </data>
+  <data name="CropTrim" xml:space="preserve">
+    <value>Skjær bort tomme kanter</value>
+  </data>
+  <data name="CropApply" xml:space="preserve">
+    <value>Beskjær</value>
+  </data>
 </root>

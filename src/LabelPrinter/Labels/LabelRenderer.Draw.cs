@@ -52,8 +52,7 @@ public static partial class LabelRenderer
                 case SceneCode code:
                     return DrawCodeItem(g, code, dots, k, fg);
                 case ScenePicture picture when dots.Width > 0 && dots.Height > 0:
-                    DrawPicture(g, picture.Picture, FitPicture(picture.Picture.Size, dots), k, picture.Dither, invert,
-                        smooth: !forPrinter && !picture.Dither);
+                    DrawPicture(g, picture, FitPicture(picture.Picture.Size, dots), k, invert, smooth: !forPrinter && !picture.Dither);
                     return null;
                 case SceneShape shape:
                     DrawShape(g, shape, px, Math.Max(k, shape.StrokeMm * dotsPerMm * k), dotsPerMm * k, fg);
@@ -111,7 +110,8 @@ public static partial class LabelRenderer
     // The last picture converted to dots. Converting is slow next to drawing text, and the preview redraws
     // on every key press while the picture stays the same; a list prints the same picture on every label.
     private static readonly Lock PictureLock = new();
-    private static (Image Source, Size Size, bool Dither, Bitmap Dots)? _pictureCache;
+    private static (Image Source, Size Size, bool Dither, float Brightness, Bitmap Dots)? _pictureCache;
+    private static (Image Source, float Brightness, Bitmap Adjusted)? _smoothCache; // a lightened or darkened copy to draw smoothly
 
     /// <summary>
     /// Draws the picture as printer dots in <paramref name="dots"/>, scaled by <paramref name="k"/> without
@@ -120,25 +120,42 @@ public static partial class LabelRenderer
     /// smoothly instead: the dots are a fifth of a millimetre, too small to see on paper, so the printed motif
     /// looks smooth, while the dots enlarged on screen would look jagged. Photos keep their dither pattern.
     /// </summary>
-    private static void DrawPicture(Graphics g, Image picture, Rectangle dots, float k, bool dither, bool invert, bool smooth = false)
+    private static void DrawPicture(Graphics g, ScenePicture item, Rectangle dots, float k, bool invert, bool smooth = false)
     {
+        var (picture, dither, brightness) = (item.Picture, item.Dither, item.Brightness);
         if (smooth)
         {
-            DrawSmoothPicture(g, picture, dots, k, invert);
+            if (brightness == 0)
+            {
+                DrawSmoothPicture(g, picture, dots, k, invert);
+                return;
+            }
+            lock (PictureLock)
+            {
+                if (_smoothCache is not { } s || !ReferenceEquals(s.Source, picture) || s.Brightness != brightness)
+                {
+                    _smoothCache?.Adjusted.Dispose();
+                    Bitmap adjusted;
+                    lock (picture) adjusted = ImageDithering.Brightened(picture, brightness);
+                    _smoothCache = s = (picture, brightness, adjusted);
+                }
+                DrawSmoothPicture(g, s.Adjusted, dots, k, invert);
+            }
             return;
         }
         // Renders can run at the same time (preview and a print in the background); GDI+ images are not
         // safe to share between threads, so the cached picture is used under a lock.
         lock (PictureLock)
         {
-            if (_pictureCache is not { } c || !ReferenceEquals(c.Source, picture) || c.Size != dots.Size || c.Dither != dither)
+            if (_pictureCache is not { } c || !ReferenceEquals(c.Source, picture) || c.Size != dots.Size || c.Dither != dither
+                || c.Brightness != brightness)
             {
                 _pictureCache?.Dots.Dispose();
                 Bitmap converted;
-                lock (picture) converted = ImageDithering.ToDots(picture, dots.Size, dither);
+                lock (picture) converted = ImageDithering.ToDots(picture, dots.Size, dither, brightness);
                 // Paper shows through: the white of a picture does not cover what lies under it.
                 converted.MakeTransparent(Color.White);
-                _pictureCache = c = (picture, dots.Size, dither, converted);
+                _pictureCache = c = (picture, dots.Size, dither, brightness, converted);
             }
 
             var interpolation = g.InterpolationMode;

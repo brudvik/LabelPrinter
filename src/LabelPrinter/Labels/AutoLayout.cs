@@ -60,7 +60,7 @@ public static class AutoLayout
             if (!picture.IsEmpty)
             {
                 var (bounds, rotation) = OnLabel(picture, ch, c.Rotate90);
-                items.Add(new ScenePicture(bounds, rotation, c.Picture, c.Dither));
+                items.Add(new ScenePicture(bounds, rotation, c.Picture, c.Dither, c.PictureBrightness));
                 area = text;
             }
         }

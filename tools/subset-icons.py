@@ -17,7 +17,7 @@ import json, os, subprocess, sys
 WANT = {
  "Print": "print", "Preview": "eye", "NewDoc": "document_add", "Open": "folder_open", "Save": "save",
  "SaveAs": "save_edit", "Undo": "arrow_undo", "Redo": "arrow_redo", "Bluetooth": "bluetooth", "Usb": "usb_stick",
- "Ruler": "ruler", "Bold": "text_bold", "Italic": "text_italic", "Underline": "text_underline",
+ "Ruler": "ruler", "Bold": "text_bold", "Italic": "text_italic", "Crop": "crop", "Eraser": "eraser", "Underline": "text_underline",
  "LineSpacing": "text_line_spacing", "LetterSpacing": "arrow_autofit_width_dotted", "FontGlyph": "text_font", "FitToBox": "auto_fit_width",
  "AlignLeft": "text_align_left", "AlignCenter": "text_align_center", "AlignRight": "text_align_right",
  "AlignTop": "align_top", "AlignMiddle": "align_center_vertical", "AlignBottom": "align_bottom",

@@ -141,7 +141,7 @@ public sealed partial record LabelDocument
         { Hidden: true } => null,
         TextElement t => SceneText.Of(t, expand(t.Text), (float)t.Rotation),
         CodeElement c when c.CodeType != CodeType.None => new SceneCode(c.Bounds, (float)c.Rotation, c.CodeType, expand(c.Data)),
-        PictureElement p when PictureCache.Get(p.Picture) is Image image => new ScenePicture(p.Bounds, (float)p.Rotation, image, p.Dither),
+        PictureElement p when PictureCache.Get(p.Picture) is Image image => new ScenePicture(p.Bounds, (float)p.Rotation, image, p.Dither, p.Brightness),
         ShapeElement s => new SceneShape(s.Bounds, (float)s.Rotation, s.Shape, (float)s.StrokeMm, s.Filled, s.Rounded,
             s.Dash, s.StartArrow, s.EndArrow),
         _ => null,
@@ -157,7 +157,7 @@ public sealed partial record LabelDocument
         return new LabelContent(expand(text.Text), text.FontFamily, text.Bold, (float)text.FontSizePt, text.AutoFit,
             Align(text.HAlign), Align(text.VAlign), (float)PaddingMm, Border, Invert, Rotate90,
             code?.CodeType ?? CodeType.None, code is null ? null : expand(code.Data), picture, MainPicture?.Dither ?? true,
-            text.Italic, text.Underline, (float)text.LineSpacing, (float)text.LetterSpacing);
+            text.Italic, text.Underline, (float)text.LineSpacing, (float)text.LetterSpacing, MainPicture?.Brightness ?? 0);
     }
 
     private static StringAlignment Align(int value) => (StringAlignment)Math.Clamp(value, 0, 2);

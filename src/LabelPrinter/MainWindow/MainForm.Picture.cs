@@ -34,6 +34,9 @@ public sealed partial class MainForm
         buttons.Controls.AddRange([open, motif, _pictureRemove]);
         section.Resize += (_, _) => buttons.MaximumSize = new Size(Math.Max(50, section.ClientSize.Width), 0);
         section.Controls.Add(buttons);
+        var tools = BuildPictureTools();
+        section.Resize += (_, _) => tools.MaximumSize = new Size(Math.Max(50, section.ClientSize.Width), 0);
+        section.Controls.Add(tools);
         _pictureDither.Text = Strings.PictureDither;
         _pictureDither.Margin = new Padding(0, Px(10), 0, 0);
         new ToolTip().SetToolTip(_pictureDither, Strings.PictureDitherTip);
@@ -117,6 +120,7 @@ public sealed partial class MainForm
     {
         _pictureRemove.Enabled = _picture is not null;
         _pictureDither.Enabled = _picture is not null;
+        UpdatePictureTools();
         _pictureInfo.Text = _picture is null ? Strings.PictureNone : string.Format(Strings.PictureInfo, _picture.Width, _picture.Height);
         UpdateCards();
     }
