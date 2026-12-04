@@ -255,8 +255,11 @@ public sealed class MainForm : Form
         var printItem = new ToolStripMenuItem(Strings.MenuPrint, _icons.Glyph(Icons.Print), async (_, _) => await PrintClicked())
             { ShortcutKeys = Keys.Control | Keys.P };
         var calibrateItem = new ToolStripMenuItem(Strings.MenuPrintCalibration, _icons.Ruler(), async (_, _) => await CalibrateClicked());
-        _printCommands.AddRange([printItem, calibrateItem]);
+        var previewItem = new ToolStripMenuItem(Strings.MenuPreview, _icons.Glyph(Icons.Preview), async (_, _) => await PreviewClicked())
+            { ShortcutKeys = Keys.Control | Keys.Shift | Keys.P };
+        _printCommands.AddRange([printItem, previewItem, calibrateItem]);
         file.DropDownItems.Add(printItem);
+        file.DropDownItems.Add(previewItem);
         file.DropDownItems.Add(calibrateItem);
         file.DropDownItems.Add(new ToolStripSeparator());
         file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuExit, _icons.Glyph(Icons.Exit), (_, _) => Close()));
@@ -367,7 +370,12 @@ public sealed class MainForm : Form
             DisplayStyle = ToolStripItemDisplayStyle.Image, ToolTipText = Strings.CalibrationTip,
         };
         calibrate.Click += async (_, _) => await CalibrateClicked();
-        _printCommands.AddRange([print, calibrate]);
+        var preview = new ToolStripButton(Strings.PreviewTip, _icons.Glyph(Icons.Preview))
+        {
+            DisplayStyle = ToolStripItemDisplayStyle.Image, ToolTipText = Strings.PreviewTip,
+        };
+        preview.Click += async (_, _) => await PreviewClicked();
+        _printCommands.AddRange([print, preview, calibrate]);
 
         _customSizeItems.AddRange([
             new ToolStripLabel(Strings.WidthShort), Host(_widthMm, 56, Strings.WidthTip),
@@ -392,6 +400,7 @@ public sealed class MainForm : Form
         bar.Items.Add(redoButton);
         bar.Items.Add(new ToolStripSeparator());
         bar.Items.Add(print);
+        bar.Items.Add(preview);
         bar.Items.Add(new ToolStripSeparator());
         bar.Items.Add(new ToolStripLabel(Strings.Printer));
         bar.Items.Add(_printer);
@@ -1583,6 +1592,43 @@ public sealed class MainForm : Form
 
     private Task PrintClicked() => RunPrintJob(PrintLabels);
 
+    /// <summary>Shows every label the job will print; prints if the user chooses to from there.</summary>
+    private async Task PreviewClicked()
+    {
+        if (_printing || _label is null) return;
+        // As when printing: the list is read again, so the preview shows its current rows.
+        if (_dataFile is not null)
+        {
+            bool read = ReloadData(showErrors: true);
+            UpdateDataSection();
+            UpdatePreview();
+            if (!read) return;
+        }
+        bool print;
+        using (var dlg = new PrintPreviewDialog(BuildRun()))
+            print = dlg.ShowDialog(this) == DialogResult.OK;
+        if (print) await PrintClicked();
+    }
+
+    /// <summary>
+    /// What a print job holds: every label with its variables filled in, all at the same moment so dates
+    /// agree; one per copy of each list row, the counter numbered in print order. Used by printing and by
+    /// the print preview, so the preview shows exactly what prints.
+    /// </summary>
+    private PrintRun BuildRun()
+    {
+        int copies = (int)_copies.Value;
+        var rows = _data?.Rows ?? [null!];
+        int total = rows.Count * copies;
+        var now = DateTime.Now;
+        int first = (int)_counterStart.Value;
+        IReadOnlyList<LabelContent> contents = _data is not null || UsesCounter
+            ? Enumerable.Range(0, total).Select(i => CurrentContent(first + i, now, rows[i / copies])).ToList()
+            : [CurrentContent()]; // every copy the same: one label repeated
+        return new PrintRun((float)_widthMm.Value, (float)_heightMm.Value, contents, total, copies, rows.Count, first,
+            UsesCounter, _data is not null);
+    }
+
     private async Task PrintLabels()
     {
         if (_label is null) return;
@@ -1601,27 +1647,20 @@ public sealed class MainForm : Form
             }
         }
 
-        // Fill in every label now, on this thread, all at the same moment so dates agree:
-        // one per copy of each row, numbered in print order.
-        float w = (float)_widthMm.Value, h = (float)_heightMm.Value;
-        int copies = (int)_copies.Value;
-        var rows = _data?.Rows ?? [null!];
-        int total = rows.Count * copies;
-        bool varies = _data is not null || UsesCounter;
-        var now = DateTime.Now;
-        int first = (int)_counterStart.Value;
-        var contents = varies
-            ? Enumerable.Range(0, total).Select(i => CurrentContent(first + i, now, rows[i / copies])).ToList()
-            : [CurrentContent()];
+        var run = BuildRun();
+        int total = run.Total;
 
         // A code that cannot be drawn would silently be left out: say so first (the first row it happens in).
         string? problem = _codeProblemText;
         if (_data is not null)
         {
             problem = null;
-            for (int r = 0; r < rows.Count && problem is null; r++)
-                if (BarcodeEncoder.Encode(contents[r * copies].CodeType, contents[r * copies].CodeData).Error is string error)
+            for (int r = 0; r < run.Rows && problem is null; r++)
+            {
+                var content = run.ContentAt(r * run.Copies);
+                if (BarcodeEncoder.Encode(content.CodeType, content.CodeData).Error is string error)
                     problem = string.Format(Strings.DataRowProblem, r + 1, error);
+            }
         }
         if (problem is not null
             && !MessageDialog.Confirm(this, string.Format(Strings.CodeProblemPrint, problem), Strings.CodeProblemTitle,
@@ -1634,8 +1673,7 @@ public sealed class MainForm : Form
         if (!await ReadyToPrint()) return;
 
         // Labels are drawn as the printer job is built, one at a time, off the window's thread.
-        Bitmap LabelAt(int i) => LabelRenderer.Render(w, h, contents[varies ? i : 0]);
-        if (!await SendToPrinter(total, LabelAt, w, h, (float)_offsetX.Value))
+        if (!await SendToPrinter(total, run.Render, run.WidthMm, run.HeightMm, (float)_offsetX.Value))
             return;
 
         _messageLabel.Text = string.Format(Strings.SentLabels, total, DateTime.Now.ToString("HH:mm"));

@@ -618,4 +618,25 @@ En skriver som ikke er paret ennå, må godkjennes i Windows én gang.</value>
   <data name="RedoTip" xml:space="preserve">
     <value>Gjør om (Ctrl+Y)</value>
   </data>
+  <data name="PreviewTitle" xml:space="preserve">
+    <value>Forhåndsvis utskrift</value>
+  </data>
+  <data name="PreviewSummary" xml:space="preserve">
+    <value>{0} etikett(er) skrives ut, slik de vises her (i skriverens punkter).</value>
+  </data>
+  <data name="PreviewRow" xml:space="preserve">
+    <value>rad {0}</value>
+  </data>
+  <data name="PreviewCounter" xml:space="preserve">
+    <value>nr {0}</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Lukk</value>
+  </data>
+  <data name="MenuPreview" xml:space="preserve">
+    <value>&amp;Forhåndsvis utskrift…</value>
+  </data>
+  <data name="PreviewTip" xml:space="preserve">
+    <value>Forhåndsvis utskrift: alle etikettene som skrives ut (Ctrl+Shift+P)</value>
+  </data>
 </root>

@@ -9,6 +9,7 @@ including the one Clas Ohlson sells as *Etikettskriver Bluetooth BT-M110*. Norwe
 - Print from a CSV list (Excel, Sheets, plain text): one label per row, columns as variables like `{name}`
 - Logos and pictures, printed as dot patterns for photos (Floyd–Steinberg dithering) or crisp black and white for logos; stored inside the .label file
 - Print darkness 1–15 for direct USB printing (6 = normal, as the driver)
+- Print preview of every label in a job (each list row and counter value) before printing
 - Undo and redo (Ctrl+Z / Ctrl+Y) for every change to the label; typing is undone a word at a time
 - Save and open labels as `.label` files (readable JSON), recent files, drag and drop
 - Preview that matches the printout, with an optional view of the printer's actual dots

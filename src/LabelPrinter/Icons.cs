@@ -36,6 +36,7 @@ public sealed class Icons
     public const char Bluetooth = (char)0xE702;
     public const char Undo = (char)0xE7A7;
     public const char Redo = (char)0xE7A6;
+    public const char Preview = (char)0xE890; // "View": an eye
 
     private readonly int _size;
     private readonly string _family;

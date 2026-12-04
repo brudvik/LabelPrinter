@@ -618,4 +618,25 @@ A printer that is not paired yet must be approved in Windows once.</value>
   <data name="RedoTip" xml:space="preserve">
     <value>Redo (Ctrl+Y)</value>
   </data>
+  <data name="PreviewTitle" xml:space="preserve">
+    <value>Print preview</value>
+  </data>
+  <data name="PreviewSummary" xml:space="preserve">
+    <value>{0} label(s) will print, as shown here (in printer dots).</value>
+  </data>
+  <data name="PreviewRow" xml:space="preserve">
+    <value>row {0}</value>
+  </data>
+  <data name="PreviewCounter" xml:space="preserve">
+    <value>no. {0}</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="MenuPreview" xml:space="preserve">
+    <value>Print pre&amp;view…</value>
+  </data>
+  <data name="PreviewTip" xml:space="preserve">
+    <value>Print preview: every label that will print (Ctrl+Shift+P)</value>
+  </data>
 </root>
