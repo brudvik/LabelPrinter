@@ -32,7 +32,7 @@ public sealed partial class MainForm
                 string file = Path.Combine(dir, parts[0] == "menu" ? $"{prefix}-menu{arg}.png" : $"{prefix}-{parts[0]}.png");
                 switch (parts[0])
                 {
-                    case "main": Save(this, file); break;
+                    case var m when m.StartsWith("main"): Save(this, file); break; // main, main2 … (the window at that point)
                     case "wait": await Task.Delay(int.Parse(arg)); break;
                     case "list": SetDataFile(arg); break;
                     case "picture": SetPicture(Convert.ToBase64String(ImageDithering.ForLabel(arg))); break;
@@ -41,6 +41,9 @@ public sealed partial class MainForm
                     case "preview": await CaptureDialog(file, () => { using var d = new PrintPreviewDialog(BuildRun()); d.ShowDialog(this); }); break;
                     case "bluetooth": await CaptureDialog(file, () => { using var d = new BluetoothDialog(); d.ShowDialog(this); }, 6000); break;
                     case "about": await CaptureDialog(file, ShowAbout); break;
+                    case "expand": foreach (var card in new[] { _codeCard, _pictureCard, _dataCard }) card!.Expanded = true; break;
+                    case "code": _codeType.SelectedIndex = 1; _codeData.Text = arg; break;
+                    case "dump": File.WriteAllText(Path.ChangeExtension(file, ".txt"), Dump(_split.Panel1, 0)); break;
                     case "settings": await CaptureDropDown(_printerSettingsButton!, file); break;
                     case "menu": await CaptureDropDown((ToolStripDropDownItem)MainMenuStrip!.Items[int.Parse(arg)], file); break;
                     default: OnSnapshotStep(parts[0], arg, file); break;
@@ -73,6 +76,16 @@ public sealed partial class MainForm
         open();
         timer.Dispose();
         await Task.Yield();
+    }
+
+    /// <summary>The control tree under <paramref name="c"/> with bounds, for checking a layout.</summary>
+    private static string Dump(Control c, int depth)
+    {
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine($"{new string(' ', depth * 2)}{c.GetType().Name} {c.Bounds} visible={c.Visible} dock={c.Dock}"
+            + (c is ScrollableControl sc ? $" display={sc.DisplayRectangle} minScroll={sc.AutoScrollMinSize}" : ""));
+        if (depth < 4) foreach (Control child in c.Controls) sb.Append(Dump(child, depth + 1));
+        return sb.ToString();
     }
 
     /// <summary>Opens a menu or drop-down panel, draws it to a file and closes it.</summary>

@@ -124,7 +124,7 @@ public sealed partial class MainForm : Form
     private Image? _picture;                      // _pictureData decoded
     private readonly CheckBox _pictureDither = new() { AutoSize = true, Checked = true, Margin = new Padding(0, 4, 0, 0) };
     private readonly Label _pictureInfo = new() { AutoSize = true, Margin = new Padding(0, 4, 0, 0) };
-    private readonly Button _pictureRemove = new() { AutoSize = true };
+    private readonly ModernButton _pictureRemove = new();
 
     // The list section: a CSV file to print one label per row from.
     private LabelData? _data;                     // the list, if one is open and could be read
@@ -132,9 +132,12 @@ public sealed partial class MainForm : Form
     private int _dataRow;                         // the row the preview shows
     private readonly Label _dataInfo = new() { AutoSize = true, Margin = new Padding(0, 4, 0, 0) };
     private readonly Label _dataRowLabel = new() { AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(6, 0, 6, 0) };
-    private readonly Button _dataRemove = new() { AutoSize = true };
+    private readonly ModernButton _dataRemove = new();
     private readonly FlowLayoutPanel _dataNavigator = new() { AutoSize = true, WrapContents = false, Margin = new Padding(0, 6, 0, 0) };
     private readonly List<ToolStripItem> _columnMenuItems = [];   // the list's columns in the Variables menu
+
+    // The text column's cards. Code, picture and list fold away when not in use (see UpdateCards).
+    private Card? _codeCard, _pictureCard, _dataCard;
 
     private readonly PictureBox _preview = new() { Dock = DockStyle.Fill, BackColor = Color.FromArgb(70, 70, 70) };
     private readonly SplitContainer _split = new() { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1, SplitterWidth = 5 };
@@ -596,17 +599,8 @@ public sealed partial class MainForm : Form
     /// </summary>
     private Control BuildCodeSection()
     {
-        var section = new TableLayoutPanel
-        {
-            Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 1,
-            Padding = new Padding(10, 0, 10, 12), BackColor = SystemColors.Window,
-        };
-        section.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        section.Controls.Add(new Label
-        {
-            Text = Strings.CodeHeader, AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(0, 8, 0, 4),
-        });
-
+        _codeCard = new Card(Strings.CodeHeader, Icons.QrCode, _icons, collapsible: true);
+        var section = _codeCard.Body;
         _codeType.Items.AddRange([
             new CodeChoice(CodeType.None, Strings.CodeNone),
             new CodeChoice(CodeType.QrCode, Strings.CodeQr),
@@ -614,19 +608,18 @@ public sealed partial class MainForm : Form
             new CodeChoice(CodeType.Ean13, Strings.CodeEan13),
         ]);
         _codeType.SelectedIndex = 0;
-        _codeType.Height = _codeData.PreferredHeight;
+        _codeType.Font = Font;
+        _codeType.Height = _codeType.FittingHeight;
+        _codeType.Margin = new Padding(0, Px(2), 0, Px(8));
         new ToolTip().SetToolTip(_codeType, Strings.CodeTypeTip);
         section.Controls.Add(_codeType);
-
-        _codeData.BackColor = SystemColors.Window;
-        section.Controls.Add(_codeData);
-
+        section.Controls.Add(new FieldFrame(_codeData) { Dock = DockStyle.Fill });
         // Orange-red that reads on both light and dark backgrounds.
-        bool dark = SystemColors.Window.GetBrightness() < 0.5f;
-        _codeProblem.ForeColor = dark ? Color.FromArgb(255, 160, 100) : Color.FromArgb(190, 60, 0);
+        _codeProblem.ForeColor = Theme.IsDark ? Color.FromArgb(255, 160, 100) : Color.FromArgb(190, 60, 0);
+        _codeProblem.Margin = new Padding(0, Px(6), 0, 0);
         section.Controls.Add(_codeProblem);
-        section.Resize += (_, _) => _codeProblem.MaximumSize = new Size(Math.Max(50, section.ClientSize.Width - section.Padding.Horizontal), 0);
-        return section;
+        section.Resize += (_, _) => _codeProblem.MaximumSize = new Size(Math.Max(50, section.ClientSize.Width), 0);
+        return _codeCard;
     }
 
     /// <summary>
@@ -634,35 +627,27 @@ public sealed partial class MainForm : Form
     /// </summary>
     private Control BuildPictureSection()
     {
-        var section = new TableLayoutPanel
-        {
-            Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 1,
-            Padding = new Padding(10, 0, 10, 4), BackColor = SystemColors.Window,
-        };
-        section.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        section.Controls.Add(new Label
-        {
-            Text = Strings.PictureHeader, AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(0, 4, 0, 4),
-        });
-
-        var open = new Button { Text = Strings.PictureOpen, AutoSize = true, Margin = new Padding(0, 0, 6, 0) };
+        _pictureCard = new Card(Strings.PictureHeader, Icons.Image, _icons, collapsible: true);
+        var section = _pictureCard.Body;
+        var open = new ModernButton { Text = Strings.PictureOpen, Image = _icons.Glyph(Icons.ImageAdd), Margin = new Padding(0, Px(2), Px(8), 0) };
         open.Click += (_, _) => ChoosePicture();
         _pictureRemove.Text = Strings.PictureRemove;
-        _pictureRemove.Margin = Padding.Empty;
+        _pictureRemove.Image = _icons.Glyph(Icons.Delete);
+        _pictureRemove.Margin = new Padding(0, Px(2), 0, 0);
         _pictureRemove.Click += (_, _) => SetPicture(null);
         var buttons = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
         buttons.Controls.AddRange([open, _pictureRemove]);
         section.Controls.Add(buttons);
-
         _pictureDither.Text = Strings.PictureDither;
+        _pictureDither.Margin = new Padding(0, Px(10), 0, 0);
         new ToolTip().SetToolTip(_pictureDither, Strings.PictureDitherTip);
         section.Controls.Add(_pictureDither);
-
-        _pictureInfo.ForeColor = SystemColors.GrayText;
+        _pictureInfo.ForeColor = Theme.TextSecondary;
+        _pictureInfo.Margin = new Padding(0, Px(6), 0, 0);
         section.Controls.Add(_pictureInfo);
-        section.Resize += (_, _) => _pictureInfo.MaximumSize = new Size(Math.Max(50, section.ClientSize.Width - section.Padding.Horizontal), 0);
+        section.Resize += (_, _) => _pictureInfo.MaximumSize = new Size(Math.Max(50, section.ClientSize.Width), 0);
         UpdatePictureSection();
-        return section;
+        return _pictureCard;
     }
 
     /// <summary>Lets the user pick a picture file; it is shrunk and kept in the label.</summary>
@@ -725,6 +710,7 @@ public sealed partial class MainForm : Form
         _pictureRemove.Enabled = _picture is not null;
         _pictureDither.Enabled = _picture is not null;
         _pictureInfo.Text = _picture is null ? Strings.PictureNone : string.Format(Strings.PictureInfo, _picture.Width, _picture.Height);
+        UpdateCards();
     }
 
     /// <summary>
@@ -733,43 +719,35 @@ public sealed partial class MainForm : Form
     /// </summary>
     private Control BuildDataSection()
     {
-        var section = new TableLayoutPanel
-        {
-            Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 1,
-            Padding = new Padding(10, 0, 10, 12), BackColor = SystemColors.Window,
-        };
-        section.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        section.Controls.Add(new Label
-        {
-            Text = Strings.DataHeader, AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(0, 4, 0, 4),
-        });
-
-        var open = new Button { Text = Strings.DataOpen, AutoSize = true, Margin = new Padding(0, 0, 6, 0) };
+        _dataCard = new Card(Strings.DataHeader, Icons.Table, _icons, collapsible: true);
+        var section = _dataCard.Body;
+        var open = new ModernButton { Text = Strings.DataOpen, Image = _icons.Glyph(Icons.DocumentTable), Margin = new Padding(0, Px(2), Px(8), 0) };
         open.Click += (_, _) => OpenDataFile();
         _dataRemove.Text = Strings.DataClose;
-        _dataRemove.Margin = Padding.Empty;
+        _dataRemove.Image = _icons.Glyph(Icons.Clear);
+        _dataRemove.Margin = new Padding(0, Px(2), 0, 0);
         _dataRemove.Click += (_, _) => SetDataFile(null);
         var buttons = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
         buttons.Controls.AddRange([open, _dataRemove]);
         section.Controls.Add(buttons);
 
-        _dataInfo.ForeColor = SystemColors.GrayText;
+        _dataInfo.ForeColor = Theme.TextSecondary;
+        _dataInfo.Margin = new Padding(0, Px(8), 0, 0);
         section.Controls.Add(_dataInfo);
-
-        Button Arrow(IconGlyph glyph, string tip, int step)
+        ModernButton Arrow(IconGlyph glyph, string tip, int step)
         {
-            var b = new Button { Image = _icons.Glyph(glyph), Size = new Size(Px(30), Math.Max(Px(26), Font.Height + Px(8))), Margin = Padding.Empty };
+            var b = new ModernButton { Image = _icons.Glyph(glyph), Margin = Padding.Empty, AccessibleName = tip };
             new ToolTip().SetToolTip(b, tip);
             b.Click += (_, _) => ShowDataRow(_dataRow + step);
             return b;
         }
         _dataNavigator.Controls.AddRange([Arrow(Icons.ChevronLeft, Strings.DataPrevTip, -1), _dataRowLabel,
             Arrow(Icons.ChevronRight, Strings.DataNextTip, +1)]);
+        _dataNavigator.Margin = new Padding(0, Px(8), 0, 0);
         section.Controls.Add(_dataNavigator);
-
-        section.Resize += (_, _) => _dataInfo.MaximumSize = new Size(Math.Max(50, section.ClientSize.Width - section.Padding.Horizontal), 0);
+        section.Resize += (_, _) => _dataInfo.MaximumSize = new Size(Math.Max(50, section.ClientSize.Width), 0);
         UpdateDataSection();
-        return section;
+        return _dataCard;
     }
 
     /// <summary>The row of the list the preview shows, or null without a list.</summary>
@@ -831,7 +809,7 @@ public sealed partial class MainForm : Form
     {
         _dataRemove.Enabled = _dataFile is not null;
         _dataNavigator.Visible = _data is { Rows.Count: > 1 };
-        _dataInfo.ForeColor = _dataFile is not null && _data is null ? _codeProblem.ForeColor : SystemColors.GrayText;
+        _dataInfo.ForeColor = _dataFile is not null && _data is null ? _codeProblem.ForeColor : Theme.TextSecondary;
         _dataInfo.Text = (_dataFile, _data) switch
         {
             (null, _) => Strings.DataNone,
@@ -841,6 +819,34 @@ public sealed partial class MainForm : Form
         };
         if (_data is { Rows.Count: > 0 } data)
             _dataRowLabel.Text = string.Format(Strings.DataRow, _dataRow + 1, data.Rows.Count);
+        UpdateCards();
+    }
+
+    /// <summary>
+    /// Says in each card's header what it holds (shown while the card is closed). With <paramref name="reset"/>
+    /// (a label was opened or started) the cards in use open and the others close, so the text gets the room.
+    /// </summary>
+    private void UpdateCards(bool reset = false)
+    {
+        if (_codeCard is null || _pictureCard is null || _dataCard is null) return; // still being built
+        bool code = SelectedCodeType != CodeType.None, picture = _picture is not null, list = _dataFile is not null;
+        string? codeName = (_codeType.SelectedItem as CodeChoice)?.Name;
+        _codeCard.Summary = !code ? Strings.CardNone
+            : string.IsNullOrWhiteSpace(_codeData.Text) ? codeName
+            : $"{codeName} · {_codeData.Text}";
+        _pictureCard.Summary = _picture is null ? Strings.CardNone : string.Format(Strings.PictureInfo, _picture.Width, _picture.Height);
+        _dataCard.Summary = (_dataFile, _data) switch
+        {
+            (null, _) => Strings.CardNone,
+            (_, null) => Path.GetFileName(_dataFile),
+            (_, LabelData d) => string.Format(Strings.DataSummary, Path.GetFileName(_dataFile), d.Rows.Count),
+        };
+        if (reset)
+        {
+            _codeCard.Expanded = code;
+            _pictureCard.Expanded = picture;
+            _dataCard.Expanded = list;
+        }
     }
 
     /// <summary>Shows another row of the list in the preview (wrapping around at the ends).</summary>
@@ -867,25 +873,66 @@ public sealed partial class MainForm : Form
         };
     }
 
+    /// <summary>
+    /// The text column: the text card fills it, the code, picture and list cards stack below, with even gaps
+    /// on the window's surface colour.
+    /// </summary>
     private void BuildBody()
     {
-        var header = new Label
+        var textCard = new Card(Strings.TextHeader, Icons.TextSection, _icons, collapsible: false, fill: true)
         {
-            Text = Strings.TextHeader, Dock = DockStyle.Top, Height = 28, Padding = new Padding(10, 6, 0, 0),
-            Font = new Font(Font, FontStyle.Bold),
+            Dock = DockStyle.Fill, Margin = Padding.Empty,
         };
-        var textHolder = new Panel { Dock = DockStyle.Fill, Padding = new Padding(10, 4, 10, 10), BackColor = SystemColors.Window };
-        textHolder.Controls.Add(_text);
-        _text.BackColor = SystemColors.Window; // dark mode gives text boxes their own shade; keep the column one colour
-        _split.Panel1.BackColor = SystemColors.Window;
-        // Docking order: the filling text first, then the code, picture and list sections (the list lowest),
-        // then the header on top.
-        _split.Panel1.Controls.Add(textHolder);
-        _split.Panel1.Controls.Add(BuildCodeSection());
-        _split.Panel1.Controls.Add(BuildPictureSection());
-        _split.Panel1.Controls.Add(BuildDataSection());
-        _split.Panel1.Controls.Add(header);
-        _split.Panel1MinSize = 180;
+        _text.BackColor = Theme.Card; // dark mode gives text boxes their own shade; keep the card one colour
+        _text.ForeColor = Theme.Text;
+        _text.PlaceholderText = Strings.TextPlaceholder;
+        _text.Margin = new Padding(0, Px(2), 0, 0);
+        textCard.Body.Controls.Add(_text);
+
+        var stack = new TableLayoutPanel
+        {
+            Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 1,
+            BackColor = Theme.Surface, Margin = Padding.Empty, Padding = Padding.Empty,
+        };
+        stack.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        foreach (var card in new[] { BuildCodeSection(), BuildPictureSection(), BuildDataSection() })
+        {
+            card.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            card.Margin = new Padding(0, Px(8), 0, 0);
+            stack.Controls.Add(card);
+        }
+
+        _split.BackColor = Theme.Surface; // the splitter between the column and the preview
+        _split.Panel1.BackColor = Theme.Surface;
+        _split.Panel1MinSize = Px(220);
+
+        // The cards sit in an inner column. It is as tall as the panel, but never shorter than the open cards
+        // plus room for three lines of text: when the panel is shorter than that (a small window, large text)
+        // the panel scrolls rather than squeezing the text away. The column is sized here, not docked:
+        // a docked child makes a scrolling panel's area grow with it.
+        var column = new Panel { BackColor = Theme.Surface, Padding = new Padding(Px(12), Px(12), Px(4), Px(12)) };
+        // Docking order: the filling text card first, then the stack at the bottom.
+        column.Controls.Add(textCard);
+        column.Controls.Add(stack);
+        _split.Panel1.AutoScroll = true;
+        _split.Panel1.Controls.Add(column);
+        bool sizing = false;
+        void SizeColumn()
+        {
+            if (sizing) return;
+            sizing = true;
+            int textMin = Px(48) + 3 * _text.Font.Height + Px(24);
+            int needed = column.Padding.Vertical + textMin + stack.Height;
+            var panel = _split.Panel1;
+            int height = Math.Max(panel.ClientSize.Height, needed);
+            // The panel's width less a scroll bar when the column will be taller than the panel.
+            int width = panel.Width - (height > panel.Height ? SystemInformation.VerticalScrollBarWidth : 0);
+            column.Bounds = new Rectangle(panel.AutoScrollPosition.X, panel.AutoScrollPosition.Y, Math.Max(0, width), height);
+            sizing = false;
+        }
+        _split.Panel1.Resize += (_, _) => SizeColumn();
+        stack.SizeChanged += (_, _) => SizeColumn();
+        SizeColumn();
         _split.Panel2.Controls.Add(_preview);
     }
 
@@ -1198,6 +1245,7 @@ public sealed partial class MainForm : Form
         else
             _history.Reset(now);
         UpdateUndoCommands();
+        UpdateCards(reset: true); // a new or opened label: open the cards it uses, close the rest
     }
 
     private void UndoClicked() => ShowHistoryState(_history?.Undo());
@@ -1388,8 +1436,8 @@ public sealed partial class MainForm : Form
         }
 
         _text.TextChanged += (_, _) => Changed();
-        _codeType.SelectedIndexChanged += (_, _) => { UpdateCodeField(); Changed(); };
-        _codeData.TextChanged += (_, _) => Changed();
+        _codeType.SelectedIndexChanged += (_, _) => { UpdateCodeField(); UpdateCards(); Changed(); };
+        _codeData.TextChanged += (_, _) => { UpdateCards(); Changed(); };
         _counterStart.ValueChanged += (_, _) => Changed();
         _pictureDither.CheckedChanged += (_, _) => Changed();
         _text.Enter += (_, _) => _insertTarget = _text;

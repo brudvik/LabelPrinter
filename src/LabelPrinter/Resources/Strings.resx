@@ -645,4 +645,19 @@ A printer that is not paired yet must be approved in Windows once.</value>
   <data name="OffsetMm" xml:space="preserve">
     <value>Offset (mm)</value>
   </data>
+  <data name="CardNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="CardExpanded" xml:space="preserve">
+    <value>Expanded</value>
+  </data>
+  <data name="CardCollapsed" xml:space="preserve">
+    <value>Collapsed</value>
+  </data>
+  <data name="DataSummary" xml:space="preserve">
+    <value>{0} · {1} rows</value>
+  </data>
+  <data name="TextPlaceholder" xml:space="preserve">
+    <value>Type the label text here …</value>
+  </data>
 </root>

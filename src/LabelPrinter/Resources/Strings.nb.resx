@@ -645,4 +645,19 @@ En skriver som ikke er paret ennå, må godkjennes i Windows én gang.</value>
   <data name="OffsetMm" xml:space="preserve">
     <value>Forskyvning (mm)</value>
   </data>
+  <data name="CardNone" xml:space="preserve">
+    <value>Ingen</value>
+  </data>
+  <data name="CardExpanded" xml:space="preserve">
+    <value>Utvidet</value>
+  </data>
+  <data name="CardCollapsed" xml:space="preserve">
+    <value>Skjult</value>
+  </data>
+  <data name="DataSummary" xml:space="preserve">
+    <value>{0} · {1} rader</value>
+  </data>
+  <data name="TextPlaceholder" xml:space="preserve">
+    <value>Skriv teksten på etiketten her …</value>
+  </data>
 </root>
