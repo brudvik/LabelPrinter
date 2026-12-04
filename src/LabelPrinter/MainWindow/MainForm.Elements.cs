@@ -148,6 +148,8 @@ public sealed partial class MainForm
             y += 2;
         }
         AddAndSelect(doc, element.Placed(new RectangleF(x, y, size.Width, size.Height), 0));
+        // What was just put on the label is what is worked on next: its Format tab comes forward.
+        if (_formatPage is not null) _ribbon?.Show(_formatPage);
     }
 
     private void AddAndSelect(LabelDocument doc, LabelElement element)

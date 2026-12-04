@@ -85,6 +85,13 @@ public sealed class Ribbon : Control
         Invalidate();
     }
 
+    /// <summary>Shows <paramref name="page"/> under its tab (a contextual one only while its tab is shown).</summary>
+    public void Show(RibbonPage page)
+    {
+        int index = _pages.FindIndex(p => p.Page == page);
+        if (index >= 0 && _pages[index].Tab.Visible) Show(index);
+    }
+
     /// <summary>
     /// Shows the contextual tab of <paramref name="page"/> named <paramref name="name"/>, or hides it with
     /// null; a hidden tab that was shown gives way to the first tab.

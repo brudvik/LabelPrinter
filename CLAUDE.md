@@ -35,5 +35,6 @@ and English. Code, names and comments are in English.
   `LabelPrinter.exe` before building, or the build cannot replace it.
 - UI text goes in both `Resources/Strings.resx` (English) and `Strings.nb.resx` (Norwegian).
 - Check the look in light and dark mode and with larger text (`LABELPRINTER_TEXT_SCALE=1.5`); debug builds
-  can draw themselves to PNG files (see `MainWindow/MainForm.Snapshots.cs`).
+  can draw themselves to PNG files (see `MainWindow/MainForm.Snapshots.cs`). What snapshots cannot show
+  (tabs, closing with unsaved work, crash recovery) is tested by driving the real app with `tools/drive-app.ps1`.
 - Never print physical labels while testing: the user tests printing.

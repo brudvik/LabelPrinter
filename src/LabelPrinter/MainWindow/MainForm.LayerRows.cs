@@ -18,7 +18,8 @@ public sealed partial class MainForm
     private void UpdateLayers()
     {
         if (_layers is null || _layersCard is null) return;
-        var doc = _arrangement;
+        // As the window shows it now, the cards' edits included, so a name follows the text as it is typed.
+        var doc = _loading ? _arrangement : CurrentDocument();
         var list = doc.Elements;
         var chosen = SelectedIndices(doc).ToHashSet();
         var rows = new List<LayerList.Row>();
