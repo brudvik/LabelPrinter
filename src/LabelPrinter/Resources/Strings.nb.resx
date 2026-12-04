@@ -1314,4 +1314,10 @@ lille Emma!</value>
   <data name="GroupName" xml:space="preserve">
     <value>Gruppe ({0})</value>
   </data>
+  <data name="MenuDeleteGroup" xml:space="preserve">
+    <value>Slett gruppe</value>
+  </data>
+  <data name="MenuDeleteElements" xml:space="preserve">
+    <value>Slett elementer</value>
+  </data>
 </root>

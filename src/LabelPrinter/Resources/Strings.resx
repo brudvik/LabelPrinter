@@ -1313,4 +1313,10 @@ little Emma!</value>
   <data name="GroupName" xml:space="preserve">
     <value>Group ({0})</value>
   </data>
+  <data name="MenuDeleteGroup" xml:space="preserve">
+    <value>Delete group</value>
+  </data>
+  <data name="MenuDeleteElements" xml:space="preserve">
+    <value>Delete elements</value>
+  </data>
 </root>

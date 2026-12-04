@@ -26,6 +26,9 @@ public sealed class LayerList : Control
     /// <summary>A row's eye was clicked.</summary>
     public event Action<int>? EyeClicked;
 
+    /// <summary>A row was right-clicked, at this point in the list (for a menu).</summary>
+    public event Action<int, Point>? RowRightClicked;
+
     /// <summary>A group row's arrow was clicked (fold it open or shut).</summary>
     public event Action<int>? ChevronClicked;
 
@@ -110,6 +113,11 @@ public sealed class LayerList : Control
     protected override void OnMouseUp(MouseEventArgs e)
     {
         base.OnMouseUp(e);
+        if (e.Button == MouseButtons.Right && RowAt(e.Location) is var row and >= 0)
+        {
+            RowRightClicked?.Invoke(row, e.Location);
+            return;
+        }
         // Dropped in the gap just above or below itself, a row stays where it was.
         if (_dragging && _pressed >= 0 && _dropAt >= 0 && _dropAt != _pressed && _dropAt != _pressed + 1)
             RowMoved?.Invoke(_pressed, _dropAt);

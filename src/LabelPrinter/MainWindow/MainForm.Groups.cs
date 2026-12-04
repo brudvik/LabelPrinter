@@ -69,6 +69,16 @@ public sealed partial class MainForm
         UpdateTitle();
     }
 
+    /// <summary>What Delete takes away, in words: the element, the elements, or the group (when one group is chosen whole).</summary>
+    private string DeleteText(LabelDocument doc)
+    {
+        var chosen = SelectedIndices(doc);
+        if (chosen.Count <= 1) return Strings.MenuDeleteElement;
+        int g = doc.Elements[chosen[0]].Group;
+        bool oneGroup = g != 0 && LayerOrder.GroupOf(doc.Elements, chosen[0]).SequenceEqual(chosen);
+        return oneGroup ? Strings.MenuDeleteGroup : Strings.MenuDeleteElements;
+    }
+
     /// <summary>Hides what is chosen (shows it again if all of it was hidden).</summary>
     private void HideSelected()
     {
@@ -134,8 +144,9 @@ public sealed partial class MainForm
     }
 
     /// <summary>
-    /// The label's right-click menu: a right click on something not chosen chooses it (its group), then the
-    /// menu offers what can be done with what is chosen.
+    /// The right-click menu, on the label and in the layers list: a right click on something not chosen
+    /// chooses it (its group); on what is chosen it keeps the choice. The menu then offers what can be done
+    /// with it: Group when several are chosen, Ungroup when a group is (only the one that applies shows).
     /// </summary>
     private void WireCanvasMenu()
     {
@@ -146,16 +157,43 @@ public sealed partial class MainForm
             { ShortcutKeyDisplayString = "Del" };
         _elementCommands.AddRange([hide, duplicate, delete]);
         var menu = new ContextMenuStrip { ImageScalingSize = IconSize, Font = Font };
-        menu.Items.AddRange([duplicate, delete, new ToolStripSeparator(), .. GroupItems(shortcuts: false),
+        var groupItems = GroupItems(shortcuts: false);
+        menu.Items.AddRange([.. groupItems, new ToolStripSeparator(), duplicate, delete,
             new ToolStripSeparator(), .. OrderItems(shortcuts: false), new ToolStripSeparator(), hide]);
+        menu.Opening += (_, _) =>
+        {
+            UpdateElementCommands();
+            foreach (var item in groupItems) item.Visible = item.Enabled; // only Group or Ungroup, whichever applies
+            delete.Text = DeleteText(CurrentDocument());
+            menu.Items[groupItems.Length].Visible = groupItems.Any(i => i.Visible);
+        };
         _preview.MouseUp += (_, e) =>
         {
             if (e.Button != MouseButtons.Right) return;
             var doc = CurrentDocument();
-            int touched = ElementHit.Topmost(doc.Elements, ToMm(e.Location), HandleReach / PixelsPerMm);
-            if (touched < 0) { SelectElement(null); return; }
-            if (!SelectedIndices(doc).Contains(touched)) SelectWithGroup(doc, touched);
+            var p = ToMm(e.Location);
+            var chosen = SelectedIndices(doc);
+            int touched = ElementHit.Topmost(doc.Elements, p, HandleReach / PixelsPerMm);
+            // Inside the box round several chosen elements counts as on them, even between them.
+            bool onChoice = chosen.Contains(touched) || (chosen.Count > 1 && SelectionBox.Around(chosen.Select(i => doc.Elements[i])).Contains(p));
+            if (!onChoice)
+            {
+                if (touched < 0) { SelectElement(null); return; }
+                SelectWithGroup(doc, touched);
+            }
             menu.Show(_preview, e.Location);
+        };
+        _layers!.RowRightClicked += (row, at) =>
+        {
+            var doc = CurrentDocument();
+            var elements = RowElements(doc, row);
+            if (elements.Count == 0) return;
+            if (!elements.All(SelectedIndices(doc).Contains))
+            {
+                if (_layerRows[row].Element < 0) SelectMany(doc, elements, elements[^1]);
+                else SelectElement(KeyOf(doc, elements[0]));
+            }
+            menu.Show(_layers, at);
         };
     }
 }
