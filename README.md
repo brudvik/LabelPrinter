@@ -1,6 +1,6 @@
 # Label Printer
 
-A Windows app for printing labels on **Phomemo M110 / M110S** thermal label printers over USB,
+A Windows app for printing labels on **Phomemo M110 / M110S** thermal label printers over USB or Bluetooth,
 including the one Clas Ohlson sells as *Etikettskriver Bluetooth BT-M110*. Norwegian and English user interface.
 
 - Text labels with any installed font, automatic sizing, alignment, border, rotation and inversion
@@ -11,9 +11,10 @@ including the one Clas Ohlson sells as *Etikettskriver Bluetooth BT-M110*. Norwe
 - Print darkness 1–15 for direct USB printing (6 = normal, as the driver)
 - Save and open labels as `.label` files (readable JSON), recent files, drag and drop
 - Preview that matches the printout, with an optional view of the printer's actual dots
-- Prints straight over USB without any driver (the same commands the driver sends), or through a Windows printer
+- Prints straight over USB or Bluetooth without any driver (the same commands the driver sends), or through a Windows printer
+- Bluetooth: find and pair the printer from the app (Windows asks for approval once), then print and see its status without a cable
 - Light, dark or as Windows is set, dialogs included; searchable lists (fonts shown in their own typeface)
-- Live printer status over USB: on/off, battery, labels loaded, lid open, firmware
+- Live printer status over USB or Bluetooth: on/off, battery, labels loaded, lid open, firmware
 - Labels narrower than the 48 mm print head are placed where the cassette holds them
 
 ## Supported printers
@@ -32,7 +33,8 @@ Product names are trademarks of their owners and are used only to say which prin
 
 ## Requirements
 
-- Windows 10 or 11, 64-bit
+- Windows 10 (version 2004 or newer) or 11, 64-bit
+- For Bluetooth: Bluetooth on the PC. A desktop PC's built-in Wi-Fi/Bluetooth card needs its antenna attached
 - Nothing else for direct USB printing; to print through Windows instead, the printer's driver
   (the printer then appears as *M110S Printer*)
 
@@ -63,6 +65,11 @@ To add a language, copy `Strings.nb.resx` to `Strings.<code>.resx`, translate th
 and add the language to `Localization.Languages`.
 
 ## Printer notes
+
+Bluetooth, found by testing the same printer: it offers classic Bluetooth with a serial port service
+(SPP, RFCOMM) and Bluetooth LE (service `FF00`: write `FF02`, notify `FF03`). LE takes data unpaired but
+answers only over a paired, encrypted link, so the app pairs and uses SPP. Over SPP the printer answers
+status queries and takes jobs byte for byte as over USB. It calls itself `Q` followed by a serial number.
 
 Found by testing an M110S with firmware 2.2.6:
 
