@@ -62,12 +62,20 @@ The driver test prints to a file, not to paper, and is skipped on PCs without th
 
 | Path | What |
 |---|---|
-| `src/LabelPrinter/` | The app (Windows Forms) |
+| `src/LabelPrinter/` | The app (Windows Forms); `Program.cs`, settings and localization at the top |
+| `src/LabelPrinter/MainWindow/` | The main window, a partial class with one file per area (menu, toolbars, cards, preview, printing …) |
+| `src/LabelPrinter/Controls/`, `Dialogs/` | Controls drawn in the app's style; dialog windows |
+| `src/LabelPrinter/Theming/` | Colours, fonts and text size for light/dark mode, icons, how toolbars and menus are drawn, the window frame |
+| `src/LabelPrinter/Labels/` | The label: document (.label files), content, variables, rendering, QR codes and barcodes, pictures, undo |
+| `src/LabelPrinter/Printing/` | Talking to the printer over USB, Bluetooth or a Windows driver; status; print runs |
 | `src/LabelPrinter/Resources/Strings*.resx` | UI text: `Strings.resx` English, `Strings.nb.resx` Norwegian |
 | `src/LabelPrinter/Resources/Fonts/` | Icon fonts: [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) © Microsoft, MIT licence (see the licence file there), cut down to the icons used |
-| `src/LabelPrinter/Theme.cs`, `ModernRenderer.cs` | Colours, fonts and text size for light/dark mode; how toolbars and menus are drawn |
 | `tools/subset-icons.py` | Rebuilds the icon fonts; to add an icon, add its name there |
-| `tests/LabelPrinter.Tests/` | xUnit tests |
+| `tests/LabelPrinter.Tests/` | xUnit tests, in the same folders as the code they test |
+
+**House rules** (checked by `CodebaseRulesTests` on every test run): no source file over 300 lines –
+a file that grows is split by area, not given an exception; every C# file documents what it is for
+with an XML summary; code lives in the area folders above. See `CLAUDE.md`.
 
 ### Checking the look (debug builds)
 
