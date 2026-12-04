@@ -71,15 +71,24 @@ public sealed partial class MainForm
 
     private int BigIconPx => (int)Math.Round(_iconPx * 1.5);
 
-    /// <summary>The main action, filled with the accent colour (see ModernRenderer.AccentTag). Each call makes another.</summary>
-    private ToolStripButton PrintButton()
+    /// <summary>
+    /// The main action, filled with the accent colour (see ModernRenderer.AccentTag); <paramref name="big"/>:
+    /// a large icon over the name, first on the Home tab. Each call makes another.
+    /// </summary>
+    private ToolStripButton PrintButton(bool big = false)
     {
-        var print = new ToolStripButton(Strings.Print, Icons.Render(Icons.Print, _iconPx, Theme.OnAccent))
+        var print = new ToolStripButton(Strings.Print, Icons.Render(Icons.Print, big ? BigIconPx : _iconPx, Theme.OnAccent))
         {
             DisplayStyle = ToolStripItemDisplayStyle.ImageAndText, Font = Theme.HeadingFont(9f),
-            ToolTipText = Strings.PrintTip, Tag = ModernRenderer.AccentTag,
-            Padding = new Padding(Px(8), Px(5), Px(10), Px(5)), Margin = new Padding(Px(4), 1, Px(4), 1),
+            ToolTipText = Strings.PrintTip + " (Ctrl+P)", Tag = ModernRenderer.AccentTag,
+            Padding = big ? new Padding(Px(14), Px(4), Px(14), Px(4)) : new Padding(Px(8), Px(5), Px(10), Px(5)),
+            Margin = new Padding(Px(4), 1, Px(4), 1),
         };
+        if (big)
+        {
+            print.TextImageRelation = TextImageRelation.ImageAboveText;
+            print.ImageScaling = ToolStripItemImageScaling.None;
+        }
         print.Click += async (_, _) => await PrintClicked();
         _printButtons.Add(print);
         _printCommands.Add(print);
@@ -90,6 +99,12 @@ public sealed partial class MainForm
 
     private void BuildHomePage(RibbonPage page)
     {
+        // Printing is what the app is for: first, and the largest button.
+        var preview = SmallButton(Strings.PreviewTip, Icons.Preview, async () => await PreviewClicked());
+        _printCommands.Add(preview);
+        page.AddGroup(Strings.GroupPrint, PrintButton(big: true), preview,
+            new ToolStripLabel(Strings.Copies), Host(_copies, 50, Strings.CopiesTip));
+
         var (cut, copy, paste) = ClipboardItems(menu: false);
         page.AddGroup(Strings.GroupClipboard, paste, cut, copy);
 
@@ -115,10 +130,6 @@ public sealed partial class MainForm
         page.AddGroup(Strings.GroupElement, duplicate, delete,
             SmallButton(Strings.MenuSelectAll + " (Ctrl+A)", Icons.Checkmark, () => { SelectAll(); _preview.Focus(); }));
 
-        var preview = SmallButton(Strings.PreviewTip, Icons.Preview, async () => await PreviewClicked());
-        _printCommands.Add(preview);
-        page.AddGroup(Strings.GroupPrint, PrintButton(), preview,
-            new ToolStripLabel(Strings.Copies), Host(_copies, 50, Strings.CopiesTip));
     }
 
     private void BuildInsertPage(RibbonPage page)
