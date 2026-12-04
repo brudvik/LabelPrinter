@@ -25,25 +25,68 @@ public sealed partial class MainForm
         {
             Dock = DockStyle.Fill, Margin = Padding.Empty,
         };
-        _layers = new LayerList(_icons.Glyph(Icons.Preview), _icons.Glyph(Icons.EyeOff, Theme.TextSecondary))
-        {
-            Dock = DockStyle.Top, Font = Font,
-        };
-        var rows = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Theme.Card, Margin = new Padding(0, Px(2), 0, 0) };
+        _layers = new LayerList(_icons.Glyph(Icons.Preview), _icons.Glyph(Icons.EyeOff, Theme.TextSecondary)) { Font = Font };
+        var rows = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Card, Margin = new Padding(0, Px(2), 0, 0) };
         rows.Controls.Add(_layers);
         _layersCard.Body.Controls.Add(rows);
         _layersPanel = new Panel
         {
             Dock = DockStyle.Bottom, Height = Px(DefaultLayersHeight), BackColor = Theme.Surface,
-            Padding = new Padding(Px(12), 0, Px(4), Px(12)),
+            Padding = new Padding(Px(12), 0, 0, Px(12)),
         };
+        // The rows scroll with a bar at the column's right edge, a small gap from the card, just where the
+        // cards' own bar is above, so the two line up. Docked outermost first: bar, gap, card.
+        _layersBar = new VScrollBar { Dock = DockStyle.Right, Visible = false };
         _layersPanel.Controls.Add(_layersCard);
+        _layersPanel.Controls.Add(new Panel { Dock = DockStyle.Right, Width = Px(4), BackColor = Theme.Surface });
+        _layersPanel.Controls.Add(_layersBar);
+        rows.Resize += (_, _) => LayoutLayerRows(rows);
+        _layers.SizeChanged += (_, _) => LayoutLayerRows(rows);
+        _layersBar.ValueChanged += (_, _) => _layers.Top = -_layersBar.Value;
+        _layers.MouseWheel += (_, e) => ScrollLayers(-e.Delta / 120 * 3 * _layers.RowHeightPx);
         // Rows are shown topmost first; the label's list has the topmost last.
         int ElementIndex(int row) => _arrangement.Elements.Count - 1 - row;
         _layers.RowClicked += row => { SelectElement(KeyOf(_arrangement, ElementIndex(row))); _preview.Focus(); };
         _layers.EyeClicked += row => ToggleHidden(ElementIndex(row));
         _layers.RowMoved += (from, to) => MoveLayer(ElementIndex(from), ElementIndex(to));
         return _layersPanel;
+    }
+
+    private VScrollBar? _layersBar;
+
+    /// <summary>The rows as wide as their pane; the bar shown, and sized, only when they do not all fit.</summary>
+    private void LayoutLayerRows(Panel rows)
+    {
+        if (_layers is null || _layersBar is null) return;
+        int view = rows.ClientSize.Height, height = _layers.Height;
+        bool scroll = height > view && view > 0;
+        _layersBar.Visible = scroll;
+        _layers.Width = rows.ClientSize.Width;
+        if (scroll)
+        {
+            _layersBar.Maximum = height - 1;
+            _layersBar.LargeChange = view;
+            _layersBar.SmallChange = _layers.RowHeightPx;
+            _layersBar.Value = Math.Min(_layersBar.Value, height - view);
+        }
+        else _layersBar.Value = 0;
+        _layers.Top = -_layersBar.Value;
+    }
+
+    /// <summary>Scrolls the rows by <paramref name="pixels"/> (down when positive), within their length.</summary>
+    private void ScrollLayers(int pixels)
+    {
+        if (_layersBar is not { Visible: true } bar) return;
+        bar.Value = Math.Clamp(bar.Value + pixels, 0, Math.Max(0, bar.Maximum - bar.LargeChange + 1));
+    }
+
+    /// <summary>Scrolls so row <paramref name="row"/> is in view (the chosen layer, chosen on the label).</summary>
+    private void ScrollLayerIntoView(int row)
+    {
+        if (_layers is null || _layersBar is not { Visible: true } bar || row < 0) return;
+        int top = row * _layers.RowHeightPx, bottom = top + _layers.RowHeightPx;
+        if (top < bar.Value) ScrollLayers(top - bar.Value);
+        else if (bottom > bar.Value + bar.LargeChange) ScrollLayers(bottom - bar.Value - bar.LargeChange);
     }
 
     /// <summary>The layers panel's height in logical pixels, to remember between runs.</summary>
@@ -60,6 +103,7 @@ public sealed partial class MainForm
         var doc = _arrangement;
         int chosen = IndexOf(doc, _selection);
         _layers.Rows = [.. doc.Elements.Select((e, i) => new LayerList.Row(LayerIcon(e), LayerName(e), e.Hidden, i == chosen)).Reverse()];
+        if (chosen >= 0) ScrollLayerIntoView(doc.Elements.Count - 1 - chosen);
         int hidden = doc.Elements.Count(e => e.Hidden);
         _layersCard.Badge = hidden > 0 ? string.Format(Strings.LayersSummaryHidden, doc.Elements.Count, hidden)
             : string.Format(Strings.LayersSummary, doc.Elements.Count);

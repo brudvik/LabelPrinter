@@ -37,6 +37,9 @@ public sealed class LayerList : Control
 
     private int RowHeight => Math.Max(LogicalToDeviceUnits(28), Font.Height + LogicalToDeviceUnits(10));
 
+    /// <summary>One row's height in pixels, for scrolling by rows.</summary>
+    public int RowHeightPx => RowHeight;
+
     /// <summary>The rows to show, topmost layer first. The list grows to fit them.</summary>
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public IReadOnlyList<Row> Rows
