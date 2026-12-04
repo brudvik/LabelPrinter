@@ -4,6 +4,9 @@ namespace LabelPrinter;
 public sealed class RibbonTab
 {
     public bool Selected { get; set; }
+
+    /// <summary>A contextual tab: shown only while something it edits is chosen, its name in the accent colour.</summary>
+    public bool Contextual { get; init; }
 }
 
 /// <summary>
@@ -40,11 +43,14 @@ public sealed class Ribbon : Control
     /// <summary>A menu in the tab row (File), before the tabs.</summary>
     public void AddMenu(ToolStripMenuItem menu) => Tabs.Items.Add(menu);
 
-    /// <summary>A new tab and its empty page; the first one added is shown.</summary>
-    public RibbonPage AddPage(string name)
+    /// <summary>
+    /// A new tab and its empty page; the first one added is shown. A <paramref name="contextual"/> tab is
+    /// hidden until <see cref="ShowContextual"/> names it (as Office's Shape Format tab).
+    /// </summary>
+    public RibbonPage AddPage(string name, bool contextual = false)
     {
         var page = new RibbonPage(Font) { Visible = false };
-        var tab = new ToolStripMenuItem(name) { Tag = new RibbonTab() };
+        var tab = new ToolStripMenuItem(name) { Tag = new RibbonTab { Contextual = contextual }, Visible = !contextual };
         int index = _pages.Count;
         tab.Click += (_, _) => Show(index);
         _pages.Add((tab, page));
@@ -69,6 +75,21 @@ public sealed class Ribbon : Control
         Tabs.Invalidate();
         PerformLayout();
         Invalidate();
+    }
+
+    /// <summary>
+    /// Shows the contextual tab of <paramref name="page"/> named <paramref name="name"/>, or hides it with
+    /// null; a hidden tab that was shown gives way to the first tab.
+    /// </summary>
+    public void ShowContextual(RibbonPage page, string? name)
+    {
+        int index = _pages.FindIndex(p => p.Page == page);
+        if (index < 0) return;
+        var tab = _pages[index].Tab;
+        if (name is not null) tab.Text = name;
+        if (tab.Visible == (name is not null)) return;
+        tab.Visible = name is not null;
+        if (name is null && _shown == index) Show(0);
     }
 
     private int Gap => LogicalToDeviceUnits(8);

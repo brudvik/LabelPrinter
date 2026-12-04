@@ -169,6 +169,7 @@ public sealed class ModernRenderer : ToolStripProfessionalRenderer
     {
         e.TextColor = IsAccent(e.Item) ? Theme.OnAccent
             : !e.Item.Enabled ? Theme.TextDisabled
+            : e.Item.Tag is RibbonTab { Contextual: true } ? Theme.Accent
             : e.Item.Owner is StatusStrip && e.Item.ForeColor != SystemColors.ControlText && e.Item.ForeColor != Theme.Text ? e.Item.ForeColor
             // A menu item's shortcut (the text at the right that is not the item's name) in the quieter colour.
             : e.Item is ToolStripMenuItem { IsOnDropDown: true } m && e.Text != m.Text ? Theme.TextSecondary

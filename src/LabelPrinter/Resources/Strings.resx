@@ -1459,4 +1459,49 @@ little Emma!</value>
   <data name="ArrowAtEnd" xml:space="preserve">
     <value>Arrow at the end</value>
   </data>
+  <data name="EditTextInPlace" xml:space="preserve">
+    <value>Edit text</value>
+  </data>
+  <data name="FormatShape" xml:space="preserve">
+    <value>Shape Format</value>
+  </data>
+  <data name="FormatText" xml:space="preserve">
+    <value>Text Format</value>
+  </data>
+  <data name="FormatCode" xml:space="preserve">
+    <value>Code Format</value>
+  </data>
+  <data name="FormatPicture" xml:space="preserve">
+    <value>Picture Format</value>
+  </data>
+  <data name="FormatMany" xml:space="preserve">
+    <value>Arrange</value>
+  </data>
+  <data name="GroupPlace" xml:space="preserve">
+    <value>Position and size (mm)</value>
+  </data>
+  <data name="PlaceXTip" xml:space="preserve">
+    <value>Distance from the label's left edge, in mm</value>
+  </data>
+  <data name="PlaceYTip" xml:space="preserve">
+    <value>Distance from the label's top edge, in mm</value>
+  </data>
+  <data name="PlaceW" xml:space="preserve">
+    <value>W</value>
+  </data>
+  <data name="PlaceH" xml:space="preserve">
+    <value>H</value>
+  </data>
+  <data name="PlaceWTip" xml:space="preserve">
+    <value>Width, in mm</value>
+  </data>
+  <data name="PlaceHTip" xml:space="preserve">
+    <value>Height, in mm</value>
+  </data>
+  <data name="PlaceAngleTip" xml:space="preserve">
+    <value>Angle, in degrees clockwise</value>
+  </data>
+  <data name="LineStyle" xml:space="preserve">
+    <value>Line style</value>
+  </data>
 </root>

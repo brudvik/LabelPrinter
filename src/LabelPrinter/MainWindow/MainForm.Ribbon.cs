@@ -19,6 +19,7 @@ public sealed partial class MainForm
         BuildDesignPage(ribbon.AddPage(Strings.TabDesign));
         BuildPrinterPage(ribbon.AddPage(Strings.TabPrinter));
         BuildViewPage(ribbon.AddPage(Strings.TabView));
+        BuildFormatPage(ribbon);
         return ribbon;
     }
 

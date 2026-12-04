@@ -1460,4 +1460,49 @@ lille Emma!</value>
   <data name="ArrowAtEnd" xml:space="preserve">
     <value>Pil i enden</value>
   </data>
+  <data name="EditTextInPlace" xml:space="preserve">
+    <value>Rediger tekst</value>
+  </data>
+  <data name="FormatShape" xml:space="preserve">
+    <value>Figurformat</value>
+  </data>
+  <data name="FormatText" xml:space="preserve">
+    <value>Tekstformat</value>
+  </data>
+  <data name="FormatCode" xml:space="preserve">
+    <value>Kodeformat</value>
+  </data>
+  <data name="FormatPicture" xml:space="preserve">
+    <value>Bildeformat</value>
+  </data>
+  <data name="FormatMany" xml:space="preserve">
+    <value>Ordne</value>
+  </data>
+  <data name="GroupPlace" xml:space="preserve">
+    <value>Plassering og størrelse (mm)</value>
+  </data>
+  <data name="PlaceXTip" xml:space="preserve">
+    <value>Avstand fra etikettens venstre kant, i mm</value>
+  </data>
+  <data name="PlaceYTip" xml:space="preserve">
+    <value>Avstand fra etikettens øvre kant, i mm</value>
+  </data>
+  <data name="PlaceW" xml:space="preserve">
+    <value>B</value>
+  </data>
+  <data name="PlaceH" xml:space="preserve">
+    <value>H</value>
+  </data>
+  <data name="PlaceWTip" xml:space="preserve">
+    <value>Bredde, i mm</value>
+  </data>
+  <data name="PlaceHTip" xml:space="preserve">
+    <value>Høyde, i mm</value>
+  </data>
+  <data name="PlaceAngleTip" xml:space="preserve">
+    <value>Vinkel, i grader med klokka</value>
+  </data>
+  <data name="LineStyle" xml:space="preserve">
+    <value>Strektype</value>
+  </data>
 </root>

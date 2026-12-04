@@ -49,6 +49,7 @@ public sealed partial class MainForm
         _label = LabelRenderer.Render(CurrentScene(out var layoutProblem), out var drawProblem);
         _codeProblemText = layoutProblem ?? drawProblem;
         UpdateLayers();
+        UpdateFormatTab();
         old?.Dispose();
         _counterStart.Enabled = UsesCounter;
         _codeProblem.Text = _codeProblemText ?? "";

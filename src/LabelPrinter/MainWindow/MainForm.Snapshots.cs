@@ -82,6 +82,8 @@ public sealed partial class MainForm
                     case "dup": DuplicateSelected(); break;
                     case "all": SelectAll(); break;
                     case "copy": CopySelected(); break;
+                    case "placex": _placeX.Value = decimal.Parse(arg, System.Globalization.CultureInfo.InvariantCulture); break;
+                    case "placeangle": _placeAngle.Value = decimal.Parse(arg, System.Globalization.CultureInfo.InvariantCulture); break;
                     case "dash": _shapeDash.SelectedIndex = int.Parse(arg); break; // dash=<0..2> on the chosen shape
                     case "arrows": _shapeStartArrow.Checked = arg.Contains('s'); _shapeEndArrow.Checked = arg.Contains('e'); break;
                     case "rounded": _shapeRounded.Checked = true; break;
