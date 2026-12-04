@@ -75,18 +75,8 @@ public sealed partial class MainForm
         // background may still be drawing it.
         _picture = null;
         _pictureData = null;
-        if (data is not null)
-        {
-            try
-            {
-                // Image.FromStream needs its stream for the image's lifetime; a Bitmap copy does not.
-                using var stream = new MemoryStream(Convert.FromBase64String(data));
-                using var decoded = Image.FromStream(stream);
-                _picture = new Bitmap(decoded);
-                _pictureData = data;
-            }
-            catch (Exception ex) when (ex is FormatException or ArgumentException) { }
-        }
+        _picture = LabelDocument.DecodePicture(data);
+        if (_picture is not null) _pictureData = data;
         UpdatePictureSection();
         if (!_loading)
         {

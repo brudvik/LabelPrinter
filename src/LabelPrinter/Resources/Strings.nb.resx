@@ -722,4 +722,200 @@ En skriver som ikke er paret ennå, må godkjennes i Windows én gang.</value>
   <data name="BatteryTip" xml:space="preserve">
     <value>Skriverens batteri</value>
   </data>
+  <data name="TplTitle" xml:space="preserve">
+    <value>Ny etikett</value>
+  </data>
+  <data name="TplSearch" xml:space="preserve">
+    <value>Søk i maler</value>
+  </data>
+  <data name="TplUse" xml:space="preserve">
+    <value>Bruk mal</value>
+  </data>
+  <data name="TplDelete" xml:space="preserve">
+    <value>Slett mal</value>
+  </data>
+  <data name="TplAll" xml:space="preserve">
+    <value>Alle</value>
+  </data>
+  <data name="TplNoMatches" xml:space="preserve">
+    <value>Ingen maler passer med søket.</value>
+  </data>
+  <data name="TplNoneMine" xml:space="preserve">
+    <value>Ingen egne maler ennå. Lag en etikett og velg Fil → Lagre som mal.</value>
+  </data>
+  <data name="TplDeleteConfirm" xml:space="preserve">
+    <value>Slette malen «{0}»? Det kan ikke angres.</value>
+  </data>
+  <data name="TplDeleteFailed" xml:space="preserve">
+    <value>Kunne ikke slette malen</value>
+  </data>
+  <data name="MenuSaveAsTemplate" xml:space="preserve">
+    <value>Lagre som &amp;mal…</value>
+  </data>
+  <data name="TplSaveTitle" xml:space="preserve">
+    <value>Lagre som mal</value>
+  </data>
+  <data name="TplSavePrompt" xml:space="preserve">
+    <value>Navn på malen:</value>
+  </data>
+  <data name="TplSaveHint" xml:space="preserve">
+    <value>Den dukker opp under «Mine maler» når du lager en ny etikett (Ctrl+N).</value>
+  </data>
+  <data name="TplSave" xml:space="preserve">
+    <value>Lagre</value>
+  </data>
+  <data name="TplReplace" xml:space="preserve">
+    <value>Det finnes allerede en mal som heter «{0}». Vil du erstatte den?</value>
+  </data>
+  <data name="TplReplaceButton" xml:space="preserve">
+    <value>Erstatt</value>
+  </data>
+  <data name="TplSaveFailed" xml:space="preserve">
+    <value>Kunne ikke lagre malen</value>
+  </data>
+  <data name="TplSaved" xml:space="preserve">
+    <value>Lagret som malen «{0}».</value>
+  </data>
+  <data name="TplNameEmpty" xml:space="preserve">
+    <value>Gi malen et navn.</value>
+  </data>
+  <data name="TplNameInvalid" xml:space="preserve">
+    <value>Et navn kan ikke inneholde noen av disse tegnene: {0}</value>
+  </data>
+  <data name="TplCatHome" xml:space="preserve">
+    <value>Hjemme</value>
+  </data>
+  <data name="TplCatKitchen" xml:space="preserve">
+    <value>Kjøkken</value>
+  </data>
+  <data name="TplCatOffice" xml:space="preserve">
+    <value>Kontor</value>
+  </data>
+  <data name="TplCatStorage" xml:space="preserve">
+    <value>Lager og hylle</value>
+  </data>
+  <data name="TplCatShop" xml:space="preserve">
+    <value>Butikk</value>
+  </data>
+  <data name="TplCatMine" xml:space="preserve">
+    <value>Mine maler</value>
+  </data>
+  <data name="TplBlank" xml:space="preserve">
+    <value>Tom etikett</value>
+  </data>
+  <data name="TplBlankDesc" xml:space="preserve">
+    <value>Starter uten tekst og beholder størrelsen og formateringen du har.</value>
+  </data>
+  <data name="TplAddress" xml:space="preserve">
+    <value>Adresse</value>
+  </data>
+  <data name="TplAddressDesc" xml:space="preserve">
+    <value>Navn og adresse til pakker og brev, venstrejustert.</value>
+  </data>
+  <data name="TplAddressText" xml:space="preserve">
+    <value>Kari Nordmann
+Storgata 1
+0155 Oslo</value>
+  </data>
+  <data name="TplWifi" xml:space="preserve">
+    <value>Wi-Fi-QR-kode</value>
+  </data>
+  <data name="TplWifiDesc" xml:space="preserve">
+    <value>Gjester skanner den for å koble til nettet. Skriv inn ditt eget nettverksnavn og passord i koden.</value>
+  </data>
+  <data name="TplWifiText" xml:space="preserve">
+    <value>Wi-Fi
+Hjemme</value>
+  </data>
+  <data name="TplWifiCode" xml:space="preserve">
+    <value>WIFI:T:WPA;S:Hjemme;P:hemmelig123;;</value>
+  </data>
+  <data name="TplFreezer" xml:space="preserve">
+    <value>Frysemerke</value>
+  </data>
+  <data name="TplFreezerDesc" xml:space="preserve">
+    <value>Datert dagen du skriver ut, med best før-dato tre måneder fram.</value>
+  </data>
+  <data name="TplFreezerText" xml:space="preserve">
+    <value>Kjøttdeig
+Fryst {date}
+Best før {date+90}</value>
+  </data>
+  <data name="TplJar" xml:space="preserve">
+    <value>Glassetikett</value>
+  </data>
+  <data name="TplJarDesc" xml:space="preserve">
+    <value>Til syltetøy og sylting, med måneden det ble laget.</value>
+  </data>
+  <data name="TplJarText" xml:space="preserve">
+    <value>Bringebærsyltetøy
+{date:MMMM yyyy}</value>
+  </data>
+  <data name="TplFolder" xml:space="preserve">
+    <value>Perm og arkiv</value>
+  </data>
+  <data name="TplFolderDesc" xml:space="preserve">
+    <value>Til permer, mapper og arkivesker, med årstall.</value>
+  </data>
+  <data name="TplFolderText" xml:space="preserve">
+    <value>Regnskap
+{date:yyyy}</value>
+  </data>
+  <data name="TplAsset" xml:space="preserve">
+    <value>Utstyrsmerke</value>
+  </data>
+  <data name="TplAssetDesc" xml:space="preserve">
+    <value>Nummererte merker med strekkode: hver kopi får neste nummer.</value>
+  </data>
+  <data name="TplAssetText" xml:space="preserve">
+    <value>Utstyr nr. {counter:0000}</value>
+  </data>
+  <data name="TplShelf" xml:space="preserve">
+    <value>Hyllemerke</value>
+  </data>
+  <data name="TplShelfDesc" xml:space="preserve">
+    <value>Stort og lett å lese på avstand.</value>
+  </data>
+  <data name="TplShelfText" xml:space="preserve">
+    <value>Hylle A3</value>
+  </data>
+  <data name="TplBox" xml:space="preserve">
+    <value>Oppbevaringseske</value>
+  </data>
+  <data name="TplBoxDesc" xml:space="preserve">
+    <value>Hva som er i esken, og hvor den skal stå.</value>
+  </data>
+  <data name="TplBoxText" xml:space="preserve">
+    <value>Julepynt
+Loftet, venstre side</value>
+  </data>
+  <data name="TplPrice" xml:space="preserve">
+    <value>Prislapp</value>
+  </data>
+  <data name="TplPriceDesc" xml:space="preserve">
+    <value>Vare og pris, til hyller og varer.</value>
+  </data>
+  <data name="TplPriceText" xml:space="preserve">
+    <value>Kaffe 500 g
+kr 49,90</value>
+  </data>
+  <data name="TplProduct" xml:space="preserve">
+    <value>Strekkode for vare</value>
+  </data>
+  <data name="TplProductDesc" xml:space="preserve">
+    <value>En EAN-13-strekkode med varenavnet. Skriv inn ditt eget 13-sifrede nummer i koden.</value>
+  </data>
+  <data name="TplProductText" xml:space="preserve">
+    <value>Kaffe 500 g</value>
+  </data>
+  <data name="TplList" xml:space="preserve">
+    <value>Fra liste</value>
+  </data>
+  <data name="TplListDesc" xml:space="preserve">
+    <value>Én etikett per rad: åpne en liste (CSV) med kolonnene navn og pris i Liste-kortet.</value>
+  </data>
+  <data name="TplListText" xml:space="preserve">
+    <value>{navn}
+{pris}</value>
+  </data>
 </root>

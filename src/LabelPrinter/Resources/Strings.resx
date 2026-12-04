@@ -722,4 +722,200 @@ A printer that is not paired yet must be approved in Windows once.</value>
   <data name="BatteryTip" xml:space="preserve">
     <value>Printer battery</value>
   </data>
+  <data name="TplTitle" xml:space="preserve">
+    <value>New label</value>
+  </data>
+  <data name="TplSearch" xml:space="preserve">
+    <value>Search templates</value>
+  </data>
+  <data name="TplUse" xml:space="preserve">
+    <value>Use template</value>
+  </data>
+  <data name="TplDelete" xml:space="preserve">
+    <value>Delete template</value>
+  </data>
+  <data name="TplAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="TplNoMatches" xml:space="preserve">
+    <value>No templates match the search.</value>
+  </data>
+  <data name="TplNoneMine" xml:space="preserve">
+    <value>No templates of your own yet. Make a label and choose File → Save as template.</value>
+  </data>
+  <data name="TplDeleteConfirm" xml:space="preserve">
+    <value>Delete the template «{0}»? This cannot be undone.</value>
+  </data>
+  <data name="TplDeleteFailed" xml:space="preserve">
+    <value>Could not delete the template</value>
+  </data>
+  <data name="MenuSaveAsTemplate" xml:space="preserve">
+    <value>Save as &amp;template…</value>
+  </data>
+  <data name="TplSaveTitle" xml:space="preserve">
+    <value>Save as template</value>
+  </data>
+  <data name="TplSavePrompt" xml:space="preserve">
+    <value>Name of the template:</value>
+  </data>
+  <data name="TplSaveHint" xml:space="preserve">
+    <value>It appears under «My templates» when you make a new label (Ctrl+N).</value>
+  </data>
+  <data name="TplSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="TplReplace" xml:space="preserve">
+    <value>A template called «{0}» already exists. Replace it?</value>
+  </data>
+  <data name="TplReplaceButton" xml:space="preserve">
+    <value>Replace</value>
+  </data>
+  <data name="TplSaveFailed" xml:space="preserve">
+    <value>Could not save the template</value>
+  </data>
+  <data name="TplSaved" xml:space="preserve">
+    <value>Saved as the template «{0}».</value>
+  </data>
+  <data name="TplNameEmpty" xml:space="preserve">
+    <value>Give the template a name.</value>
+  </data>
+  <data name="TplNameInvalid" xml:space="preserve">
+    <value>A name cannot contain any of these characters: {0}</value>
+  </data>
+  <data name="TplCatHome" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="TplCatKitchen" xml:space="preserve">
+    <value>Kitchen</value>
+  </data>
+  <data name="TplCatOffice" xml:space="preserve">
+    <value>Office</value>
+  </data>
+  <data name="TplCatStorage" xml:space="preserve">
+    <value>Storage and shelves</value>
+  </data>
+  <data name="TplCatShop" xml:space="preserve">
+    <value>Shop</value>
+  </data>
+  <data name="TplCatMine" xml:space="preserve">
+    <value>My templates</value>
+  </data>
+  <data name="TplBlank" xml:space="preserve">
+    <value>Blank label</value>
+  </data>
+  <data name="TplBlankDesc" xml:space="preserve">
+    <value>Starts with no text and keeps the size and formatting you have.</value>
+  </data>
+  <data name="TplAddress" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="TplAddressDesc" xml:space="preserve">
+    <value>Name and address for parcels and letters, left-aligned.</value>
+  </data>
+  <data name="TplAddressText" xml:space="preserve">
+    <value>Jane Smith
+1 High Street
+London SW1A 1AA</value>
+  </data>
+  <data name="TplWifi" xml:space="preserve">
+    <value>Wi-Fi QR code</value>
+  </data>
+  <data name="TplWifiDesc" xml:space="preserve">
+    <value>Guests scan it to join the network. Put your own network name and password in the code.</value>
+  </data>
+  <data name="TplWifiText" xml:space="preserve">
+    <value>Wi-Fi
+Home</value>
+  </data>
+  <data name="TplWifiCode" xml:space="preserve">
+    <value>WIFI:T:WPA;S:Home;P:secret123;;</value>
+  </data>
+  <data name="TplFreezer" xml:space="preserve">
+    <value>Freezer label</value>
+  </data>
+  <data name="TplFreezerDesc" xml:space="preserve">
+    <value>Dated the day you print it, with a use-by date three months on.</value>
+  </data>
+  <data name="TplFreezerText" xml:space="preserve">
+    <value>Minced beef
+Frozen {date}
+Use by {date+90}</value>
+  </data>
+  <data name="TplJar" xml:space="preserve">
+    <value>Jar label</value>
+  </data>
+  <data name="TplJarDesc" xml:space="preserve">
+    <value>For jam and preserves, with the month it was made.</value>
+  </data>
+  <data name="TplJarText" xml:space="preserve">
+    <value>Raspberry jam
+{date:MMMM yyyy}</value>
+  </data>
+  <data name="TplFolder" xml:space="preserve">
+    <value>Binder and archive</value>
+  </data>
+  <data name="TplFolderDesc" xml:space="preserve">
+    <value>For binders, folders and archive boxes, with the year.</value>
+  </data>
+  <data name="TplFolderText" xml:space="preserve">
+    <value>Accounts
+{date:yyyy}</value>
+  </data>
+  <data name="TplAsset" xml:space="preserve">
+    <value>Asset tag</value>
+  </data>
+  <data name="TplAssetDesc" xml:space="preserve">
+    <value>Numbered tags with a barcode: every copy gets the next number.</value>
+  </data>
+  <data name="TplAssetText" xml:space="preserve">
+    <value>Asset no. {counter:0000}</value>
+  </data>
+  <data name="TplShelf" xml:space="preserve">
+    <value>Shelf label</value>
+  </data>
+  <data name="TplShelfDesc" xml:space="preserve">
+    <value>Large and easy to read from a distance.</value>
+  </data>
+  <data name="TplShelfText" xml:space="preserve">
+    <value>Shelf A3</value>
+  </data>
+  <data name="TplBox" xml:space="preserve">
+    <value>Storage box</value>
+  </data>
+  <data name="TplBoxDesc" xml:space="preserve">
+    <value>What is in the box and where it goes.</value>
+  </data>
+  <data name="TplBoxText" xml:space="preserve">
+    <value>Christmas decorations
+Attic, left side</value>
+  </data>
+  <data name="TplPrice" xml:space="preserve">
+    <value>Price label</value>
+  </data>
+  <data name="TplPriceDesc" xml:space="preserve">
+    <value>Product and price, for shelves and goods.</value>
+  </data>
+  <data name="TplPriceText" xml:space="preserve">
+    <value>Coffee 500 g
+£4.99</value>
+  </data>
+  <data name="TplProduct" xml:space="preserve">
+    <value>Product barcode</value>
+  </data>
+  <data name="TplProductDesc" xml:space="preserve">
+    <value>An EAN-13 barcode with the product name. Put your own 13-digit number in the code.</value>
+  </data>
+  <data name="TplProductText" xml:space="preserve">
+    <value>Coffee 500 g</value>
+  </data>
+  <data name="TplList" xml:space="preserve">
+    <value>From a list</value>
+  </data>
+  <data name="TplListDesc" xml:space="preserve">
+    <value>One label per row: open a list (CSV) with the columns name and price in the List card.</value>
+  </data>
+  <data name="TplListText" xml:space="preserve">
+    <value>{name}
+{price}</value>
+  </data>
 </root>

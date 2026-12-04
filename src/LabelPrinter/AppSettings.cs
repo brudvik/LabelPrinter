@@ -57,8 +57,11 @@ public sealed class AppSettings
             RecentFiles.RemoveRange(MaxRecentFiles, RecentFiles.Count - MaxRecentFiles);
     }
 
-    private static string FilePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LabelPrinter", "settings.json");
+    /// <summary>The app's own folder under the user's AppData: settings, and the user's templates.</summary>
+    public static string Folder => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LabelPrinter");
+
+    private static string FilePath => Path.Combine(Folder, "settings.json");
 
     public static AppSettings Load()
     {

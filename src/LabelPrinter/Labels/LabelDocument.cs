@@ -126,6 +126,45 @@ public sealed record LabelDocument
         File.Move(temp, path, overwrite: true);
     }
 
+    /// <summary>
+    /// What the label shows, with the variables filled in for <paramref name="now"/> and the first counter
+    /// number, for drawing it without the window (as the template picker does). A list's columns stay as
+    /// typed ({name}), since no list is open. The caller disposes the picture, if there is one.
+    /// </summary>
+    public LabelContent ToContent(DateTime now) => new(
+        Text: LabelVariables.Expand(NormalizeText(Text), now, CounterNext),
+        FontFamily: FontFamily,
+        Bold: Bold,
+        FontSizePt: (float)FontSizePt,
+        AutoFit: AutoFit,
+        HAlign: (StringAlignment)Math.Clamp(HAlign, 0, 2),
+        VAlign: (StringAlignment)Math.Clamp(VAlign, 0, 2),
+        PaddingMm: (float)PaddingMm,
+        Border: Border,
+        Invert: Invert,
+        Rotate90: Rotate90,
+        CodeType: CodeType,
+        CodeData: LabelVariables.Expand(CodeData, now, CounterNext),
+        Picture: DecodePicture(Picture),
+        Dither: PictureDither);
+
+    /// <summary>The stored picture as an image, or null if there is none or it cannot be read.</summary>
+    public static Bitmap? DecodePicture(string? base64)
+    {
+        if (base64 is null) return null;
+        try
+        {
+            // Image.FromStream needs its stream for the image's lifetime; a Bitmap copy does not.
+            using var stream = new MemoryStream(Convert.FromBase64String(base64));
+            using var decoded = Image.FromStream(stream);
+            return new Bitmap(decoded);
+        }
+        catch (Exception ex) when (ex is FormatException or ArgumentException)
+        {
+            return null;
+        }
+    }
+
     public static string NormalizeText(string? text) => (text ?? "").Replace("\r\n", "\n").Replace('\r', '\n');
 
     /// <summary>The text with Windows line breaks, as a TextBox wants it.</summary>
