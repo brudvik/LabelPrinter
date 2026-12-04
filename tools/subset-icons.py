@@ -7,7 +7,7 @@ Usage (needs Python 3 and fontTools: pip install fonttools):
        repository's fonts/ folder into a folder.
     2. python tools/subset-icons.py <that folder>
        -> writes src/LabelPrinter/Resources/Fonts/FluentIcons-Regular.ttf and -Filled.ttf and prints the
-          IconGlyph lines for src/LabelPrinter/Icons.cs.
+          IconGlyph lines for src/LabelPrinter/Theming/Icons.cs.
 
 To add an icon: add "FieldName": "icon_name" below (the name as in the .json files, without
 "ic_fluent_", size and style), run the script, and paste the printed line into Icons.cs.
