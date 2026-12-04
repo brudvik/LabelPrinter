@@ -43,7 +43,7 @@ public sealed partial class MainForm
     {
         try
         {
-            if (ElementClipboard.Read(Clipboard.GetData(ElementClipboard.Format) as string) is { } elements)
+            if (Clipboard.TryGetData(ElementClipboard.Format, out string? json) && ElementClipboard.Read(json) is { } elements)
             {
                 var doc = CurrentDocument() with { AutoArrange = false };
                 AddMany(doc, ElementClipboard.Placed(doc.Elements, elements, LabelSizeMm));

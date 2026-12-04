@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -596,9 +596,6 @@ En skriver som ikke er paret ennå, må godkjennes i Windows én gang.</value>
   </data>
   <data name="Printing" xml:space="preserve">
     <value>Skriver ut…</value>
-  </data>
-  <data name="CheckingPrinter" xml:space="preserve">
-    <value>Sjekker skriveren…</value>
   </data>
   <data name="SendingLabels" xml:space="preserve">
     <value>Sender {0} etikett(er) til skriveren…</value>

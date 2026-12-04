@@ -58,7 +58,7 @@ public sealed class DocumentTabs : Control
     }
 
     /// <summary>Each tab's box, and the + button's, left to right; tabs share the width when many.</summary>
-    private (Rectangle[] Tabs, Rectangle Add) Layout()
+    private (Rectangle[] Tabs, Rectangle Add) TabBoxes()
     {
         int left = Px(12), top = Height - TabHeight, add = TabHeight;
         int room = Math.Max(0, Width - left - add - Px(16));
@@ -77,7 +77,7 @@ public sealed class DocumentTabs : Control
         var g = e.Graphics;
         g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
         using (var back = new SolidBrush(Theme.Canvas)) g.FillRectangle(back, ClientRectangle);
-        var (boxes, add) = Layout();
+        var (boxes, add) = TabBoxes();
         for (int i = 0; i < boxes.Length; i++)
         {
             var box = boxes[i];
@@ -131,7 +131,7 @@ public sealed class DocumentTabs : Control
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
-        var (boxes, add) = Layout();
+        var (boxes, add) = TabBoxes();
         int hover = Array.FindIndex(boxes, b => b.Contains(e.Location));
         bool overClose = hover >= 0 && CloseBox(boxes[hover]).Contains(e.Location);
         bool overAdd = add.Contains(e.Location);
@@ -158,7 +158,7 @@ public sealed class DocumentTabs : Control
     protected override void OnMouseUp(MouseEventArgs e)
     {
         base.OnMouseUp(e);
-        var (boxes, add) = Layout();
+        var (boxes, add) = TabBoxes();
         int at = Array.FindIndex(boxes, b => b.Contains(e.Location));
         if (e.Button == MouseButtons.Middle && at >= 0) CloseClicked?.Invoke(at);
         if (e.Button != MouseButtons.Left) return;

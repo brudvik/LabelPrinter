@@ -191,7 +191,7 @@ internal sealed class RibbonGroup : Control
             ImageScalingSize = new Size(LogicalToDeviceUnits(16), LogicalToDeviceUnits(16)),
         };
         Controls.Add(Strip);
-        Strip.ItemAdded += (_, e) => { Roomy(e.Item); Fit(); };
+        Strip.ItemAdded += (_, e) => { if (e.Item is { } item) Roomy(item); Fit(); };
         Strip.LayoutCompleted += (_, _) => { if (Strip.Width != StripWidth()) Fit(); };
     }
 

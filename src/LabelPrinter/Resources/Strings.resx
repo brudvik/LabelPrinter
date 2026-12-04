@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -596,9 +596,6 @@ A printer that is not paired yet must be approved in Windows once.</value>
   </data>
   <data name="Printing" xml:space="preserve">
     <value>Printing…</value>
-  </data>
-  <data name="CheckingPrinter" xml:space="preserve">
-    <value>Checking the printer…</value>
   </data>
   <data name="SendingLabels" xml:space="preserve">
     <value>Sending {0} label(s) to the printer…</value>
