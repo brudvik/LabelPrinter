@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -468,7 +468,7 @@ Type {{ and }} for ordinary braces.</value>
     <value>Remove</value>
   </data>
   <data name="DataNone" xml:space="preserve">
-    <value>No list. Open a CSV file to print one label per row; its first line names the columns, which you use like {name}.</value>
+    <value>No list. Open an Excel or CSV file to print one label per row; its first line names the columns, which you use like {name}.</value>
   </data>
   <data name="DataInfo" xml:space="preserve">
     <value>{0}: {1} rows. Columns: {2}</value>
@@ -483,7 +483,7 @@ Type {{ and }} for ordinary braces.</value>
     <value>Next row</value>
   </data>
   <data name="DataFilter" xml:space="preserve">
-    <value>CSV files (*.csv;*.txt)|*.csv;*.txt|All files (*.*)|*.*</value>
+    <value>Lists (Excel, CSV)|*.xlsx;*.xlsm;*.csv;*.txt|Excel workbooks (*.xlsx)|*.xlsx;*.xlsm|CSV files (*.csv;*.txt)|*.csv;*.txt|All files (*.*)|*.*</value>
   </data>
   <data name="DataNotFound" xml:space="preserve">
     <value>List not found: {0}</value>
@@ -910,7 +910,7 @@ Attic, left side</value>
     <value>From a list</value>
   </data>
   <data name="TplListDesc" xml:space="preserve">
-    <value>One label per row: open a list (CSV) with the columns name and price in the List card.</value>
+    <value>One label per row: open a list (Excel or CSV) with the columns name and price in the List card.</value>
   </data>
   <data name="TplListText" xml:space="preserve">
     <value>{name}
@@ -1067,7 +1067,7 @@ Attic, left side</value>
     <value>Gift tags from a list</value>
   </data>
   <data name="TplGiftListDesc" xml:space="preserve">
-    <value>One tag per gift: open a list (CSV) with the columns to and from in the List card.</value>
+    <value>One tag per gift: open a list (Excel or CSV) with the columns to and from in the List card.</value>
   </data>
   <data name="TplGiftListText" xml:space="preserve">
     <value>To {to}
@@ -1596,5 +1596,11 @@ little Emma!</value>
   </data>
   <data name="ExportingPages" xml:space="preserve">
     <value>Exporting {0} labels…</value>
+  </data>
+  <data name="DataOldExcel" xml:space="preserve">
+    <value>This is an old Excel file (.xls). Open it in Excel and save it as an Excel workbook (.xlsx) or as CSV.</value>
+  </data>
+  <data name="DataNotWorkbook" xml:space="preserve">
+    <value>The file could not be read as an Excel workbook.</value>
   </data>
 </root>

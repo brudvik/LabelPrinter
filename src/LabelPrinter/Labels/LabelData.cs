@@ -4,7 +4,7 @@ namespace LabelPrinter;
 
 /// <summary>
 /// A list to print labels from: one label per row, the columns usable as variables ({name}, {price}).
-/// Read from a CSV file whose first line names the columns.
+/// Read from a CSV file or an Excel workbook (.xlsx, its first sheet) whose first line names the columns.
 /// <para>
 /// Made to read what people actually have: files saved by Excel (which in Norway uses ';' between
 /// fields and the old Windows-1252 encoding), by Google Sheets or LibreOffice (',' and UTF-8),
@@ -28,17 +28,28 @@ public sealed class LabelData
     /// </summary>
     public IReadOnlyList<IReadOnlyDictionary<string, string>> Rows { get; }
 
-    /// <summary>Reads a CSV file. Throws <see cref="InvalidDataException"/> if it holds no columns.</summary>
-    public static LabelData Load(string path) => Parse(Decode(File.ReadAllBytes(path)));
+    /// <summary>
+    /// Reads a CSV file or an Excel workbook (by its extension). Throws <see cref="InvalidDataException"/> if it
+    /// holds no columns, or is an old Excel file (.xls), which would need Excel's binary format.
+    /// </summary>
+    public static LabelData Load(string path) => Path.GetExtension(path).ToLowerInvariant() switch
+    {
+        ".xlsx" or ".xlsm" => FromRecords(ExcelReader.Read(path)),
+        ".xls" => throw new InvalidDataException(Strings.DataOldExcel),
+        _ => Parse(Decode(File.ReadAllBytes(path))),
+    };
 
     /// <summary>
     /// Reads CSV text: the separator (';', ',' or tab) is the one used most in the first line, outside quotes;
     /// with none of them, each line is one value. Quoted fields may hold separators, line breaks and
     /// doubled quotes ("") as in RFC 4180.
     /// </summary>
-    public static LabelData Parse(string text)
+    public static LabelData Parse(string text) => FromRecords(SplitRecords(text, DetectSeparator(text)));
+
+    /// <summary>The list from rows of fields, the first naming the columns; rows with nothing in them are left out.</summary>
+    public static LabelData FromRecords(IEnumerable<List<string>> records)
     {
-        var lines = SplitRecords(text, DetectSeparator(text)).Where(r => r.Any(f => f.Length > 0)).ToList();
+        var lines = records.Where(r => r.Any(f => f.Trim().Length > 0)).ToList();
         if (lines.Count == 0)
             throw new InvalidDataException(Strings.DataEmpty);
 

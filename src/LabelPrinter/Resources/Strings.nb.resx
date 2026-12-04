@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -468,7 +468,7 @@ Skriv {{ og }} for vanlige klammeparenteser.</value>
     <value>Fjern</value>
   </data>
   <data name="DataNone" xml:space="preserve">
-    <value>Ingen liste. Åpne en CSV-fil for å skrive én etikett per rad; første linje gir kolonnenavnene, som du bruker som {navn}.</value>
+    <value>Ingen liste. Åpne en Excel- eller CSV-fil for å skrive én etikett per rad; første linje gir kolonnenavnene, som du bruker som {navn}.</value>
   </data>
   <data name="DataInfo" xml:space="preserve">
     <value>{0}: {1} rader. Kolonner: {2}</value>
@@ -483,7 +483,7 @@ Skriv {{ og }} for vanlige klammeparenteser.</value>
     <value>Neste rad</value>
   </data>
   <data name="DataFilter" xml:space="preserve">
-    <value>CSV-filer (*.csv;*.txt)|*.csv;*.txt|Alle filer (*.*)|*.*</value>
+    <value>Lister (Excel, CSV)|*.xlsx;*.xlsm;*.csv;*.txt|Excel-arbeidsbøker (*.xlsx)|*.xlsx;*.xlsm|CSV-filer (*.csv;*.txt)|*.csv;*.txt|Alle filer (*.*)|*.*</value>
   </data>
   <data name="DataNotFound" xml:space="preserve">
     <value>Fant ikke lista: {0}</value>
@@ -910,7 +910,7 @@ kr 49,90</value>
     <value>Fra liste</value>
   </data>
   <data name="TplListDesc" xml:space="preserve">
-    <value>Én etikett per rad: åpne en liste (CSV) med kolonnene navn og pris i Liste-kortet.</value>
+    <value>Én etikett per rad: åpne en liste (Excel eller CSV) med kolonnene navn og pris i Liste-kortet.</value>
   </data>
   <data name="TplListText" xml:space="preserve">
     <value>{navn}
@@ -1067,7 +1067,7 @@ kr 49,90</value>
     <value>Gavelapper fra liste</value>
   </data>
   <data name="TplGiftListDesc" xml:space="preserve">
-    <value>Én lapp per gave: åpne en liste (CSV) med kolonnene til og fra i Liste-kortet.</value>
+    <value>Én lapp per gave: åpne en liste (Excel eller CSV) med kolonnene til og fra i Liste-kortet.</value>
   </data>
   <data name="TplGiftListText" xml:space="preserve">
     <value>Til {til}
@@ -1597,5 +1597,11 @@ lille Emma!</value>
   </data>
   <data name="ExportingPages" xml:space="preserve">
     <value>Eksporterer {0} etiketter…</value>
+  </data>
+  <data name="DataOldExcel" xml:space="preserve">
+    <value>Dette er en gammel Excel-fil (.xls). Åpne den i Excel og lagre den som Excel-arbeidsbok (.xlsx) eller som CSV.</value>
+  </data>
+  <data name="DataNotWorkbook" xml:space="preserve">
+    <value>Fila kunne ikke leses som en Excel-arbeidsbok.</value>
   </data>
 </root>
