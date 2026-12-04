@@ -52,6 +52,7 @@ public sealed partial class MainForm
                     case "nobg": EditPicture(PictureEdits.RemoveBackground); break;
                     case "pdf": { var run = BuildRun(); LabelExport.SavePdf(arg, run.Total, run.Render, run.WidthMm, run.HeightMm); break; } // pdf=<path>
                     case "bright": _pictureBrightness.Value = int.Parse(arg); break;
+                    case "pattern": _shapeFilled.Checked = true; _shapePattern.SelectedIndex = (int)Enum.Parse<FillPattern>(arg, true); break;
                     case "templatedir": _templates = new TemplateLibrary(arg); break; // keeps test templates out of the user's own
                     case "savetemplate": _templates.Save(arg, CurrentDocument()); break;
                     case "saveprompt": await CaptureDialog(file, SaveAsTemplate); break;
@@ -246,6 +247,7 @@ public sealed partial class MainForm
             case "line": InsertShape(ShapeKind.Line); break;
             case "frame": InsertShape(ShapeKind.Rectangle); break;
             case "ellipse": InsertShape(ShapeKind.Ellipse); break;
+            case var k when Enum.TryParse<ShapeKind>(k, true, out var kind): InsertShape(kind); break; // insert=star
             case var m when m.StartsWith("motif:"): InsertPicture(Motifs.PictureData(m[6..])!, dither: false); break;
         }
         _preview.Focus();

@@ -94,8 +94,16 @@ public sealed partial class MainForm
             Item(Strings.InsertLine, Icons.Line, () => InsertShape(ShapeKind.Line)),
             Item(Strings.InsertRectangle, Icons.Rectangle, () => InsertShape(ShapeKind.Rectangle)),
             Item(Strings.InsertEllipse, Icons.Ellipse, () => InsertShape(ShapeKind.Ellipse)),
+            .. MoreShapeItems(),
         ];
     }
+
+    /// <summary>Menu items inserting the shapes past the first three: triangle, diamond, star, arrow.</summary>
+    private ToolStripItem[] MoreShapeItems() =>
+    [
+        .. ShapeChoices.Skip(3).Select(c =>
+            (ToolStripItem)new ToolStripMenuItem(c.Name, _icons.Glyph(ShapeIcon(c.Kind)), (_, _) => InsertShape(c.Kind))),
+    ];
 
     private SizeF LabelSizeMm => new((float)_widthMm.Value, (float)_heightMm.Value);
     private float ShortSideMm => Math.Min(LabelSizeMm.Width, LabelSizeMm.Height);
@@ -127,9 +135,11 @@ public sealed partial class MainForm
         {
             ShapeKind.Line => new SizeF(LabelSizeMm.Width * 0.6f, 2f), // a box tall enough to grab
             ShapeKind.Rectangle => new SizeF(LabelSizeMm.Width * 0.6f, LabelSizeMm.Height * 0.5f),
+            ShapeKind.Arrow => new SizeF(ShortSideMm * 0.7f, ShortSideMm * 0.4f),
             _ => new SizeF(ShortSideMm * 0.5f, ShortSideMm * 0.5f),
         };
-        InsertElement(new ShapeElement { Shape = kind }, size);
+        // A star or arrow outline is thin at its points: these start filled, as they are mostly used.
+        InsertElement(new ShapeElement { Shape = kind, Filled = kind is ShapeKind.Star or ShapeKind.Arrow }, size);
     }
 
     /// <summary>

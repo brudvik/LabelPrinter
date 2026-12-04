@@ -1646,4 +1646,37 @@ lille Emma!</value>
   <data name="ReprintSent" xml:space="preserve">
     <value>{0} etiketter skrevet ut på nytt kl. {1}.</value>
   </data>
+  <data name="InsertTriangle" xml:space="preserve">
+    <value>Trekant</value>
+  </data>
+  <data name="InsertDiamond" xml:space="preserve">
+    <value>Rombe</value>
+  </data>
+  <data name="InsertStar" xml:space="preserve">
+    <value>Stjerne</value>
+  </data>
+  <data name="InsertArrow" xml:space="preserve">
+    <value>Pil</value>
+  </data>
+  <data name="MoreShapes" xml:space="preserve">
+    <value>Flere figurer</value>
+  </data>
+  <data name="FillPatternHeader" xml:space="preserve">
+    <value>Fyll</value>
+  </data>
+  <data name="PatternSolid" xml:space="preserve">
+    <value>Helt</value>
+  </data>
+  <data name="PatternStripes" xml:space="preserve">
+    <value>Striper</value>
+  </data>
+  <data name="PatternGrid" xml:space="preserve">
+    <value>Rutenett</value>
+  </data>
+  <data name="PatternDots" xml:space="preserve">
+    <value>Prikker</value>
+  </data>
+  <data name="PatternGrey" xml:space="preserve">
+    <value>Grått</value>
+  </data>
 </root>

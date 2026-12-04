@@ -17,6 +17,8 @@ public sealed partial class MainForm
     // The text's line spacing (a share of the font's line height) and letter spacing (% of its size).
     private readonly NumberBox _lineSpacing = Num(0.5m, 3, 1, 1), _letterSpacing = Num(-30, 200, 0, 0);
     private ToolStripButton? _formatFilled, _formatRounded, _formatStartArrow, _formatEndArrow;
+    private ToolStripDropDownButton? _formatPattern;
+    private ToolStripMenuItem[] _formatPatterns = [];
     private ToolStripMenuItem[] _formatDashes = [];
     private bool _fillingFormat;
 
@@ -62,12 +64,14 @@ public sealed partial class MainForm
         _formatStroke.ValueChanged += (_, _) => { if (!_fillingFormat) _shapeStroke.Value = _formatStroke.Value; };
         _formatFilled = Toggle(Strings.ShapeFilled, Icons.Square, _shapeFilled);
         _formatRounded = Toggle(Strings.ShapeRounded, Icons.Rectangle, _shapeRounded);
+        _formatPatterns = [.. PatternNames.Select((name, i) => new ToolStripMenuItem(name, null, (_, _) => _shapePattern.SelectedIndex = i))];
+        _formatPattern = SmallMenu(Strings.FillPatternHeader, Icons.FillPattern, _formatPatterns);
         _formatStartArrow = Toggle(Strings.ArrowAtStart, Icons.ArrowLeft, _shapeStartArrow);
         _formatEndArrow = Toggle(Strings.ArrowAtEnd, Icons.ArrowRight, _shapeEndArrow);
         _formatShapeGroup = page.AddGroup(Strings.ShapeHeader,
             new ToolStripLabel(null, _icons.Glyph(Icons.LineStyle)) { ToolTipText = Strings.ShapeStroke }, Host(_formatStroke, 62, Strings.ShapeStroke),
             SmallMenu(Strings.LineStyle, Icons.LineDashes, _formatDashes),
-            _formatFilled, _formatRounded, _formatStartArrow, _formatEndArrow);
+            _formatFilled, _formatPattern, _formatRounded, _formatStartArrow, _formatEndArrow);
     }
 
     /// <summary>
@@ -117,11 +121,16 @@ public sealed partial class MainForm
                 for (int i = 0; i < _formatDashes.Length; i++) _formatDashes[i].Checked = (int)shape.Dash == i;
                 _formatFilled!.Checked = shape.Filled;
                 _formatFilled.Visible = shape.Shape != ShapeKind.Line;
+                for (int i = 0; i < _formatPatterns.Length; i++) _formatPatterns[i].Checked = (int)shape.Pattern == i;
+                _formatPattern!.Visible = shape.Shape != ShapeKind.Line && shape.Filled;
                 _formatRounded!.Checked = shape.Rounded;
                 _formatRounded.Visible = shape.Shape == ShapeKind.Rectangle;
                 _formatStartArrow!.Checked = shape.StartArrow;
                 _formatEndArrow!.Checked = shape.EndArrow;
                 _formatStartArrow.Visible = _formatEndArrow.Visible = shape.Shape == ShapeKind.Line;
+                // A command shown or hidden while the tab is open (Fill, once Filled is ticked): the strip does not
+                // lay itself out for that, so the group would keep its old width and cut the command off.
+                _formatShapeGroup.PerformLayout();
             }
         }
         finally { _fillingFormat = false; }

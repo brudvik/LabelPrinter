@@ -136,8 +136,7 @@ public sealed partial class MainForm
         TextElement => Icons.TextSection,
         CodeElement => Icons.QrCode,
         PictureElement => Icons.Image,
-        ShapeElement { Shape: ShapeKind.Line } => Icons.Line,
-        ShapeElement { Shape: ShapeKind.Rectangle } => Icons.Rectangle,
+        ShapeElement s => ShapeIcon(s.Shape),
         _ => Icons.Ellipse,
     }, Theme.TextSecondary);
 
@@ -149,8 +148,7 @@ public sealed partial class MainForm
         CodeElement c when !string.IsNullOrWhiteSpace(c.Data) => $"{CodeName(c.CodeType)} · {c.Data}",
         CodeElement c => CodeName(c.CodeType),
         PictureElement => Strings.PictureHeader,
-        ShapeElement { Shape: ShapeKind.Line } => Strings.InsertLine,
-        ShapeElement { Shape: ShapeKind.Rectangle } => Strings.InsertRectangle,
+        ShapeElement s => ShapeChoices.First(c => c.Kind == s.Shape).Name,
         _ => Strings.InsertEllipse,
     };
 

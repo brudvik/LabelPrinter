@@ -151,7 +151,8 @@ public sealed partial class MainForm
         page.AddGroup(Strings.GroupShapes,
             BigButton(Strings.InsertLine, Icons.Line, () => InsertShape(ShapeKind.Line)),
             BigButton(Strings.InsertRectangle, Icons.Rectangle, () => InsertShape(ShapeKind.Rectangle)),
-            BigButton(Strings.InsertEllipse, Icons.Ellipse, () => InsertShape(ShapeKind.Ellipse)));
+            BigButton(Strings.InsertEllipse, Icons.Ellipse, () => InsertShape(ShapeKind.Ellipse)),
+            BigMenu(Strings.MoreShapes, Icons.Star, MoreShapeItems()));
         var variables = BuildVariablesButton();
         variables.DisplayStyle = ToolStripItemDisplayStyle.ImageAndText;
         variables.TextImageRelation = TextImageRelation.ImageAboveText;

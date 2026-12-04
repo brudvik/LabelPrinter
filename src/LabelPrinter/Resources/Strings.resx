@@ -1645,4 +1645,37 @@ little Emma!</value>
   <data name="ReprintSent" xml:space="preserve">
     <value>{0} labels printed again at {1}.</value>
   </data>
+  <data name="InsertTriangle" xml:space="preserve">
+    <value>Triangle</value>
+  </data>
+  <data name="InsertDiamond" xml:space="preserve">
+    <value>Diamond</value>
+  </data>
+  <data name="InsertStar" xml:space="preserve">
+    <value>Star</value>
+  </data>
+  <data name="InsertArrow" xml:space="preserve">
+    <value>Arrow</value>
+  </data>
+  <data name="MoreShapes" xml:space="preserve">
+    <value>More shapes</value>
+  </data>
+  <data name="FillPatternHeader" xml:space="preserve">
+    <value>Fill</value>
+  </data>
+  <data name="PatternSolid" xml:space="preserve">
+    <value>Solid</value>
+  </data>
+  <data name="PatternStripes" xml:space="preserve">
+    <value>Stripes</value>
+  </data>
+  <data name="PatternGrid" xml:space="preserve">
+    <value>Grid</value>
+  </data>
+  <data name="PatternDots" xml:space="preserve">
+    <value>Dots</value>
+  </data>
+  <data name="PatternGrey" xml:space="preserve">
+    <value>Grey</value>
+  </data>
 </root>

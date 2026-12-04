@@ -48,4 +48,5 @@ public sealed record ScenePicture(RectangleF BoundsMm, float Rotation, Image Pic
 /// <paramref name="Rounded"/> corners, any outline a <paramref name="Dash"/>, a line arrowheads.
 /// </summary>
 public sealed record SceneShape(RectangleF BoundsMm, float Rotation, ShapeKind Shape, float StrokeMm, bool Filled, bool Rounded = false,
-    LineDash Dash = LineDash.Solid, bool StartArrow = false, bool EndArrow = false) : SceneItem(BoundsMm, Rotation);
+    LineDash Dash = LineDash.Solid, bool StartArrow = false, bool EndArrow = false, FillPattern Pattern = FillPattern.Solid)
+    : SceneItem(BoundsMm, Rotation);

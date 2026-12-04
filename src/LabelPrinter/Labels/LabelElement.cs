@@ -138,6 +138,24 @@ public enum ShapeKind
     Line,
     Rectangle,
     Ellipse,
+    /// <summary>Pointing up, its base along the bottom of the box.</summary>
+    Triangle,
+    /// <summary>A rhombus touching the middle of each side of the box.</summary>
+    Diamond,
+    /// <summary>Five points, the top one up.</summary>
+    Star,
+    /// <summary>A block arrow pointing right (turn it to point elsewhere).</summary>
+    Arrow,
+}
+
+/// <summary>How a filled shape is filled: whole, or with a pattern that prints lighter (stripes, a grid, dots, grey).</summary>
+public enum FillPattern
+{
+    Solid,
+    Stripes,
+    Grid,
+    Dots,
+    Grey,
 }
 
 /// <summary>How a line or an outline is drawn: whole, in dashes, or in dots.</summary>
@@ -160,6 +178,11 @@ public sealed record ShapeElement : LabelElement
 
     /// <summary>A frame or ellipse filled black instead of drawn as an outline (a line ignores it).</summary>
     public bool Filled { get; init; }
+
+    /// <summary>What a filled shape is filled with: whole, or a pattern. Stored by name; saved only when not whole.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    [JsonConverter(typeof(JsonStringEnumConverter<FillPattern>))]
+    public FillPattern Pattern { get; init; }
 
     /// <summary>A frame with rounded corners (only a frame has corners to round).</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

@@ -1,8 +1,10 @@
 namespace LabelPrinter;
 
 /// <summary>
-/// The shape card: the kind of the chosen line, frame or ellipse, how thick it is drawn, whole, dashed or
-/// dotted, whether it is filled, (a frame) whether its corners are rounded, and (a line) its arrowheads. Shown only while the label has a shape; it edits the one last chosen.
+/// The shape card: the kind of the chosen shape (line, frame, ellipse, triangle, diamond, star, arrow), how
+/// thick it is drawn, whole, dashed or dotted, whether it is filled and with what (whole or a pattern),
+/// (a frame) whether its corners are rounded, and (a line) its arrowheads. Shown only while the label has
+/// a shape; it edits the one last chosen.
 /// </summary>
 public sealed partial class MainForm
 {
@@ -19,6 +21,7 @@ public sealed partial class MainForm
     };
     private readonly CheckBox _shapeFilled = new() { AutoSize = true };
     private readonly CheckBox _shapeRounded = new() { AutoSize = true };
+    private readonly SearchDropDown _shapePattern = new() { Dock = DockStyle.Fill };
     private readonly SearchDropDown _shapeDash = new() { Dock = DockStyle.Fill };
     private readonly CheckBox _shapeStartArrow = new() { AutoSize = true };
     private readonly CheckBox _shapeEndArrow = new() { AutoSize = true };
@@ -26,15 +29,38 @@ public sealed partial class MainForm
     /// <summary>The line styles, in the order the drop-down lists them (as <see cref="LineDash"/>).</summary>
     private static string[] DashNames => [Strings.DashSolid, Strings.DashDashed, Strings.DashDotted];
 
+    /// <summary>The fills, in the order the drop-down lists them (as <see cref="FillPattern"/>).</summary>
+    private static string[] PatternNames => [Strings.PatternSolid, Strings.PatternStripes, Strings.PatternGrid, Strings.PatternDots, Strings.PatternGrey];
+
+    /// <summary>Every kind of shape, in the order the card and the insert menus list them.</summary>
+    private static ShapeChoice[] ShapeChoices =>
+    [
+        new(ShapeKind.Line, Strings.InsertLine),
+        new(ShapeKind.Rectangle, Strings.InsertRectangle),
+        new(ShapeKind.Ellipse, Strings.InsertEllipse),
+        new(ShapeKind.Triangle, Strings.InsertTriangle),
+        new(ShapeKind.Diamond, Strings.InsertDiamond),
+        new(ShapeKind.Star, Strings.InsertStar),
+        new(ShapeKind.Arrow, Strings.InsertArrow),
+    ];
+
+    /// <summary>The icon for a kind of shape.</summary>
+    private static IconGlyph ShapeIcon(ShapeKind kind) => kind switch
+    {
+        ShapeKind.Line => Icons.Line,
+        ShapeKind.Rectangle => Icons.Rectangle,
+        ShapeKind.Triangle => Icons.Triangle,
+        ShapeKind.Diamond => Icons.Diamond,
+        ShapeKind.Star => Icons.Star,
+        ShapeKind.Arrow => Icons.ArrowRight,
+        _ => Icons.Ellipse,
+    };
+
     private Control BuildShapeSection()
     {
         _shapeCard = new Card(Strings.ShapeHeader, Icons.Shapes, _icons, collapsible: true) { Visible = false };
         var section = _shapeCard.Body;
-        _shapeKind.Items.AddRange([
-            new ShapeChoice(ShapeKind.Line, Strings.InsertLine),
-            new ShapeChoice(ShapeKind.Rectangle, Strings.InsertRectangle),
-            new ShapeChoice(ShapeKind.Ellipse, Strings.InsertEllipse),
-        ]);
+        _shapeKind.Items.AddRange(ShapeChoices);
         _shapeKind.SelectedIndex = 0;
         _shapeKind.Font = Font;
         _shapeKind.Height = _shapeKind.FittingHeight;
@@ -61,6 +87,12 @@ public sealed partial class MainForm
         _shapeFilled.Text = Strings.ShapeFilled;
         _shapeFilled.Margin = new Padding(0, Px(8), 0, 0);
         section.Controls.Add(_shapeFilled);
+        _shapePattern.Items.AddRange(PatternNames);
+        _shapePattern.SelectedIndex = 0;
+        _shapePattern.Font = Font;
+        _shapePattern.Height = _shapePattern.FittingHeight;
+        _shapePattern.Margin = new Padding(Px(20), Px(4), 0, 0); // under "Filled", which it belongs to
+        section.Controls.Add(_shapePattern);
         _shapeRounded.Text = Strings.ShapeRounded;
         _shapeRounded.Margin = new Padding(0, Px(4), 0, 0);
         section.Controls.Add(_shapeRounded);
@@ -71,6 +103,7 @@ public sealed partial class MainForm
         _shapeStroke.ValueChanged += (_, _) => On(s => s with { StrokeMm = _shapeStroke.Value });
         _shapeFilled.CheckedChanged += (_, _) => On(s => s with { Filled = _shapeFilled.Checked });
         _shapeRounded.CheckedChanged += (_, _) => On(s => s with { Rounded = _shapeRounded.Checked });
+        _shapePattern.SelectedIndexChanged += (_, _) => On(s => s with { Pattern = (FillPattern)Math.Max(0, _shapePattern.SelectedIndex) });
         _shapeDash.SelectedIndexChanged += (_, _) => On(s => s with { Dash = (LineDash)Math.Max(0, _shapeDash.SelectedIndex) });
         _shapeStartArrow.CheckedChanged += (_, _) => On(s => s with { StartArrow = _shapeStartArrow.Checked });
         _shapeEndArrow.CheckedChanged += (_, _) => On(s => s with { EndArrow = _shapeEndArrow.Checked });
@@ -88,6 +121,7 @@ public sealed partial class MainForm
         _shapeStroke.Value = Math.Clamp(shape.StrokeMm, _shapeStroke.Minimum, _shapeStroke.Maximum);
         _shapeFilled.Checked = shape.Filled;
         _shapeRounded.Checked = shape.Rounded;
+        _shapePattern.SelectedIndex = (int)shape.Pattern;
         _shapeDash.SelectedIndex = (int)shape.Dash;
         _shapeStartArrow.Checked = shape.StartArrow;
         _shapeEndArrow.Checked = shape.EndArrow;
@@ -99,10 +133,13 @@ public sealed partial class MainForm
     {
         var kind = (_shapeKind.SelectedItem as ShapeChoice)?.Kind ?? ShapeKind.Line;
         _shapeFilled.Enabled = kind != ShapeKind.Line;
+        _shapePattern.Visible = kind != ShapeKind.Line && _shapeFilled.Checked; // a pattern only fills
         _shapeRounded.Visible = kind == ShapeKind.Rectangle; // only a frame has corners
         _shapeStartArrow.Visible = _shapeEndArrow.Visible = kind == ShapeKind.Line; // only a line has ends
-        _shapeDash.Enabled = kind == ShapeKind.Line || !_shapeFilled.Checked;
-        _shapeStroke.Enabled = kind == ShapeKind.Line || !_shapeFilled.Checked;
+        // A whole fill has no outline to draw; a pattern is drawn with one round it.
+        bool outlined = kind == ShapeKind.Line || !_shapeFilled.Checked || _shapePattern.SelectedIndex > 0;
+        _shapeDash.Enabled = outlined;
+        _shapeStroke.Enabled = outlined;
         if (_shapeCard is null) return;
         int count = _arrangement.Elements.OfType<ShapeElement>().Count();
         string name = (_shapeKind.SelectedItem as ShapeChoice)?.Name ?? "";
@@ -125,6 +162,7 @@ public sealed partial class MainForm
             StrokeMm = _shapeStroke.Value,
             Filled = _shapeFilled.Checked,
             Rounded = _shapeRounded.Checked,
+            Pattern = (FillPattern)Math.Max(0, _shapePattern.SelectedIndex),
             Dash = (LineDash)Math.Max(0, _shapeDash.SelectedIndex),
             StartArrow = _shapeStartArrow.Checked,
             EndArrow = _shapeEndArrow.Checked,

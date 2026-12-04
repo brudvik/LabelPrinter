@@ -1,7 +1,7 @@
 namespace LabelPrinter;
 
 /// <summary>
-/// Whether a click touches an element as it is drawn: an unfilled frame or ellipse only along its
+/// Whether a click touches an element as it is drawn: an unfilled frame, ellipse or polygon only along its
 /// outline, so what lies inside it can still be clicked, however the elements are stacked.
 /// </summary>
 public static class ElementHit
@@ -17,11 +17,13 @@ public static class ElementHit
         var box = e.Bounds;
         float rotation = (float)e.Rotation;
         if (ElementFrame.HitTest(box, rotation, p, reach, handles: false) != Grip.Body) return false;
-        if (!outlineOnly || e is not ShapeElement { Filled: false, Shape: ShapeKind.Rectangle or ShapeKind.Ellipse } shape) return true;
+        if (!outlineOnly || e is not ShapeElement { Filled: false, Shape: not ShapeKind.Line } shape) return true;
 
         var local = ElementFrame.ToLocal(box, rotation, p);
         float band = (float)shape.StrokeMm + reach;
         float hw = box.Width / 2, hh = box.Height / 2;
+        if (ShapeOutline.IsPolygon(shape.Shape))
+            return ShapeOutline.DistanceToEdge(ShapeOutline.Points(shape.Shape, new RectangleF(-hw, -hh, box.Width, box.Height)), local) <= band;
         if (shape.Shape == ShapeKind.Rectangle)
             return Math.Min(hw - Math.Abs(local.X), hh - Math.Abs(local.Y)) <= band;
         if (hw <= 0 || hh <= 0) return true;

@@ -4,7 +4,8 @@ namespace LabelPrinter;
 
 /// <summary>
 /// How shapes are drawn: a line (whole, dashed or dotted, with or without arrowheads), a frame (straight or
-/// with rounded corners) and an ellipse, as an outline or filled.
+/// with rounded corners), an ellipse, and the polygons (triangle, diamond, star, arrow), as an outline or
+/// filled, whole or with a pattern (see LabelRenderer.Patterns.cs).
 /// </summary>
 public static partial class LabelRenderer
 {
@@ -20,7 +21,19 @@ public static partial class LabelRenderer
     {
         using var brush = new SolidBrush(fg);
         float corner = CornerMm * mm;
+        bool patterned = shape.Filled && shape.Shape != ShapeKind.Line && shape.Pattern != FillPattern.Solid;
         bool dashed = shape.Dash != LineDash.Solid && !(shape.Filled && shape.Shape != ShapeKind.Line);
+        // A pattern, and every polygon, fills by its outline; a whole frame or ellipse keeps its own crisp way.
+        if (shape.Filled && shape.Shape != ShapeKind.Line && (patterned || ShapeOutline.IsPolygon(shape.Shape)))
+        {
+            float radius = Math.Min(corner, Math.Min(px.Width, px.Height) / 3);
+            using (var outline = FillOutline(shape, px, radius)) FillWith(g, brush, outline, shape.Pattern, mm);
+            if (!patterned) return;
+            // A pattern has no edge of its own: the outline is drawn round it, so the shape still reads as one.
+            using var edge = FillOutline(shape, RectangleF.Inflate(px, -stroke / 2, -stroke / 2), Math.Max(0, radius - stroke / 2));
+            DrawDashed(g, fg, edge, stroke, shape.Dash, LineJoin.Round);
+            return;
+        }
         switch (shape.Shape)
         {
             case ShapeKind.Line:
@@ -60,7 +73,26 @@ public static partial class LabelRenderer
                 }
                 g.SmoothingMode = smoothing;
                 break;
+            case var kind when ShapeOutline.IsPolygon(kind):
+                // The outline inside the box: the corners pulled in by half the line, its joins rounded so a
+                // star's points do not poke out.
+                using (var path = new GraphicsPath())
+                {
+                    path.AddPolygon(ShapeOutline.Points(kind, RectangleF.Inflate(px, -stroke / 2, -stroke / 2)));
+                    DrawDashed(g, fg, path, stroke, shape.Dash, LineJoin.Round);
+                }
+                break;
         }
+    }
+
+    /// <summary>The outline a filled shape fills: its frame (rounded or not), ellipse or polygon.</summary>
+    private static GraphicsPath FillOutline(SceneShape shape, RectangleF px, float corner)
+    {
+        var path = new GraphicsPath();
+        if (ShapeOutline.IsPolygon(shape.Shape)) path.AddPolygon(ShapeOutline.Points(shape.Shape, px));
+        else if (shape.Shape == ShapeKind.Ellipse) path.AddEllipse(px);
+        else AddRounded(path, px, shape.Rounded ? corner : 0);
+        return path;
     }
 
     /// <summary>
@@ -91,11 +123,11 @@ public static partial class LabelRenderer
     }
 
     /// <summary>An outline along <paramref name="path"/>, whole, dashed or dotted, <paramref name="stroke"/> pixels thick.</summary>
-    private static void DrawDashed(Graphics g, Color fg, GraphicsPath path, float stroke, LineDash dash)
+    private static void DrawDashed(Graphics g, Color fg, GraphicsPath path, float stroke, LineDash dash, LineJoin join = LineJoin.Miter)
     {
         var smoothing = g.SmoothingMode;
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        using var pen = new Pen(fg, stroke);
+        using var pen = new Pen(fg, stroke) { LineJoin = join };
         if (dash == LineDash.Dashed) pen.DashPattern = [3f, 2f];
         else if (dash == LineDash.Dotted) pen.DashPattern = [1f, 1f];
         g.DrawPath(pen, path);
