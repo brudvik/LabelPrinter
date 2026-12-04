@@ -56,7 +56,7 @@ public static partial class LabelRenderer
                         smooth: !forPrinter && !picture.Dither);
                     return null;
                 case SceneShape shape:
-                    DrawShape(g, shape, px, Math.Max(k, shape.StrokeMm * dotsPerMm * k), CornerMm * dotsPerMm * k, fg);
+                    DrawShape(g, shape, px, Math.Max(k, shape.StrokeMm * dotsPerMm * k), dotsPerMm * k, fg);
                     return null;
                 default:
                     return null;

@@ -143,7 +143,8 @@ public sealed partial record LabelDocument
             (float)t.FontSizePt, t.AutoFit, Align(t.HAlign), Align(t.VAlign)),
         CodeElement c when c.CodeType != CodeType.None => new SceneCode(c.Bounds, (float)c.Rotation, c.CodeType, expand(c.Data)),
         PictureElement p when PictureCache.Get(p.Picture) is Image image => new ScenePicture(p.Bounds, (float)p.Rotation, image, p.Dither),
-        ShapeElement s => new SceneShape(s.Bounds, (float)s.Rotation, s.Shape, (float)s.StrokeMm, s.Filled, s.Rounded),
+        ShapeElement s => new SceneShape(s.Bounds, (float)s.Rotation, s.Shape, (float)s.StrokeMm, s.Filled, s.Rounded,
+            s.Dash, s.StartArrow, s.EndArrow),
         _ => null,
     };
 

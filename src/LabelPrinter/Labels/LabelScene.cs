@@ -32,7 +32,7 @@ public sealed record ScenePicture(RectangleF BoundsMm, float Rotation, Image Pic
 /// <summary>
 /// A line (across the middle of the box, as long as the box is wide), a frame along the box's edge or an
 /// ellipse in it, <paramref name="StrokeMm"/> thick or <paramref name="Filled"/>; a frame may have
-/// <paramref name="Rounded"/> corners.
+/// <paramref name="Rounded"/> corners, any outline a <paramref name="Dash"/>, a line arrowheads.
 /// </summary>
-public sealed record SceneShape(RectangleF BoundsMm, float Rotation, ShapeKind Shape, float StrokeMm, bool Filled, bool Rounded = false)
-    : SceneItem(BoundsMm, Rotation);
+public sealed record SceneShape(RectangleF BoundsMm, float Rotation, ShapeKind Shape, float StrokeMm, bool Filled, bool Rounded = false,
+    LineDash Dash = LineDash.Solid, bool StartArrow = false, bool EndArrow = false) : SceneItem(BoundsMm, Rotation);

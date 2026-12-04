@@ -2,7 +2,10 @@ using System.Drawing.Drawing2D;
 
 namespace LabelPrinter;
 
-/// <summary>How shapes are drawn: a line, a frame (straight or with rounded corners) and an ellipse.</summary>
+/// <summary>
+/// How shapes are drawn: a line (whole, dashed or dotted, with or without arrowheads), a frame (straight or
+/// with rounded corners) and an ellipse, as an outline or filled.
+/// </summary>
 public static partial class LabelRenderer
 {
     /// <summary>The radius of a frame's rounded corners, in millimetres (less on a small frame).</summary>
@@ -11,15 +14,25 @@ public static partial class LabelRenderer
     /// <summary>
     /// A shape in its box (pixels): a line across the middle, a frame inside the box's edge, or an ellipse,
     /// <paramref name="stroke"/> pixels thick or filled. The outline lies inside the box, so the box shows
-    /// exactly what is drawn. A rounded frame's corners have radius <paramref name="corner"/> pixels.
+    /// exactly what is drawn. <paramref name="mm"/> is one millimetre in pixels.
     /// </summary>
-    private static void DrawShape(Graphics g, SceneShape shape, RectangleF px, float stroke, float corner, Color fg)
+    private static void DrawShape(Graphics g, SceneShape shape, RectangleF px, float stroke, float mm, Color fg)
     {
         using var brush = new SolidBrush(fg);
+        float corner = CornerMm * mm;
+        bool dashed = shape.Dash != LineDash.Solid && !(shape.Filled && shape.Shape != ShapeKind.Line);
         switch (shape.Shape)
         {
             case ShapeKind.Line:
-                g.FillRectangle(brush, px.X, px.Y + (px.Height - stroke) / 2, px.Width, stroke);
+                DrawLine(g, brush, shape, px, stroke, mm);
+                break;
+            case ShapeKind.Rectangle when dashed:
+                using (var path = new GraphicsPath())
+                {
+                    var inset = RectangleF.Inflate(px, -stroke / 2, -stroke / 2);
+                    AddRounded(path, inset, shape.Rounded ? Math.Max(0, Math.Min(corner, Math.Min(px.Width, px.Height) / 3) - stroke / 2) : 0);
+                    DrawDashed(g, fg, path, stroke, shape.Dash);
+                }
                 break;
             case ShapeKind.Rectangle when shape.Rounded:
                 DrawRoundedFrame(g, brush, px, shape.Filled ? 0 : stroke, Math.Min(corner, Math.Min(px.Width, px.Height) / 3));
@@ -41,12 +54,52 @@ public static partial class LabelRenderer
                 if (shape.Filled) g.FillEllipse(brush, px);
                 else
                 {
-                    using var pen = new Pen(fg, stroke);
-                    g.DrawEllipse(pen, px.X + stroke / 2, px.Y + stroke / 2, Math.Max(0, px.Width - stroke), Math.Max(0, px.Height - stroke));
+                    using var path = new GraphicsPath();
+                    path.AddEllipse(px.X + stroke / 2, px.Y + stroke / 2, Math.Max(0, px.Width - stroke), Math.Max(0, px.Height - stroke));
+                    DrawDashed(g, fg, path, stroke, shape.Dash);
                 }
                 g.SmoothingMode = smoothing;
                 break;
         }
+    }
+
+    /// <summary>
+    /// A line across the middle of its box: a bar, or dashes or dots along it, with a filled arrowhead at
+    /// either end if asked (the bar then stops where the arrowhead begins).
+    /// </summary>
+    private static void DrawLine(Graphics g, Brush brush, SceneShape shape, RectangleF px, float stroke, float mm)
+    {
+        float y = px.Y + px.Height / 2;
+        float head = Math.Max(stroke * 3.5f, 1.4f * mm), half = Math.Max(stroke * 1.6f, 0.7f * mm);
+        float from = px.X + (shape.StartArrow ? head * 0.8f : 0), to = px.Right - (shape.EndArrow ? head * 0.8f : 0);
+        if (shape.Dash == LineDash.Solid) g.FillRectangle(brush, from, y - stroke / 2, Math.Max(0, to - from), stroke);
+        else
+        {
+            // Dashes three strokes long with gaps of two; dots one stroke square with a gap of one.
+            float on = shape.Dash == LineDash.Dashed ? stroke * 3 : stroke, off = shape.Dash == LineDash.Dashed ? stroke * 2 : stroke;
+            for (float x = from; x < to; x += on + off)
+                g.FillRectangle(brush, x, y - stroke / 2, Math.Min(on, to - x), stroke);
+        }
+        if (!shape.StartArrow && !shape.EndArrow) return;
+        var smoothing = g.SmoothingMode;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        if (shape.EndArrow)
+            g.FillPolygon(brush, [new PointF(px.Right, y), new PointF(px.Right - head, y - half), new PointF(px.Right - head, y + half)]);
+        if (shape.StartArrow)
+            g.FillPolygon(brush, [new PointF(px.X, y), new PointF(px.X + head, y - half), new PointF(px.X + head, y + half)]);
+        g.SmoothingMode = smoothing;
+    }
+
+    /// <summary>An outline along <paramref name="path"/>, whole, dashed or dotted, <paramref name="stroke"/> pixels thick.</summary>
+    private static void DrawDashed(Graphics g, Color fg, GraphicsPath path, float stroke, LineDash dash)
+    {
+        var smoothing = g.SmoothingMode;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        using var pen = new Pen(fg, stroke);
+        if (dash == LineDash.Dashed) pen.DashPattern = [3f, 2f];
+        else if (dash == LineDash.Dotted) pen.DashPattern = [1f, 1f];
+        g.DrawPath(pen, path);
+        g.SmoothingMode = smoothing;
     }
 
     /// <summary>

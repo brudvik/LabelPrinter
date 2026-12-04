@@ -1445,4 +1445,19 @@ lille Emma!</value>
   <data name="ShowRulers" xml:space="preserve">
     <value>Linjaler</value>
   </data>
+  <data name="DashSolid" xml:space="preserve">
+    <value>Heltrukken strek</value>
+  </data>
+  <data name="DashDashed" xml:space="preserve">
+    <value>Stiplet strek</value>
+  </data>
+  <data name="DashDotted" xml:space="preserve">
+    <value>Prikket strek</value>
+  </data>
+  <data name="ArrowAtStart" xml:space="preserve">
+    <value>Pil i starten</value>
+  </data>
+  <data name="ArrowAtEnd" xml:space="preserve">
+    <value>Pil i enden</value>
+  </data>
 </root>

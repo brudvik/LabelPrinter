@@ -36,6 +36,19 @@ public class ShapeRenderingTests
     }
 
     [Fact]
+    public void A_dashed_line_has_gaps_and_an_arrowhead_is_wider_than_the_line()
+    {
+        var box = new RectangleF(5, 10, 30, 4);
+        using var dashed = LabelRenderer.Render(Scene(new SceneShape(box, 0, ShapeKind.Line, 1, false, Dash: LineDash.Dashed)), out _);
+        int black = 0, white = 0;
+        for (float x = 6; x < 30; x += 0.25f) if (Black(dashed, x, 12)) black++; else white++;
+        Assert.True(black > 0 && white > 0, $"{black} black, {white} white");
+        using var arrow = LabelRenderer.Render(Scene(new SceneShape(box, 0, ShapeKind.Line, 0.5f, false, EndArrow: true)), out _);
+        Assert.True(Black(arrow, 33.5f, 11.6f)); // the head, above the thin line
+        Assert.False(Black(arrow, 20, 11.6f));
+    }
+
+    [Fact]
     public void A_rounded_frame_leaves_its_corners_empty_but_keeps_its_sides()
     {
         var box = new RectangleF(5, 5, 30, 20);

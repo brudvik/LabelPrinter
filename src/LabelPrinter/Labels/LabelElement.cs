@@ -107,6 +107,14 @@ public enum ShapeKind
     Ellipse,
 }
 
+/// <summary>How a line or an outline is drawn: whole, in dashes, or in dots.</summary>
+public enum LineDash
+{
+    Solid,
+    Dashed,
+    Dotted,
+}
+
 /// <summary>A line, frame or ellipse drawn in its box, as an outline of a given thickness or filled.</summary>
 public sealed record ShapeElement : LabelElement
 {
@@ -123,6 +131,19 @@ public sealed record ShapeElement : LabelElement
     /// <summary>A frame with rounded corners (only a frame has corners to round).</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Rounded { get; init; }
+
+    /// <summary>The line or outline whole, dashed or dotted. Stored by name ("Dashed").</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    [JsonConverter(typeof(JsonStringEnumConverter<LineDash>))]
+    public LineDash Dash { get; init; }
+
+    /// <summary>An arrowhead at the line's start (its left end, unturned); only a line has ends.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool StartArrow { get; init; }
+
+    /// <summary>An arrowhead at the line's end (its right end, unturned).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool EndArrow { get; init; }
 }
 
 /// <summary>

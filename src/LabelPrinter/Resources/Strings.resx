@@ -1444,4 +1444,19 @@ little Emma!</value>
   <data name="ShowRulers" xml:space="preserve">
     <value>Rulers</value>
   </data>
+  <data name="DashSolid" xml:space="preserve">
+    <value>Solid line</value>
+  </data>
+  <data name="DashDashed" xml:space="preserve">
+    <value>Dashed line</value>
+  </data>
+  <data name="DashDotted" xml:space="preserve">
+    <value>Dotted line</value>
+  </data>
+  <data name="ArrowAtStart" xml:space="preserve">
+    <value>Arrow at the start</value>
+  </data>
+  <data name="ArrowAtEnd" xml:space="preserve">
+    <value>Arrow at the end</value>
+  </data>
 </root>

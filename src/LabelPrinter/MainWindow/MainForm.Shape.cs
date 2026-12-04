@@ -1,8 +1,8 @@
 namespace LabelPrinter;
 
 /// <summary>
-/// The shape card: the kind of the chosen line, frame or ellipse, how thick it is drawn, whether it is
-/// filled, and (a frame) whether its corners are rounded. Shown only while the label has a shape; it edits the one last chosen.
+/// The shape card: the kind of the chosen line, frame or ellipse, how thick it is drawn, whole, dashed or
+/// dotted, whether it is filled, (a frame) whether its corners are rounded, and (a line) its arrowheads. Shown only while the label has a shape; it edits the one last chosen.
 /// </summary>
 public sealed partial class MainForm
 {
@@ -19,6 +19,12 @@ public sealed partial class MainForm
     };
     private readonly CheckBox _shapeFilled = new() { AutoSize = true };
     private readonly CheckBox _shapeRounded = new() { AutoSize = true };
+    private readonly SearchDropDown _shapeDash = new() { Dock = DockStyle.Fill };
+    private readonly CheckBox _shapeStartArrow = new() { AutoSize = true };
+    private readonly CheckBox _shapeEndArrow = new() { AutoSize = true };
+
+    /// <summary>The line styles, in the order the drop-down lists them (as <see cref="LineDash"/>).</summary>
+    private static string[] DashNames => [Strings.DashSolid, Strings.DashDashed, Strings.DashDotted];
 
     private Control BuildShapeSection()
     {
@@ -40,6 +46,18 @@ public sealed partial class MainForm
         _shapeStroke.Width = Px(64);
         stroke.Controls.Add(_shapeStroke);
         section.Controls.Add(stroke);
+        _shapeDash.Items.AddRange(DashNames);
+        _shapeDash.SelectedIndex = 0;
+        _shapeDash.Font = Font;
+        _shapeDash.Height = _shapeDash.FittingHeight;
+        _shapeDash.Margin = new Padding(0, Px(8), 0, 0);
+        section.Controls.Add(_shapeDash);
+        _shapeStartArrow.Text = Strings.ArrowAtStart;
+        _shapeEndArrow.Text = Strings.ArrowAtEnd;
+        _shapeStartArrow.Margin = new Padding(0, Px(8), 0, 0);
+        _shapeEndArrow.Margin = new Padding(0, Px(4), 0, 0);
+        section.Controls.Add(_shapeStartArrow);
+        section.Controls.Add(_shapeEndArrow);
         _shapeFilled.Text = Strings.ShapeFilled;
         _shapeFilled.Margin = new Padding(0, Px(8), 0, 0);
         section.Controls.Add(_shapeFilled);
@@ -51,6 +69,9 @@ public sealed partial class MainForm
         _shapeStroke.ValueChanged += (_, _) => ShapeCardChanged();
         _shapeFilled.CheckedChanged += (_, _) => ShapeCardChanged();
         _shapeRounded.CheckedChanged += (_, _) => ShapeCardChanged();
+        _shapeDash.SelectedIndexChanged += (_, _) => ShapeCardChanged();
+        _shapeStartArrow.CheckedChanged += (_, _) => ShapeCardChanged();
+        _shapeEndArrow.CheckedChanged += (_, _) => ShapeCardChanged();
         return _shapeCard;
     }
 
@@ -65,6 +86,9 @@ public sealed partial class MainForm
         _shapeStroke.Value = Math.Clamp(shape.StrokeMm, _shapeStroke.Minimum, _shapeStroke.Maximum);
         _shapeFilled.Checked = shape.Filled;
         _shapeRounded.Checked = shape.Rounded;
+        _shapeDash.SelectedIndex = (int)shape.Dash;
+        _shapeStartArrow.Checked = shape.StartArrow;
+        _shapeEndArrow.Checked = shape.EndArrow;
         UpdateShapeCard();
     }
 
@@ -74,6 +98,8 @@ public sealed partial class MainForm
         var kind = (_shapeKind.SelectedItem as ShapeChoice)?.Kind ?? ShapeKind.Line;
         _shapeFilled.Enabled = kind != ShapeKind.Line;
         _shapeRounded.Visible = kind == ShapeKind.Rectangle; // only a frame has corners
+        _shapeStartArrow.Visible = _shapeEndArrow.Visible = kind == ShapeKind.Line; // only a line has ends
+        _shapeDash.Enabled = kind == ShapeKind.Line || !_shapeFilled.Checked;
         _shapeStroke.Enabled = kind == ShapeKind.Line || !_shapeFilled.Checked;
         if (_shapeCard is null) return;
         int count = _arrangement.Elements.OfType<ShapeElement>().Count();
@@ -97,6 +123,9 @@ public sealed partial class MainForm
             StrokeMm = _shapeStroke.Value,
             Filled = _shapeFilled.Checked,
             Rounded = _shapeRounded.Checked,
+            Dash = (LineDash)Math.Max(0, _shapeDash.SelectedIndex),
+            StartArrow = _shapeStartArrow.Checked,
+            EndArrow = _shapeEndArrow.Checked,
         };
         _arrangement = doc with { Elements = list };
         UpdatePreview();
