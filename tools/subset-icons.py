@@ -33,6 +33,8 @@ WANT = {
  "Calendar": "calendar_ltr", "Clock": "clock", "Barcode": "barcode_scanner", "Help": "question_circle", "Document": "document",
  "TextNumber": "text_number_list_ltr", "Color": "color", "Sparkle": "sparkle", "Tag": "tag", "Search": "search",
  "Add": "add", "Line": "line_horizontal_1", "Rectangle": "rectangle_landscape", "Ellipse": "circle", "Shapes": "shapes",
+ "EyeOff": "eye_off", "Layers": "layer", "ToFront": "position_to_front", "Forward": "position_forward",
+ "Backward": "position_backward", "ToBack": "position_to_back",
 }
 
 SIZES = (20, 24, 16)   # the 20 px design is preferred; it matches 16-20 px toolbar icons best

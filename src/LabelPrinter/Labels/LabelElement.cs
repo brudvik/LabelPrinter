@@ -23,6 +23,13 @@ public abstract record LabelElement
     /// <summary>Degrees clockwise. A code turns only by whole quarters when drawn, so it scans.</summary>
     public decimal Rotation { get; init; }
 
+    /// <summary>
+    /// Switched off in the layers list: kept in the file but neither shown nor printed. Left out of the
+    /// file while false, so labels without hidden layers read as before.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Hidden { get; init; }
+
     /// <summary>The box as the renderer takes it.</summary>
     [JsonIgnore]
     public RectangleF Bounds => new((float)X, (float)Y, (float)Width, (float)Height);

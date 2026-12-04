@@ -138,6 +138,7 @@ public sealed partial record LabelDocument
     /// <summary>One element as drawn in its own box, texts passed through <paramref name="expand"/>; null if it shows nothing.</summary>
     private static SceneItem? ToItem(LabelElement e, Func<string, string> expand) => e switch
     {
+        { Hidden: true } => null,
         TextElement t => new SceneText(t.Bounds, (float)t.Rotation, expand(t.Text), t.FontFamily, t.Bold,
             (float)t.FontSizePt, t.AutoFit, Align(t.HAlign), Align(t.VAlign)),
         CodeElement c when c.CodeType != CodeType.None => new SceneCode(c.Bounds, (float)c.Rotation, c.CodeType, expand(c.Data)),
@@ -149,9 +150,10 @@ public sealed partial record LabelDocument
     /// <summary>The main text, code and picture as the app's layout takes them, texts passed through <paramref name="expand"/>.</summary>
     private LabelContent Content(Func<string, string> expand)
     {
-        var text = MainText ?? new TextElement();
-        var code = MainCode;
-        var picture = MainPicture is { } p ? PictureCache.Get(p.Picture) : null;
+        // A hidden main element is left out of the layout, as if it were not there.
+        var text = MainText is { Hidden: false } t ? t : new TextElement { Text = "" };
+        var code = MainCode is { Hidden: false } c ? c : null;
+        var picture = MainPicture is { Hidden: false } p ? PictureCache.Get(p.Picture) : null;
         return new LabelContent(expand(text.Text), text.FontFamily, text.Bold, (float)text.FontSizePt, text.AutoFit,
             Align(text.HAlign), Align(text.VAlign), (float)PaddingMm, Border, Invert, Rotate90,
             code?.CodeType ?? CodeType.None, code is null ? null : expand(code.Data), picture, MainPicture?.Dither ?? true);

@@ -1272,4 +1272,34 @@ lille Emma!</value>
   <data name="ShapeFilled" xml:space="preserve">
     <value>Fylt</value>
   </data>
+  <data name="LayersHeader" xml:space="preserve">
+    <value>Lag</value>
+  </data>
+  <data name="LayersSummary" xml:space="preserve">
+    <value>{0} på etiketten</value>
+  </data>
+  <data name="LayersSummaryHidden" xml:space="preserve">
+    <value>{0} på etiketten, {1} skjult</value>
+  </data>
+  <data name="LayerEmptyText" xml:space="preserve">
+    <value>Tom tekst</value>
+  </data>
+  <data name="LayerHide" xml:space="preserve">
+    <value>Skjul</value>
+  </data>
+  <data name="MenuOrder" xml:space="preserve">
+    <value>Rekkefølge</value>
+  </data>
+  <data name="OrderToFront" xml:space="preserve">
+    <value>Legg øverst</value>
+  </data>
+  <data name="OrderForward" xml:space="preserve">
+    <value>Flytt fremover</value>
+  </data>
+  <data name="OrderBackward" xml:space="preserve">
+    <value>Flytt bakover</value>
+  </data>
+  <data name="OrderToBack" xml:space="preserve">
+    <value>Legg nederst</value>
+  </data>
 </root>

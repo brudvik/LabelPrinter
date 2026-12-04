@@ -87,6 +87,7 @@ public sealed partial class MainForm
             _codeCard.Expanded = code;
             _pictureCard.Expanded = picture;
             _dataCard.Expanded = list;
+            if (_layersCard is not null) _layersCard.Expanded = _arrangement.Elements.Count > 1;
         }
     }
 
@@ -128,7 +129,7 @@ public sealed partial class MainForm
             BackColor = Theme.Surface, Margin = Padding.Empty, Padding = Padding.Empty,
         };
         stack.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        foreach (var card in new[] { BuildCodeSection(), BuildPictureSection(), BuildShapeSection(), BuildDataSection() })
+        foreach (var card in new[] { BuildCodeSection(), BuildPictureSection(), BuildShapeSection(), BuildLayersSection(), BuildDataSection() })
         {
             card.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             card.Margin = new Padding(0, Px(8), 0, 0);

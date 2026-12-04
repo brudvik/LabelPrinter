@@ -98,6 +98,7 @@ public sealed partial class MainForm : Form
         ResetUndo(); // the label from last time is where undo starts
         WireEvents();
         WireCanvas();
+        WireCanvasMenu();
 
         _loading = false;
         ApplySizeChoice();

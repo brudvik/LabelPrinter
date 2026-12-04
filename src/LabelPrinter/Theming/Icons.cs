@@ -99,6 +99,12 @@ public sealed class Icons
     public static readonly IconGlyph Rectangle = new(0xEA09, 0xEA11); // rectangle_landscape
     public static readonly IconGlyph Ellipse = new(0xF2BB, 0xF2BB); // circle
     public static readonly IconGlyph Shapes = new(0xF6AD, 0xF6B6); // shapes
+    public static readonly IconGlyph EyeOff = new(0xE5F5, 0xE602); // eye_off
+    public static readonly IconGlyph Layers = new(0xF4CB, 0xF4D5); // layer
+    public static readonly IconGlyph ToFront = new(0xE9AE, 0xE9C0); // position_to_front
+    public static readonly IconGlyph Forward = new(0xE9AA, 0xE9BC); // position_forward
+    public static readonly IconGlyph Backward = new(0xE9A8, 0xE9BA); // position_backward
+    public static readonly IconGlyph ToBack = new(0xE9AC, 0xE9BE); // position_to_back
 
     // ---------- the fonts ----------
 

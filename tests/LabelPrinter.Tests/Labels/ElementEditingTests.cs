@@ -64,4 +64,22 @@ public class ElementEditingTests
         var back = JsonSerializer.Deserialize<LabelDocument>(json)!;
         Assert.Equal(doc.Elements, back.Elements);
     }
+
+    [Fact]
+    public void A_hidden_layer_is_kept_but_neither_drawn_nor_written_when_shown()
+    {
+        var line = new ShapeElement().Placed(new RectangleF(5, 25, 30, 2), 0);
+        var doc = new LabelDocument { AutoArrange = false } with { Elements = new ElementList([line, line with { Hidden = true }]) };
+        Assert.Single(doc.ToScene(Now).Items);
+        string json = JsonSerializer.Serialize(doc);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(json, "\"Hidden\""));
+        Assert.Equal(doc.Elements, JsonSerializer.Deserialize<LabelDocument>(json)!.Elements);
+    }
+
+    [Fact]
+    public void A_hidden_main_text_is_left_out_of_the_apps_layout()
+    {
+        var doc = new LabelDocument().WithMain(new TextElement { Text = "Hi", Hidden = true }, null, null);
+        Assert.DoesNotContain(doc.ToScene(Now).Items, i => i is SceneText { Text: "Hi" });
+    }
 }

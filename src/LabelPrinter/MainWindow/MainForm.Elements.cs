@@ -28,6 +28,7 @@ public sealed partial class MainForm
             OpenCardFor(kind);
         }
         UpdateElementCommands();
+        UpdateLayers();
         _preview.Invalidate();
     }
 
@@ -55,13 +56,18 @@ public sealed partial class MainForm
         }
     }
 
+    /// <summary>
+    /// Opens the card for the chosen kind and closes the other element cards, so the column stays short
+    /// enough for the layers card to show below them.
+    /// </summary>
     private void OpenCardFor(Type kind)
     {
-        var card = kind == typeof(CodeElement) ? _codeCard
+        var open = kind == typeof(CodeElement) ? _codeCard
             : kind == typeof(PictureElement) ? _pictureCard
             : kind == typeof(ShapeElement) ? _shapeCard
             : null;
-        if (card is not null) card.Expanded = true;
+        foreach (var card in new[] { _codeCard, _pictureCard, _shapeCard })
+            if (card is not null) card.Expanded = card == open;
     }
 
     private void UpdateElementCommands()

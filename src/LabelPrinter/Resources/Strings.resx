@@ -1271,4 +1271,34 @@ little Emma!</value>
   <data name="ShapeFilled" xml:space="preserve">
     <value>Filled</value>
   </data>
+  <data name="LayersHeader" xml:space="preserve">
+    <value>Layers</value>
+  </data>
+  <data name="LayersSummary" xml:space="preserve">
+    <value>{0} on the label</value>
+  </data>
+  <data name="LayersSummaryHidden" xml:space="preserve">
+    <value>{0} on the label, {1} hidden</value>
+  </data>
+  <data name="LayerEmptyText" xml:space="preserve">
+    <value>Empty text</value>
+  </data>
+  <data name="LayerHide" xml:space="preserve">
+    <value>Hide</value>
+  </data>
+  <data name="MenuOrder" xml:space="preserve">
+    <value>Order</value>
+  </data>
+  <data name="OrderToFront" xml:space="preserve">
+    <value>Bring to front</value>
+  </data>
+  <data name="OrderForward" xml:space="preserve">
+    <value>Bring forward</value>
+  </data>
+  <data name="OrderBackward" xml:space="preserve">
+    <value>Send backward</value>
+  </data>
+  <data name="OrderToBack" xml:space="preserve">
+    <value>Send to back</value>
+  </data>
 </root>
