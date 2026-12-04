@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -1888,5 +1888,26 @@ lille Emma!</value>
   </data>
   <data name="ListRemoveMenu" xml:space="preserve">
     <value>Fjern listen fra etiketten</value>
+  </data>
+  <data name="AutoInboxName" xml:space="preserve">
+    <value>Innboks</value>
+  </data>
+  <data name="JobNoTemplate" xml:space="preserve">
+    <value>Ingen mal heter «{0}» (maler lagres med Fil › Lagre som mal).</value>
+  </data>
+  <data name="JobNoCopies" xml:space="preserve">
+    <value>Antallet må være minst 1.</value>
+  </data>
+  <data name="JobNoRows" xml:space="preserve">
+    <value>Det er ingen rader å skrive ut.</value>
+  </data>
+  <data name="JobMissingFields" xml:space="preserve">
+    <value>Dataene mangler verdi for {0}, som etiketten bruker.</value>
+  </data>
+  <data name="JobTooMany" xml:space="preserve">
+    <value>{0} etiketter er flere enn de {1} en jobb kan skrive ut (se innstillingene for jobber).</value>
+  </data>
+  <data name="JobCancelled" xml:space="preserve">
+    <value>Avbrutt</value>
   </data>
 </root>

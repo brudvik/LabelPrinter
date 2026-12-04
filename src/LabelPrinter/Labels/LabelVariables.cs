@@ -49,7 +49,21 @@ public static class LabelVariables
     /// built-in variable of the same name, so a list with a "date" column prints its own dates.
     /// Values go in as they are: a value that looks like a variable is not filled in again.</param>
     public static string Expand(string? text, DateTime now, int counter, CultureInfo? culture = null,
-        IReadOnlyDictionary<string, string>? fields = null)
+        IReadOnlyDictionary<string, string>? fields = null) => Expand(text, now, counter, culture, fields, unknown: null);
+
+    /// <summary>
+    /// The names in braces in <paramref name="text"/> that are neither a variable nor one of
+    /// <paramref name="fields"/>: list columns the text needs but the row does not have (left as "{Name}").
+    /// </summary>
+    public static IReadOnlyList<string> UnknownNames(string? text, IReadOnlyDictionary<string, string>? fields)
+    {
+        var names = new List<string>();
+        Expand(text, DateTime.Now, 1, CultureInfo.InvariantCulture, fields, names.Add);
+        return names;
+    }
+
+    private static string Expand(string? text, DateTime now, int counter, CultureInfo? culture,
+        IReadOnlyDictionary<string, string>? fields, Action<string>? unknown)
     {
         if (string.IsNullOrEmpty(text) || (text.IndexOf('{') < 0 && text.IndexOf('}') < 0))
             return text ?? "";
@@ -77,6 +91,7 @@ public static class LabelVariables
             string? value = fields is not null && fields.TryGetValue(token.Trim(), out var field)
                 ? field
                 : TryExpand(token, now, counter, culture);
+            if (value is null) unknown?.Invoke(token.Trim());
             result.Append(value ?? text.Substring(i, end - i + 1));
             i = end;
         }

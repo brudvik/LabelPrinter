@@ -40,12 +40,7 @@ public sealed partial class MainForm
     }
 
     /// <summary>True if a text or code on the label has {counter}, so every copy is different.</summary>
-    private bool UsesCounter => CurrentDocument().Elements.Any(e => e switch
-    {
-        TextElement t => LabelVariables.UsesCounter(t.Text),
-        CodeElement c => LabelVariables.UsesCounter(c.Data),
-        _ => false,
-    });
+    private bool UsesCounter => CurrentDocument().UsesCounter;
 
     private void UpdatePreview()
     {

@@ -109,6 +109,29 @@ public sealed partial record LabelDocument
         return (a with { Elements = typed }).Arranged() == b;
     }
 
+    /// <summary>True if a text or code on the label has {counter}, so every copy is different.</summary>
+    public bool UsesCounter => Elements.Any(e => e switch
+    {
+        TextElement t => LabelVariables.UsesCounter(t.Text),
+        CodeElement c => LabelVariables.UsesCounter(c.Data),
+        _ => false,
+    });
+
+    /// <summary>
+    /// The names in braces on the label that are no variable and not among <paramref name="columns"/>: the
+    /// list columns the label needs that a row with those columns would not fill.
+    /// </summary>
+    public IReadOnlyList<string> MissingFields(IEnumerable<string> columns)
+    {
+        var row = columns.ToDictionary(c => c, _ => "", StringComparer.OrdinalIgnoreCase);
+        return [.. Elements.SelectMany(e => e switch
+        {
+            TextElement t => LabelVariables.UnknownNames(t.Text, row),
+            CodeElement c => LabelVariables.UnknownNames(c.Data, row),
+            _ => [],
+        }).Distinct(StringComparer.OrdinalIgnoreCase)];
+    }
+
     /// <summary>The label to draw, for <paramref name="now"/> and the next counter number, without a list row.</summary>
     public LabelScene ToScene(DateTime now) => ToScene(now, CounterNext, null, out _);
 

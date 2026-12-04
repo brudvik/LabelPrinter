@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -1887,5 +1887,26 @@ little Emma!</value>
   </data>
   <data name="ListRemoveMenu" xml:space="preserve">
     <value>Remove the list from the label</value>
+  </data>
+  <data name="AutoInboxName" xml:space="preserve">
+    <value>Inbox</value>
+  </data>
+  <data name="JobNoTemplate" xml:space="preserve">
+    <value>No template is called "{0}" (templates are saved with File › Save as template).</value>
+  </data>
+  <data name="JobNoCopies" xml:space="preserve">
+    <value>The number of copies must be at least 1.</value>
+  </data>
+  <data name="JobNoRows" xml:space="preserve">
+    <value>There are no rows to print.</value>
+  </data>
+  <data name="JobMissingFields" xml:space="preserve">
+    <value>The data has no value for {0}, which the label uses.</value>
+  </data>
+  <data name="JobTooMany" xml:space="preserve">
+    <value>{0} labels is more than the {1} a job may print (see the settings for jobs).</value>
+  </data>
+  <data name="JobCancelled" xml:space="preserve">
+    <value>Cancelled</value>
   </data>
 </root>

@@ -22,6 +22,7 @@ and English. Code, names and comments are in English.
   | `Labels/` | The label: document and its elements, the app's layout, variables, rendering, codes, pictures, undo |
   | `Canvas/` | Working on the label in the preview: what a click touches, moving, sizing, lining up (no UI code) |
   | `Printing/` | Talking to printers: USB, Bluetooth, Windows driver, status, print runs |
+  | `Automation/` | Printing for other programs: the job list, watched folder, command line, web address (HTTP), tray |
 
   A new area gets a new folder (and a line in this table and in `CodebaseRulesTests`).
 - **Tests mirror the folders** (`tests/LabelPrinter.Tests/Labels/…`).

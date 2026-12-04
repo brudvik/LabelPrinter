@@ -61,6 +61,9 @@ public sealed class AppSettings
 
     /// <summary>Label sizes of the user's own, saved under a name, shown after the sizes sold for the printer.</summary>
     public List<SavedLabelSize> LabelSizes { get; set; } = [];
+    /// <summary>Printing for other programs: the watched folder, the web address, the job list's rules.</summary>
+    public AutomationSettings Automation { get; set; } = new();
+
     public bool ShowDots { get; set; }
 
     /// <summary>Rulers in millimetres along the label's edges (View › Rulers); on unless turned off.</summary>
