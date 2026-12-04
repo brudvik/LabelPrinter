@@ -177,6 +177,7 @@ public sealed partial class MainForm
             return;
 
         _messageLabel.Text = string.Format(Strings.SentLabels, total, DateTime.Now.ToString("HH:mm"));
+        _lastRun = run; // to print again if some come out wrong
         // Carry on from the next number next time.
         if (UsesCounter)
         {

@@ -34,9 +34,11 @@ public sealed partial class MainForm
         var calibrateItem = new ToolStripMenuItem(Strings.MenuPrintCalibration, _icons.Glyph(Icons.Ruler), async (_, _) => await CalibrateClicked());
         var previewItem = new ToolStripMenuItem(Strings.MenuPreview, _icons.Glyph(Icons.Preview), async (_, _) => await PreviewClicked())
             { ShortcutKeys = Keys.Control | Keys.Shift | Keys.P };
-        _printCommands.AddRange([printItem, previewItem, calibrateItem]);
+        var reprintItem = new ToolStripMenuItem(Strings.MenuReprint, _icons.Glyph(Icons.Reprint), async (_, _) => await ReprintClicked());
+        _printCommands.AddRange([printItem, previewItem, reprintItem, calibrateItem]);
         file.DropDownItems.Add(printItem);
         file.DropDownItems.Add(previewItem);
+        file.DropDownItems.Add(reprintItem);
         file.DropDownItems.Add(calibrateItem);
         file.DropDownItems.Add(new ToolStripSeparator());
         file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuExit, _icons.Glyph(Icons.Exit), (_, _) => Close()));

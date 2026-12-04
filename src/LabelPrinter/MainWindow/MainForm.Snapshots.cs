@@ -45,6 +45,7 @@ public sealed partial class MainForm
                     case "text": _text.Text = arg.Replace("\\n", Environment.NewLine); break;
                     case "copies": _copies.Value = int.Parse(arg); break;
                     case "preview": await CaptureDialog(file, () => { using var d = new PrintPreviewDialog(BuildRun()); d.ShowDialog(this); }); break;
+                    case "reprint": await CaptureDialog(file, () => { using var d = new PrintPreviewDialog(BuildRun(), choose: true); d.ShowDialog(this); }); break;
                     case "bluetooth": await CaptureDialog(file, () => { using var d = new BluetoothDialog(); d.ShowDialog(this); }, 6000); break;
                     case "about": await CaptureDialog(file, ShowAbout); break;
                     case "crop": await CaptureDialog(file, () => { using var d = new CropDialog(_picture!); d.ShowDialog(this); }); break;

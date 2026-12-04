@@ -1621,4 +1621,28 @@ little Emma!</value>
   <data name="VarCounterPrefix" xml:space="preserve">
     <value>Counter with letters in front</value>
   </data>
+  <data name="ReprintTitle" xml:space="preserve">
+    <value>Print again</value>
+  </data>
+  <data name="ReprintSummary" xml:space="preserve">
+    <value>The last print job: {0} labels. Click a label to leave it out or put it back.</value>
+  </data>
+  <data name="PrintCount" xml:space="preserve">
+    <value>Print ({0})</value>
+  </data>
+  <data name="ChooseAll" xml:space="preserve">
+    <value>Choose all</value>
+  </data>
+  <data name="ChooseNone" xml:space="preserve">
+    <value>Choose none</value>
+  </data>
+  <data name="MenuReprint" xml:space="preserve">
+    <value>Print again…</value>
+  </data>
+  <data name="ReprintNothing" xml:space="preserve">
+    <value>Nothing has been printed since the app started.</value>
+  </data>
+  <data name="ReprintSent" xml:space="preserve">
+    <value>{0} labels printed again at {1}.</value>
+  </data>
 </root>

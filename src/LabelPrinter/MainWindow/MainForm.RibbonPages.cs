@@ -34,8 +34,9 @@ public sealed partial class MainForm
 
         var preview = SmallButton(Strings.MenuPreview, Icons.Preview, async () => await PreviewClicked(), withText: true);
         var calibrate = SmallButton(Strings.MenuPrintCalibration, Icons.Ruler, async () => await CalibrateClicked(), withText: true);
-        _printCommands.AddRange([preview, calibrate]);
-        page.AddGroup(Strings.GroupPrint, PrintButton(), preview, calibrate);
+        var reprint = SmallButton(Strings.MenuReprint, Icons.Reprint, async () => await ReprintClicked(), withText: true);
+        _printCommands.AddRange([preview, reprint, calibrate]);
+        page.AddGroup(Strings.GroupPrint, PrintButton(), preview, reprint, calibrate);
         page.AddGroup(Strings.GroupCopies, new ToolStripLabel(Strings.CounterStart), Host(_counterStart, 64, Strings.CounterStartTip));
     }
 

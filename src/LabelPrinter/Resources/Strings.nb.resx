@@ -1622,4 +1622,28 @@ lille Emma!</value>
   <data name="VarCounterPrefix" xml:space="preserve">
     <value>Teller med bokstaver foran</value>
   </data>
+  <data name="ReprintTitle" xml:space="preserve">
+    <value>Skriv ut på nytt</value>
+  </data>
+  <data name="ReprintSummary" xml:space="preserve">
+    <value>Forrige utskrift: {0} etiketter. Klikk på en etikett for å ta den bort eller legge den til igjen.</value>
+  </data>
+  <data name="PrintCount" xml:space="preserve">
+    <value>Skriv ut ({0})</value>
+  </data>
+  <data name="ChooseAll" xml:space="preserve">
+    <value>Velg alle</value>
+  </data>
+  <data name="ChooseNone" xml:space="preserve">
+    <value>Velg ingen</value>
+  </data>
+  <data name="MenuReprint" xml:space="preserve">
+    <value>Skriv ut på nytt…</value>
+  </data>
+  <data name="ReprintNothing" xml:space="preserve">
+    <value>Ingenting er skrevet ut siden appen startet.</value>
+  </data>
+  <data name="ReprintSent" xml:space="preserve">
+    <value>{0} etiketter skrevet ut på nytt kl. {1}.</value>
+  </data>
 </root>
