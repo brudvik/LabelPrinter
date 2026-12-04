@@ -79,13 +79,11 @@ public sealed partial class MainForm
         {
             var e = doc.Elements[i];
             if (ElementFrame.HitTest(e.Bounds, (float)e.Rotation, p, reach, handles: false) != Grip.Body) continue;
-            _selection = KeyOf(doc, i);
-            _drag = new CanvasDrag(Grip.Body, _selection.Value, p, at, e);
-            _preview.Invalidate();
+            SelectElement(KeyOf(doc, i));
+            _drag = new CanvasDrag(Grip.Body, _selection!.Value, p, at, e);
             return;
         }
-        _selection = null;
-        _preview.Invalidate();
+        SelectElement(null);
     }
 
     private void CanvasMove(Point at)
@@ -169,7 +167,8 @@ public sealed partial class MainForm
     /// <summary>Arrow keys nudge the chosen element (0.5 mm, with Shift 5 mm, on the grid one grid step); Esc lets go of it.</summary>
     private void CanvasKey(object? sender, KeyEventArgs e)
     {
-        if (e.KeyCode == Keys.Escape) { _selection = null; _preview.Invalidate(); return; }
+        if (e.KeyCode == Keys.Escape) { SelectElement(null); return; }
+        if (e.KeyCode == Keys.Delete) { DeleteSelected(); e.Handled = true; return; }
         float step = e.Shift ? 5f : _snapGrid.Checked ? GridMm : 0.5f;
         var delta = e.KeyCode switch
         {

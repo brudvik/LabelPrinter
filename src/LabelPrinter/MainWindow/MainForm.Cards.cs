@@ -22,7 +22,7 @@ public sealed partial class MainForm
     private FieldFrame? _codeFrame;               // the code field's frame: hidden while the Wi-Fi form shows
 
     // The text column's cards. Code, picture and list fold away when not in use (see UpdateCards).
-    private Card? _codeCard, _pictureCard, _dataCard;
+    private Card? _textCard, _codeCard, _pictureCard, _dataCard;
 
     /// <summary>
     /// The code section at the bottom of the text column:
@@ -62,10 +62,16 @@ public sealed partial class MainForm
     /// </summary>
     private void UpdateCards(bool reset = false)
     {
-        if (_codeCard is null || _pictureCard is null || _dataCard is null) return; // still being built
+        if (_textCard is null || _codeCard is null || _pictureCard is null || _dataCard is null) return; // still being built
         bool code = SelectedCodeType != CodeType.None, picture = _picture is not null, list = _dataFile is not null;
         string? codeName = (_codeType.SelectedItem as CodeChoice)?.Name;
         string codeText = IsWifiChoice ? WifiCode.Parse(_codeData.Text)?.Name ?? "" : _codeData.Text;
+        // With more than one of a kind on the label, the card says which one it edits ("2 of 3").
+        string? Which<T>(int n) where T : LabelElement =>
+            _arrangement.Elements.OfType<T>().Count() is var count and > 1 ? string.Format(Strings.CardNth, n + 1, count) : null;
+        _textCard.Badge = Which<TextElement>(_editing.Text);
+        _codeCard.Badge = Which<CodeElement>(_editing.Code);
+        _pictureCard.Badge = Which<PictureElement>(_editing.Picture);
         _codeCard.Summary = !code ? Strings.CardNone
             : string.IsNullOrWhiteSpace(codeText) ? codeName
             : $"{codeName} · {codeText}";
@@ -106,7 +112,7 @@ public sealed partial class MainForm
     /// </summary>
     private void BuildBody()
     {
-        var textCard = new Card(Strings.TextHeader, Icons.TextSection, _icons, collapsible: false, fill: true)
+        var textCard = _textCard = new Card(Strings.TextHeader, Icons.TextSection, _icons, collapsible: false, fill: true)
         {
             Dock = DockStyle.Fill, Margin = Padding.Empty,
         };
@@ -122,7 +128,7 @@ public sealed partial class MainForm
             BackColor = Theme.Surface, Margin = Padding.Empty, Padding = Padding.Empty,
         };
         stack.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        foreach (var card in new[] { BuildCodeSection(), BuildPictureSection(), BuildDataSection() })
+        foreach (var card in new[] { BuildCodeSection(), BuildPictureSection(), BuildShapeSection(), BuildDataSection() })
         {
             card.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             card.Margin = new Padding(0, Px(8), 0, 0);

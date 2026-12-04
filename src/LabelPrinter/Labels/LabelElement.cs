@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace LabelPrinter;
 
 /// <summary>
-/// One thing on a label: a text, a code or a picture, in a box in millimetres from the label's top left
+/// One thing on a label: a text, a code, a picture or a shape, in a box in millimetres from the label's top left
 /// corner, turned clockwise about the box's centre. Saved in the .label file by kind ("Kind": "Text").
 /// Variables such as {date} stay as typed; they are filled in when the label is drawn.
 /// </summary>
@@ -12,6 +12,7 @@ namespace LabelPrinter;
 [JsonDerivedType(typeof(TextElement), "Text")]
 [JsonDerivedType(typeof(CodeElement), "Code")]
 [JsonDerivedType(typeof(PictureElement), "Picture")]
+[JsonDerivedType(typeof(ShapeElement), "Shape")]
 public abstract record LabelElement
 {
     public decimal X { get; init; }
@@ -82,6 +83,28 @@ public sealed record PictureElement : LabelElement
 
     /// <summary>Dot patterns for shading (photos) rather than a plain threshold (logos, motifs).</summary>
     public bool Dither { get; init; } = true;
+}
+
+/// <summary>The kinds of shape: a line across the middle of the box, a frame along its edge, or an ellipse in it.</summary>
+public enum ShapeKind
+{
+    Line,
+    Rectangle,
+    Ellipse,
+}
+
+/// <summary>A line, frame or ellipse drawn in its box, as an outline of a given thickness or filled.</summary>
+public sealed record ShapeElement : LabelElement
+{
+    /// <summary>Stored by name ("Line"), so the file stays readable.</summary>
+    [JsonConverter(typeof(JsonStringEnumConverter<ShapeKind>))]
+    public ShapeKind Shape { get; init; } = ShapeKind.Line;
+
+    /// <summary>How thick the line or outline is. Never drawn thinner than one printer dot.</summary>
+    public decimal StrokeMm { get; init; } = 0.5m;
+
+    /// <summary>A frame or ellipse filled black instead of drawn as an outline (a line ignores it).</summary>
+    public bool Filled { get; init; }
 }
 
 /// <summary>

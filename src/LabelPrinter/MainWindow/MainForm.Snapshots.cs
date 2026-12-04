@@ -74,9 +74,12 @@ public sealed partial class MainForm
                     case "zoom": SetZoom(arg == "fit" ? null : float.Parse(arg, System.Globalization.CultureInfo.InvariantCulture)); break;
                     case "dots": _showDots.Checked = arg != "off"; break;
                     case "grid": _snapGrid.Checked = arg != "off"; break;
-                    case "select": _selection = KeyOf(CurrentDocument(), int.Parse(arg)); _preview.Focus(); _preview.Invalidate(); break;
+                    case "select": SelectElement(KeyOf(CurrentDocument(), int.Parse(arg))); _preview.Focus(); break;
                     case "drag": SnapshotDrag(arg); break; // drag=<grip>:<dx mm>:<dy mm>: as a mouse would, still held
                     case "drop": EndDrag(); break;
+                    case "insert": SnapshotInsert(arg); break; // insert=text|code|line|frame|ellipse|motif:<key>
+                    case "delete": DeleteSelected(); break;
+                    case "dup": DuplicateSelected(); break;
                     case "state": // shows a made-up printer state, to see every colour without the printer in that state
                         _statusTimer.Stop();
                         ShowState(arg switch
@@ -191,6 +194,21 @@ public sealed partial class MainForm
         using var bmp = new Bitmap(control.Width, control.Height);
         control.DrawToBitmap(bmp, new Rectangle(Point.Empty, control.Size));
         bmp.Save(file, System.Drawing.Imaging.ImageFormat.Png);
+    }
+
+    /// <summary>Inserts an element as Insert's commands do (a motif by its key, without the dialog).</summary>
+    private void SnapshotInsert(string arg)
+    {
+        switch (arg)
+        {
+            case "text": InsertText(); break;
+            case "code": InsertCode(); break;
+            case "line": InsertShape(ShapeKind.Line); break;
+            case "frame": InsertShape(ShapeKind.Rectangle); break;
+            case "ellipse": InsertShape(ShapeKind.Ellipse); break;
+            case var m when m.StartsWith("motif:"): InsertPicture(Motifs.PictureData(m[6..])!, dither: false); break;
+        }
+        _preview.Focus();
     }
 
     /// <summary>Drags the chosen element's <paramref name="arg"/> grip (Body, SE …) by dx, dy mm, through the same steps as the mouse.</summary>

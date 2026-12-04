@@ -1221,4 +1221,55 @@ lille Emma!</value>
   <data name="AutoArrangeTip" xml:space="preserve">
     <value>La programmet plassere tekst, kode og bilde igjen, som på en ny etikett</value>
   </data>
+  <data name="CardNth" xml:space="preserve">
+    <value>{0} av {1}</value>
+  </data>
+  <data name="MenuInsert" xml:space="preserve">
+    <value>&amp;Sett inn</value>
+  </data>
+  <data name="MenuInsertButton" xml:space="preserve">
+    <value>Sett inn</value>
+  </data>
+  <data name="InsertTip" xml:space="preserve">
+    <value>Legg tekst, kode, bilde, motiv eller form på etiketten</value>
+  </data>
+  <data name="InsertText" xml:space="preserve">
+    <value>Tekst</value>
+  </data>
+  <data name="InsertCode" xml:space="preserve">
+    <value>QR-kode eller strekkode</value>
+  </data>
+  <data name="InsertPicture" xml:space="preserve">
+    <value>Bilde fra fil…</value>
+  </data>
+  <data name="InsertMotif" xml:space="preserve">
+    <value>Motiv…</value>
+  </data>
+  <data name="InsertLine" xml:space="preserve">
+    <value>Linje</value>
+  </data>
+  <data name="InsertRectangle" xml:space="preserve">
+    <value>Ramme</value>
+  </data>
+  <data name="InsertEllipse" xml:space="preserve">
+    <value>Ellipse</value>
+  </data>
+  <data name="NewText" xml:space="preserve">
+    <value>Tekst</value>
+  </data>
+  <data name="MenuDuplicate" xml:space="preserve">
+    <value>Dupliser</value>
+  </data>
+  <data name="MenuDeleteElement" xml:space="preserve">
+    <value>Slett element</value>
+  </data>
+  <data name="ShapeHeader" xml:space="preserve">
+    <value>Form</value>
+  </data>
+  <data name="ShapeStroke" xml:space="preserve">
+    <value>Strektykkelse (mm)</value>
+  </data>
+  <data name="ShapeFilled" xml:space="preserve">
+    <value>Fylt</value>
+  </data>
 </root>

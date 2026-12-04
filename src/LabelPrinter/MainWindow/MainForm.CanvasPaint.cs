@@ -50,6 +50,14 @@ public sealed partial class MainForm
 
         var doc = CurrentDocument();
         int chosen = IndexOf(doc, _selection);
+
+        // An element with nothing in it yet (an empty text or code) draws nothing: a faint outline shows
+        // where it is, so it can be found and clicked.
+        using (var faint = new Pen(Color.FromArgb(110, 128, 128, 128), Math.Max(1, Px(1))) { DashStyle = DashStyle.Dot })
+            foreach (var e in doc.Elements)
+                if (e is TextElement { Text: var t } && string.IsNullOrWhiteSpace(t) || e is CodeElement { Data: var d } && string.IsNullOrWhiteSpace(d))
+                    g.DrawPolygon(faint, ElementFrame.Corners(e.Bounds, (float)e.Rotation).Select(Screen).ToArray());
+
         if (chosen >= 0)
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;

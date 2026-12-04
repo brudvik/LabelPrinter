@@ -16,6 +16,9 @@ public sealed partial class MainForm
     // The window's controls edit its main text, code and picture; everything else on it is kept as it is.
     private LabelDocument _arrangement = new();
 
+    // Which text, code and picture the cards and the font toolbar edit (the one last chosen on the label).
+    private EditTargets _editing;
+
     /// <summary>The label as the window shows it now.</summary>
     private LabelDocument CurrentDocument()
     {
@@ -31,7 +34,7 @@ public sealed partial class MainForm
             CounterNext = (int)_counterStart.Value,
             DataFile = _dataFile,
         };
-        var text = (basis.MainText ?? new TextElement()) with
+        var text = (basis.Nth<TextElement>(_editing.Text) ?? new TextElement()) with
         {
             Text = LabelDocument.NormalizeText(_text.Text),
             FontFamily = _font.SelectedItem as string ?? "Arial",
@@ -42,10 +45,10 @@ public sealed partial class MainForm
             VAlign = _vAlign.Selected,
         };
         var code = SelectedCodeType == CodeType.None ? null
-            : (basis.MainCode ?? new CodeElement()) with { CodeType = SelectedCodeType, Data = _codeData.Text.Trim() };
+            : (basis.Nth<CodeElement>(_editing.Code) ?? new CodeElement()) with { CodeType = SelectedCodeType, Data = _codeData.Text.Trim() };
         var picture = _pictureData is null ? null
-            : (basis.MainPicture ?? new PictureElement()) with { Picture = _pictureData, Dither = _pictureDither.Checked };
-        return basis.WithMain(text, code, picture);
+            : (basis.Nth<PictureElement>(_editing.Picture) ?? new PictureElement()) with { Picture = _pictureData, Dither = _pictureDither.Checked };
+        return basis.WithEdited(text, code, picture, _editing);
     }
 
     /// <summary>Shows a label in the window. Returns a warning if something could not be used as saved.</summary>
@@ -58,51 +61,71 @@ public sealed partial class MainForm
         _arrangement = d;
         if (IndexOf(d, _selection) < 0) _selection = null; // the chosen element is not on this label
         UpdateArrangeCommands();
-        var text = d.MainText ?? new TextElement();
         try
         {
             var size = _size.Items.Cast<SizeChoice>().FirstOrDefault(c => SizeKey(c) == d.LabelSize);
             _size.SelectedItem = size ?? _size.Items[0];
             _widthMm.Value = Clamp(d.WidthMm, _widthMm);
             _heightMm.Value = Clamp(d.HeightMm, _heightMm);
-
-            int f = _font.Items.IndexOf(text.FontFamily);
-            if (f < 0)
-            {
-                f = Math.Max(0, _font.Items.IndexOf("Arial"));
-                warning = string.Format(Strings.FontMissing, text.FontFamily, _font.Items[f]);
-            }
-            _font.SelectedIndex = f;
-            _fontSize.Value = Clamp(text.FontSizePt, _fontSize);
             _padding.Value = Clamp(d.PaddingMm, _padding);
-            _autoFit.Checked = text.AutoFit;
-            _bold.Checked = text.Bold;
             _border.Checked = d.Border;
             _rotate.Checked = d.Rotate90;
             _invert.Checked = d.Invert;
-            // An unknown type (a file from a newer version) shows as no code rather than failing.
-            // A QR code holding a Wi-Fi network shows as the Wi-Fi form.
-            var code = d.MainCode;
-            var codeType = code?.CodeType ?? CodeType.None;
-            bool wifi = codeType == CodeType.QrCode && WifiCode.IsWifi(code!.Data);
-            _codeType.SelectedItem = _codeType.Items.Cast<CodeChoice>().FirstOrDefault(c => c.Type == codeType && c.Wifi == wifi) ?? _codeType.Items[0];
-            _codeData.Text = code?.Data ?? "";
-            UpdateCodeField();
             _counterStart.Value = Clamp(d.CounterNext, _counterStart);
             SetDataFile(LabelDocument.ResolveDataFile(d.DataFile, labelPath));
-            SetPicture(d.MainPicture?.Picture);
-            _pictureDither.Checked = d.MainPicture?.Dither ?? true;
-            _hAlign.Select(text.HAlign, notify: false);
-            _vAlign.Select(text.VAlign, notify: false);
-            _text.Text = LabelDocument.ForTextBox(text.Text);
-            _text.SelectionStart = _text.TextLength;
-            _fontSize.Enabled = !_autoFit.Checked;
+            warning = FillCards(d);
         }
         finally
         {
             _loading = wasLoading;
         }
         if (!_loading) ApplySizeChoice(); // also redraws the preview
+        return warning;
+    }
+
+    /// <summary>
+    /// Fills the cards and the font toolbar from the text, code and picture they edit on <paramref name="d"/>
+    /// (the first of each kind if the one edited before is gone). Returns a warning for a missing font.
+    /// </summary>
+    private string? FillCards(LabelDocument d)
+    {
+        string? warning = null;
+        int Fit(int n, int count) => Math.Clamp(n, 0, Math.Max(0, count - 1));
+        _editing = new EditTargets(
+            Fit(_editing.Text, d.Elements.OfType<TextElement>().Count()),
+            Fit(_editing.Code, d.Elements.OfType<CodeElement>().Count()),
+            Fit(_editing.Picture, d.Elements.OfType<PictureElement>().Count()),
+            Fit(_editing.Shape, d.Elements.OfType<ShapeElement>().Count()));
+        var text = d.Nth<TextElement>(_editing.Text) ?? new TextElement();
+        int f = _font.Items.IndexOf(text.FontFamily);
+        if (f < 0)
+        {
+            f = Math.Max(0, _font.Items.IndexOf("Arial"));
+            warning = string.Format(Strings.FontMissing, text.FontFamily, _font.Items[f]);
+        }
+        _font.SelectedIndex = f;
+        _fontSize.Value = Clamp(text.FontSizePt, _fontSize);
+        _autoFit.Checked = text.AutoFit;
+        _bold.Checked = text.Bold;
+        // An unknown type (a file from a newer version) shows as no code rather than failing.
+        // A QR code holding a Wi-Fi network shows as the Wi-Fi form.
+        var code = d.Nth<CodeElement>(_editing.Code);
+        var codeType = code?.CodeType ?? CodeType.None;
+        bool wifi = codeType == CodeType.QrCode && WifiCode.IsWifi(code!.Data);
+        _codeType.SelectedItem = _codeType.Items.Cast<CodeChoice>().FirstOrDefault(c => c.Type == codeType && c.Wifi == wifi) ?? _codeType.Items[0];
+        _codeData.Text = code?.Data ?? "";
+        UpdateCodeField();
+        var picture = d.Nth<PictureElement>(_editing.Picture);
+        SetPicture(picture?.Picture);
+        _pictureDither.Checked = picture?.Dither ?? true;
+        _hAlign.Select(text.HAlign, notify: false);
+        _vAlign.Select(text.VAlign, notify: false);
+        _text.Text = LabelDocument.ForTextBox(text.Text);
+        _text.SelectionStart = _text.TextLength;
+        _fontSize.Enabled = !_autoFit.Checked;
+        FillShapeCard(d);
+        UpdateCards();
+        UpdateElementCommands();
         return warning;
     }
 

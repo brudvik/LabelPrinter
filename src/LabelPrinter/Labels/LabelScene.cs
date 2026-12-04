@@ -28,3 +28,9 @@ public sealed record SceneCode(RectangleF BoundsMm, float Rotation, CodeType Cod
 /// <summary>A picture, as large as its box allows with its proportions kept, centred in it. The caller keeps the image.</summary>
 /// <param name="Dither">Dot patterns for shading (photos), or a plain threshold for crisp edges (logos, motifs).</param>
 public sealed record ScenePicture(RectangleF BoundsMm, float Rotation, Image Picture, bool Dither) : SceneItem(BoundsMm, Rotation);
+
+/// <summary>
+/// A line (across the middle of the box, as long as the box is wide), a frame along the box's edge or an
+/// ellipse in it, <paramref name="StrokeMm"/> thick or <paramref name="Filled"/>.
+/// </summary>
+public sealed record SceneShape(RectangleF BoundsMm, float Rotation, ShapeKind Shape, float StrokeMm, bool Filled) : SceneItem(BoundsMm, Rotation);

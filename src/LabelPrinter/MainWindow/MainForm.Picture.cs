@@ -49,24 +49,36 @@ public sealed partial class MainForm
     /// <summary>Lets the user pick one of the app's motifs; it goes on the label as a crisp black-and-white picture.</summary>
     private void ChooseMotif()
     {
-        using var dialog = new MotifDialog();
-        if (dialog.ShowDialog(this) != DialogResult.OK || dialog.ChosenKey is not string key) return;
+        if (PickMotif() is not string data) return;
         _pictureDither.Checked = false; // a drawing, not a photo: no dot patterns
-        SetPicture(Motifs.PictureData(key));
+        SetPicture(data);
+    }
+
+    /// <summary>The motif the user picks, as picture data, or null.</summary>
+    private string? PickMotif()
+    {
+        using var dialog = new MotifDialog();
+        return dialog.ShowDialog(this) == DialogResult.OK && dialog.ChosenKey is string key ? Motifs.PictureData(key) : null;
     }
 
     /// <summary>Lets the user pick a picture file; it is shrunk and kept in the label.</summary>
     private void ChoosePicture()
+    {
+        if (PickPictureFile() is string data) SetPicture(data);
+    }
+
+    /// <summary>A picture file the user picks, shrunk for the label, as picture data; null if none (errors are shown).</summary>
+    private string? PickPictureFile()
     {
         using var dlg = new OpenFileDialog
         {
             Filter = Strings.PictureFilter,
             InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
         };
-        if (dlg.ShowDialog(this) != DialogResult.OK) return;
+        if (dlg.ShowDialog(this) != DialogResult.OK) return null;
         try
         {
-            SetPicture(Convert.ToBase64String(ImageDithering.ForLabel(dlg.FileName)));
+            return Convert.ToBase64String(ImageDithering.ForLabel(dlg.FileName));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -77,6 +89,7 @@ public sealed partial class MainForm
             // GDI+ reports a file it cannot decode as one of these, without a useful message.
             MessageDialog.Error(this, Strings.PictureNotAPicture, Strings.PictureOpenFailed);
         }
+        return null;
     }
 
     /// <summary>

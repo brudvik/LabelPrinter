@@ -48,7 +48,10 @@ public sealed partial class MainForm
             { ShortcutKeys = Keys.Control | Keys.Y };
         var redoAlt = new ToolStripMenuItem(Strings.MenuRedo, null, (_, _) => RedoClicked())
             { ShortcutKeys = Keys.Control | Keys.Shift | Keys.Z, Visible = false };
-        edit.DropDownItems.AddRange([undo, redo, redoAlt]);
+        edit.DropDownItems.AddRange([undo, redo, redoAlt, new ToolStripSeparator(), .. ElementEditItems()]);
+
+        var insert = new ToolStripMenuItem(Strings.MenuInsert);
+        insert.DropDownItems.AddRange(InsertItems());
         _undoCommands.Add(undo);
         _redoCommands.AddRange([redo, redoAlt]);
 
@@ -83,7 +86,7 @@ public sealed partial class MainForm
         var help = new ToolStripMenuItem(Strings.MenuHelp);
         help.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuAbout, _icons.Glyph(Icons.Info), (_, _) => ShowAbout()));
 
-        menu.Items.AddRange([file, edit, format, view, help]);
+        menu.Items.AddRange([file, edit, insert, format, view, help]);
         return menu;
     }
 

@@ -87,6 +87,17 @@ public sealed class Card : TableLayoutPanel
         set => _header.Summary = value;
     }
 
+    /// <summary>
+    /// A short note shown after the title whether the card is open or closed, such as which of several
+    /// texts it edits ("2 of 3"); null for none.
+    /// </summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public string? Badge
+    {
+        get => _header.Badge;
+        set => _header.Badge = value;
+    }
+
     private void SetExpanded(bool value, bool byUser)
     {
         if (_expanded == value) return;
@@ -127,6 +138,7 @@ public sealed class Card : TableLayoutPanel
         private readonly bool _collapsible;
         private readonly Font _titleFont;
         private string? _summary;
+        private string? _badge;
         private bool _expanded = true;
         private bool _hover;
 
@@ -153,6 +165,13 @@ public sealed class Card : TableLayoutPanel
         {
             get => _summary;
             set { _summary = value; Invalidate(); UpdateAccessibleDescription(); }
+        }
+
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public string? Badge
+        {
+            get => _badge;
+            set { if (_badge == value) return; _badge = value; Invalidate(); }
         }
 
         [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
@@ -197,10 +216,19 @@ public sealed class Card : TableLayoutPanel
             var titleArea = new Rectangle(x, 0, Math.Min(titleSize.Width, Width - x - chevron), Height);
             TextRenderer.DrawText(g, Text, _titleFont, titleArea, Theme.Text, flags);
 
+            int after = titleArea.Right;
+            if (!string.IsNullOrEmpty(_badge))
+            {
+                var badgeSize = TextRenderer.MeasureText(g, _badge, Font, Size.Empty, TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+                var badgeArea = new Rectangle(after + gap, 0, Math.Max(0, Math.Min(badgeSize.Width, Width - after - gap - chevron)), Height);
+                TextRenderer.DrawText(g, _badge, Font, badgeArea, Theme.Accent, flags);
+                after = badgeArea.Right;
+            }
+
             // While closed, what the card holds, after the title.
             if (!_expanded && !string.IsNullOrEmpty(_summary))
             {
-                int sx = titleArea.Right + gap;
+                int sx = after + gap;
                 var summaryArea = new Rectangle(sx, 0, Math.Max(0, Width - sx - chevron - gap / 2), Height);
                 TextRenderer.DrawText(g, _summary, Font, summaryArea, Theme.TextSecondary, flags);
             }

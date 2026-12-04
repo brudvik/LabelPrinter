@@ -32,6 +32,7 @@ WANT = {
  "Battery10": "battery_10", "BatteryCharge": "battery_charge", "Plug": "plug_connected", "PlugDisconnected": "plug_disconnected",
  "Calendar": "calendar_ltr", "Clock": "clock", "Barcode": "barcode_scanner", "Help": "question_circle", "Document": "document",
  "TextNumber": "text_number_list_ltr", "Color": "color", "Sparkle": "sparkle", "Tag": "tag", "Search": "search",
+ "Add": "add", "Line": "line_horizontal_1", "Rectangle": "rectangle_landscape", "Ellipse": "circle", "Shapes": "shapes",
 }
 
 SIZES = (20, 24, 16)   # the 20 px design is preferred; it matches 16-20 px toolbar icons best

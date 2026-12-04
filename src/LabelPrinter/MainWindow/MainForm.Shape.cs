@@ -1,0 +1,97 @@
+namespace LabelPrinter;
+
+/// <summary>
+/// The shape card: the kind of the chosen line, frame or ellipse, how thick it is drawn, and whether it is
+/// filled. Shown only while the label has a shape; it edits the one last chosen.
+/// </summary>
+public sealed partial class MainForm
+{
+    private sealed record ShapeChoice(ShapeKind Kind, string Name)
+    {
+        public override string ToString() => Name;
+    }
+
+    private Card? _shapeCard;
+    private readonly SearchDropDown _shapeKind = new() { Dock = DockStyle.Fill };
+    private readonly NumericUpDown _shapeStroke = new()
+    {
+        Minimum = 0.1m, Maximum = 10, Value = 0.5m, DecimalPlaces = 1, Increment = 0.1m, TextAlign = HorizontalAlignment.Right,
+    };
+    private readonly CheckBox _shapeFilled = new() { AutoSize = true };
+
+    private Control BuildShapeSection()
+    {
+        _shapeCard = new Card(Strings.ShapeHeader, Icons.Shapes, _icons, collapsible: true) { Visible = false };
+        var section = _shapeCard.Body;
+        _shapeKind.Items.AddRange([
+            new ShapeChoice(ShapeKind.Line, Strings.InsertLine),
+            new ShapeChoice(ShapeKind.Rectangle, Strings.InsertRectangle),
+            new ShapeChoice(ShapeKind.Ellipse, Strings.InsertEllipse),
+        ]);
+        _shapeKind.SelectedIndex = 0;
+        _shapeKind.Font = Font;
+        _shapeKind.Height = _shapeKind.FittingHeight;
+        _shapeKind.Margin = new Padding(0, Px(2), 0, Px(8));
+        section.Controls.Add(_shapeKind);
+
+        var stroke = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+        stroke.Controls.Add(new Label { Text = Strings.ShapeStroke, AutoSize = true, Margin = new Padding(0, Px(5), Px(8), 0) });
+        _shapeStroke.Width = Px(64);
+        stroke.Controls.Add(_shapeStroke);
+        section.Controls.Add(stroke);
+        _shapeFilled.Text = Strings.ShapeFilled;
+        _shapeFilled.Margin = new Padding(0, Px(8), 0, 0);
+        section.Controls.Add(_shapeFilled);
+
+        _shapeKind.SelectedIndexChanged += (_, _) => ShapeCardChanged();
+        _shapeStroke.ValueChanged += (_, _) => ShapeCardChanged();
+        _shapeFilled.CheckedChanged += (_, _) => ShapeCardChanged();
+        return _shapeCard;
+    }
+
+    /// <summary>Shows the edited shape in the card, and the card only while the label has a shape.</summary>
+    private void FillShapeCard(LabelDocument d)
+    {
+        if (_shapeCard is null) return;
+        var shape = d.Nth<ShapeElement>(_editing.Shape);
+        _shapeCard.Visible = shape is not null;
+        if (shape is null) return;
+        _shapeKind.SelectedIndex = Math.Max(0, _shapeKind.Items.Cast<ShapeChoice>().ToList().FindIndex(c => c.Kind == shape.Shape));
+        _shapeStroke.Value = Math.Clamp(shape.StrokeMm, _shapeStroke.Minimum, _shapeStroke.Maximum);
+        _shapeFilled.Checked = shape.Filled;
+        UpdateShapeCard();
+    }
+
+    /// <summary>A line has no inside to fill; the card's summary names the kind.</summary>
+    private void UpdateShapeCard()
+    {
+        var kind = (_shapeKind.SelectedItem as ShapeChoice)?.Kind ?? ShapeKind.Line;
+        _shapeFilled.Enabled = kind != ShapeKind.Line;
+        _shapeStroke.Enabled = kind == ShapeKind.Line || !_shapeFilled.Checked;
+        if (_shapeCard is null) return;
+        int count = _arrangement.Elements.OfType<ShapeElement>().Count();
+        string name = (_shapeKind.SelectedItem as ShapeChoice)?.Name ?? "";
+        _shapeCard.Badge = count > 1 ? string.Format(Strings.CardNth, _editing.Shape + 1, count) : null;
+        _shapeCard.Summary = name;
+    }
+
+    /// <summary>The card was changed by the user: the edited shape takes its values.</summary>
+    private void ShapeCardChanged()
+    {
+        UpdateShapeCard();
+        if (_loading) return;
+        var doc = CurrentDocument();
+        var shape = doc.Nth<ShapeElement>(_editing.Shape);
+        if (shape is null) return;
+        var list = doc.Elements.ToList();
+        list[list.IndexOf(shape)] = shape with
+        {
+            Shape = (_shapeKind.SelectedItem as ShapeChoice)?.Kind ?? ShapeKind.Line,
+            StrokeMm = _shapeStroke.Value,
+            Filled = _shapeFilled.Checked,
+        };
+        _arrangement = doc with { Elements = list };
+        UpdatePreview();
+        UpdateTitle();
+    }
+}

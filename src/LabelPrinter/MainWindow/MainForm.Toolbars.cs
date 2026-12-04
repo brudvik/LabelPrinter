@@ -209,6 +209,14 @@ public sealed partial class MainForm
     private ToolStrip BuildTextToolbar()
     {
         var bar = NewToolbar();
+        // Insert first: adding things to the label starts here, before formatting them.
+        var insert = new ToolStripDropDownButton(Strings.MenuInsertButton, _icons.Glyph(Icons.Add))
+        {
+            DisplayStyle = ToolStripItemDisplayStyle.ImageAndText, ToolTipText = Strings.InsertTip,
+        };
+        insert.DropDownItems.AddRange(InsertItems());
+        bar.Items.Add(insert);
+        bar.Items.Add(new ToolStripSeparator());
         bar.Items.Add(new ToolStripLabel(_icons.Glyph(Icons.FontGlyph)) { ToolTipText = Strings.Font });
         bar.Items.Add(_font);
         bar.Items.Add(Host(_fontSize, 50, Strings.FontSizeTip));

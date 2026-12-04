@@ -19,25 +19,37 @@ public sealed partial record LabelDocument
     /// <summary>The first picture on the label: the one the picture card edits.</summary>
     [JsonIgnore] public PictureElement? MainPicture => Elements.OfType<PictureElement>().FirstOrDefault();
 
+    /// <summary>The <paramref name="n"/>-th element of a kind (0 = the first), or null if there are fewer.</summary>
+    public T? Nth<T>(int n) where T : LabelElement => n < 0 ? null : Elements.OfType<T>().ElementAtOrDefault(n);
+
     /// <summary>
     /// The label with its main text, code and picture replaced (null takes one away, a new one is added:
     /// a code or picture under the texts, a text on top), then placed again if the app arranges the label.
     /// The elements passed keep their boxes; a new one on a label arranged by hand gets the box the app
     /// would give it.
     /// </summary>
-    public LabelDocument WithMain(TextElement? text, CodeElement? code, PictureElement? picture)
+    public LabelDocument WithMain(TextElement? text, CodeElement? code, PictureElement? picture) =>
+        WithEdited(text, code, picture, default);
+
+    /// <summary>
+    /// As <see cref="WithMain"/>, for the text, code and picture the window edits (<paramref name="at"/>
+    /// says which of each kind): the others are kept as they are.
+    /// </summary>
+    public LabelDocument WithEdited(TextElement? text, CodeElement? code, PictureElement? picture, EditTargets at)
     {
         var list = Elements.ToList();
         var placedByApp = AutoArrange ? null : (this with { AutoArrange = true, Elements = ElementList.Empty }).WithMain(text, code, picture);
-        Replace(list, text, atEnd: true, placedByApp?.MainText);
-        Replace(list, code, atEnd: false, placedByApp?.MainCode);
-        Replace(list, picture, atEnd: false, placedByApp?.MainPicture);
+        Replace(list, text, at.Text, atEnd: true, placedByApp?.MainText);
+        Replace(list, code, at.Code, atEnd: false, placedByApp?.MainCode);
+        Replace(list, picture, at.Picture, atEnd: false, placedByApp?.MainPicture);
         return (this with { Elements = list }).Arranged();
     }
 
-    private static void Replace<T>(List<LabelElement> list, T? value, bool atEnd, T? placedByApp) where T : LabelElement
+    private static void Replace<T>(List<LabelElement> list, T? value, int nth, bool atEnd, T? placedByApp) where T : LabelElement
     {
-        int i = list.FindIndex(e => e is T);
+        int i = -1;
+        for (int k = 0, seen = 0; k < list.Count; k++)
+            if (list[k] is T && seen++ == nth) { i = k; break; }
         if (value is null)
         {
             if (i >= 0) list.RemoveAt(i);
@@ -81,14 +93,20 @@ public sealed partial record LabelDocument
     }
 
     /// <summary>
-    /// True when <paramref name="b"/> is <paramref name="a"/> with only the main text's words or the main
-    /// code's content changed: typing, which undo merges into one step per word or so.
+    /// True when <paramref name="b"/> is <paramref name="a"/> with only words of a text or the content of a
+    /// code changed (and, on a label the app arranges, the places that follows from): typing, which undo
+    /// merges into one step per word or so.
     /// </summary>
     public static bool DiffersOnlyInTyping(LabelDocument a, LabelDocument b)
     {
-        var text = a.MainText is { } t && b.MainText is { } bt ? t with { Text = bt.Text } : a.MainText;
-        var code = a.MainCode is { } c && b.MainCode is { } bc ? c with { Data = bc.Data } : a.MainCode;
-        return a.WithMain(text, code, a.MainPicture) == b;
+        if (a.Elements.Count != b.Elements.Count) return false;
+        var typed = a.Elements.Select((e, i) => (e, b.Elements[i]) switch
+        {
+            (TextElement x, TextElement y) => x with { Text = y.Text },
+            (CodeElement x, CodeElement y) => x with { Data = y.Data },
+            _ => e,
+        }).ToList();
+        return (a with { Elements = typed }).Arranged() == b;
     }
 
     /// <summary>The label to draw, for <paramref name="now"/> and the next counter number, without a list row.</summary>
@@ -104,19 +122,29 @@ public sealed partial record LabelDocument
     {
         string Expand(string s) => LabelVariables.Expand(s, now, counter, fields: fields);
         if (AutoArrange)
-            return AutoLayout.Arrange(Content(Expand), (float)WidthMm, (float)HeightMm, out codeProblem);
+        {
+            // The app lays out the main text, code and picture; anything added besides keeps its own box, on top.
+            var arranged = AutoLayout.Arrange(Content(Expand), (float)WidthMm, (float)HeightMm, out codeProblem);
+            LabelElement?[] main = [MainText, MainCode, MainPicture];
+            var extra = Elements.Where(e => !main.Any(m => ReferenceEquals(m, e))).Select(e => ToItem(e, Expand)).OfType<SceneItem>();
+            return arranged with { Items = [.. arranged.Items, .. extra] };
+        }
 
         codeProblem = null;
-        var items = Elements.Select(e => e switch
-        {
-            TextElement t => new SceneText(t.Bounds, (float)t.Rotation, Expand(t.Text), t.FontFamily, t.Bold,
-                (float)t.FontSizePt, t.AutoFit, Align(t.HAlign), Align(t.VAlign)),
-            CodeElement c when c.CodeType != CodeType.None => new SceneCode(c.Bounds, (float)c.Rotation, c.CodeType, Expand(c.Data)),
-            PictureElement p when PictureCache.Get(p.Picture) is Image image => new ScenePicture(p.Bounds, (float)p.Rotation, image, p.Dither),
-            _ => (SceneItem?)null,
-        }).OfType<SceneItem>().ToList();
+        var items = Elements.Select(e => ToItem(e, Expand)).OfType<SceneItem>().ToList();
         return new LabelScene((float)WidthMm, (float)HeightMm, Invert, Border, items);
     }
+
+    /// <summary>One element as drawn in its own box, texts passed through <paramref name="expand"/>; null if it shows nothing.</summary>
+    private static SceneItem? ToItem(LabelElement e, Func<string, string> expand) => e switch
+    {
+        TextElement t => new SceneText(t.Bounds, (float)t.Rotation, expand(t.Text), t.FontFamily, t.Bold,
+            (float)t.FontSizePt, t.AutoFit, Align(t.HAlign), Align(t.VAlign)),
+        CodeElement c when c.CodeType != CodeType.None => new SceneCode(c.Bounds, (float)c.Rotation, c.CodeType, expand(c.Data)),
+        PictureElement p when PictureCache.Get(p.Picture) is Image image => new ScenePicture(p.Bounds, (float)p.Rotation, image, p.Dither),
+        ShapeElement s => new SceneShape(s.Bounds, (float)s.Rotation, s.Shape, (float)s.StrokeMm, s.Filled),
+        _ => null,
+    };
 
     /// <summary>The main text, code and picture as the app's layout takes them, texts passed through <paramref name="expand"/>.</summary>
     private LabelContent Content(Func<string, string> expand)
@@ -131,6 +159,13 @@ public sealed partial record LabelDocument
 
     private static StringAlignment Align(int value) => (StringAlignment)Math.Clamp(value, 0, 2);
 }
+
+/// <summary>
+/// Which element of each kind the window's cards edit: the n-th text, code, picture and shape on the label
+/// (0 = the first, the default). Clicking an element on the label makes it the one its card edits.
+/// The shape card changes its shape on the label itself, so <see cref="LabelDocument.WithEdited"/> leaves shapes be.
+/// </summary>
+public readonly record struct EditTargets(int Text, int Code, int Picture, int Shape = 0);
 
 /// <summary>
 /// Pictures stored in labels (base64 PNG), decoded once and kept as long as the text they came from:

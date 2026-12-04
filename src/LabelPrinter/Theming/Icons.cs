@@ -94,6 +94,11 @@ public sealed class Icons
     public static readonly IconGlyph Sparkle = new(0xEB33, 0xEB3C); // sparkle
     public static readonly IconGlyph Tag = new(0xF77C, 0xF794); // tag
     public static readonly IconGlyph Search = new(0xF68F, 0xF699); // search
+    public static readonly IconGlyph Add = new(0xF109, 0xF109); // add
+    public static readonly IconGlyph Line = new(0xF4E0, 0xF4EA); // line_horizontal_1
+    public static readonly IconGlyph Rectangle = new(0xEA09, 0xEA11); // rectangle_landscape
+    public static readonly IconGlyph Ellipse = new(0xF2BB, 0xF2BB); // circle
+    public static readonly IconGlyph Shapes = new(0xF6AD, 0xF6B6); // shapes
 
     // ---------- the fonts ----------
 

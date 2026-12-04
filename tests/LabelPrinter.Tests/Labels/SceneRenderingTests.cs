@@ -101,8 +101,12 @@ public class SceneRenderingTests
         Assert.InRange(ink.X + ink.Width / 2, Dots(20) - 2, Dots(20) + 2);
     }
 
+    /// <summary>
+    /// On a label ink only adds: white is paper, so a white picture laid over a black one hides nothing
+    /// (a motif over a frame keeps the frame, as on a printed sheet).
+    /// </summary>
     [Fact]
-    public void A_later_item_lies_on_top()
+    public void A_later_white_picture_hides_nothing()
     {
         using var black = new Bitmap(10, 10);
         using (var g = Graphics.FromImage(black)) g.Clear(Color.Black);
@@ -110,6 +114,6 @@ public class SceneRenderingTests
         using (var g = Graphics.FromImage(white)) g.Clear(Color.White);
         var box = new RectangleF(10, 10, 10, 10);
         using var bmp = LabelRenderer.Render(Scene(new ScenePicture(box, 0, black, false), new ScenePicture(box, 0, white, false)), out _);
-        Assert.Equal(Rectangle.Empty, Ink(bmp));
+        Assert.Equal(new Rectangle(Dots(10), Dots(10), Dots(20) - Dots(10), Dots(20) - Dots(10)), Ink(bmp));
     }
 }

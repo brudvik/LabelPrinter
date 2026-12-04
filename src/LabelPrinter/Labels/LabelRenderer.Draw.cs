@@ -10,6 +10,44 @@ namespace LabelPrinter;
 public static partial class LabelRenderer
 {
     /// <summary>
+    /// A shape in its box (pixels): a line across the middle, a frame inside the box's edge, or an ellipse,
+    /// <paramref name="stroke"/> pixels thick or filled. The outline lies inside the box, so the box shows
+    /// exactly what is drawn.
+    /// </summary>
+    private static void DrawShape(Graphics g, SceneShape shape, RectangleF px, float stroke, Color fg)
+    {
+        using var brush = new SolidBrush(fg);
+        switch (shape.Shape)
+        {
+            case ShapeKind.Line:
+                g.FillRectangle(brush, px.X, px.Y + (px.Height - stroke) / 2, px.Width, stroke);
+                break;
+            case ShapeKind.Rectangle when shape.Filled:
+                g.FillRectangle(brush, px);
+                break;
+            case ShapeKind.Rectangle:
+                // Four bars rather than a pen: crisp on whole dots, and never wider than the box.
+                float t = Math.Min(stroke, Math.Min(px.Width, px.Height) / 2);
+                g.FillRectangle(brush, px.X, px.Y, px.Width, t);
+                g.FillRectangle(brush, px.X, px.Bottom - t, px.Width, t);
+                g.FillRectangle(brush, px.X, px.Y + t, t, px.Height - 2 * t);
+                g.FillRectangle(brush, px.Right - t, px.Y + t, t, px.Height - 2 * t);
+                break;
+            case ShapeKind.Ellipse:
+                var smoothing = g.SmoothingMode;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                if (shape.Filled) g.FillEllipse(brush, px);
+                else
+                {
+                    using var pen = new Pen(fg, stroke);
+                    g.DrawEllipse(pen, px.X + stroke / 2, px.Y + stroke / 2, Math.Max(0, px.Width - stroke), Math.Max(0, px.Height - stroke));
+                }
+                g.SmoothingMode = smoothing;
+                break;
+        }
+    }
+
+    /// <summary>
     /// Draws one item in its box. An unturned item is drawn in place; a turned one in a frame turned about the
     /// box's centre, with its own top left corner at (0, 0). Codes and pictures are placed in printer dots
     /// either way, so a code turned by a quarter still has every module on whole dots and scans.
@@ -54,6 +92,9 @@ public static partial class LabelRenderer
                 case ScenePicture picture when dots.Width > 0 && dots.Height > 0:
                     DrawPicture(g, picture.Picture, FitPicture(picture.Picture.Size, dots), k, picture.Dither, invert,
                         smooth: !forPrinter && !picture.Dither);
+                    return null;
+                case SceneShape shape:
+                    DrawShape(g, shape, px, Math.Max(k, shape.StrokeMm * dotsPerMm * k), fg);
                     return null;
                 default:
                     return null;
@@ -145,6 +186,8 @@ public static partial class LabelRenderer
                 _pictureCache?.Dots.Dispose();
                 Bitmap converted;
                 lock (picture) converted = ImageDithering.ToDots(picture, dots.Size, dither);
+                // Paper shows through: the white of a picture does not cover what lies under it.
+                converted.MakeTransparent(Color.White);
                 _pictureCache = c = (picture, dots.Size, dither, converted);
             }
 
@@ -168,15 +211,17 @@ public static partial class LabelRenderer
     /// <summary>The picture in grey tones, scaled with high-quality smoothing (see <see cref="DrawPicture"/>).</summary>
     private static void DrawSmoothPicture(Graphics g, Image picture, Rectangle dots, float k, bool invert)
     {
-        // Luminance to grey, with the contrast raised: the printer turns dark grey into black and light grey
-        // into white, so the motif's dark grey shows black, as on paper, and only the edges stay soft.
-        // Then inverted for an inverted label.
-        const float contrast = 1.4f;
-        float s = invert ? -contrast : contrast, o = invert ? 0.5f + contrast / 2 : 0.5f - contrast / 2;
+        // Ink as coverage: every pixel is drawn in the ink colour (black, or white on an inverted label), as
+        // opaque as the picture is dark there, with the contrast raised: the printer turns dark grey into
+        // black and light grey into white, so only the edges stay soft. Paper, and the picture's own
+        // transparent parts, cover nothing, so the picture can lie over other things on the label.
+        // Coverage = c·(alpha − luminance) + (0.5 − c/2): black 1, white 0, transparent 0.
+        const float c = 1.4f;
+        float ink = invert ? 1 : 0;
         float[][] grey =
         [
-            [0.299f * s, 0.299f * s, 0.299f * s, 0, 0], [0.587f * s, 0.587f * s, 0.587f * s, 0, 0],
-            [0.114f * s, 0.114f * s, 0.114f * s, 0, 0], [0, 0, 0, 1, 0], [o, o, o, 0, 1],
+            [0, 0, 0, -c * 0.299f, 0], [0, 0, 0, -c * 0.587f, 0], [0, 0, 0, -c * 0.114f, 0],
+            [0, 0, 0, c, 0], [ink, ink, ink, 0.5f - c / 2, 1],
         ];
         using var attributes = new ImageAttributes();
         attributes.SetColorMatrix(new ColorMatrix(grey));

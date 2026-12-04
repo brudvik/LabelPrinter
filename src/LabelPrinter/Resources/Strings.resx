@@ -1220,4 +1220,55 @@ little Emma!</value>
   <data name="AutoArrangeTip" xml:space="preserve">
     <value>Let the app place the text, code and picture again, as on a new label</value>
   </data>
+  <data name="CardNth" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="MenuInsert" xml:space="preserve">
+    <value>&amp;Insert</value>
+  </data>
+  <data name="MenuInsertButton" xml:space="preserve">
+    <value>Insert</value>
+  </data>
+  <data name="InsertTip" xml:space="preserve">
+    <value>Put a text, code, picture, motif or shape on the label</value>
+  </data>
+  <data name="InsertText" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="InsertCode" xml:space="preserve">
+    <value>QR code or barcode</value>
+  </data>
+  <data name="InsertPicture" xml:space="preserve">
+    <value>Picture from file…</value>
+  </data>
+  <data name="InsertMotif" xml:space="preserve">
+    <value>Motif…</value>
+  </data>
+  <data name="InsertLine" xml:space="preserve">
+    <value>Line</value>
+  </data>
+  <data name="InsertRectangle" xml:space="preserve">
+    <value>Frame</value>
+  </data>
+  <data name="InsertEllipse" xml:space="preserve">
+    <value>Ellipse</value>
+  </data>
+  <data name="NewText" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="MenuDuplicate" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="MenuDeleteElement" xml:space="preserve">
+    <value>Delete element</value>
+  </data>
+  <data name="ShapeHeader" xml:space="preserve">
+    <value>Shape</value>
+  </data>
+  <data name="ShapeStroke" xml:space="preserve">
+    <value>Line width (mm)</value>
+  </data>
+  <data name="ShapeFilled" xml:space="preserve">
+    <value>Filled</value>
+  </data>
 </root>
