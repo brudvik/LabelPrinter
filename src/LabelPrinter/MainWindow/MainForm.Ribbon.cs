@@ -9,6 +9,8 @@ public sealed partial class MainForm
 {
     private Ribbon? _ribbon;
 
+    private KeyTips? _keyTips;
+
     private Ribbon BuildRibbon()
     {
         var ribbon = new Ribbon(Font, IconSize);

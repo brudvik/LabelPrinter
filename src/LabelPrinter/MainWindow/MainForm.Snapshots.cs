@@ -89,6 +89,7 @@ public sealed partial class MainForm
                     case "rounded": _shapeRounded.Checked = true; break;
                     case "paste": Paste(); break;
                     case "tab": _ribbon?.Show(int.Parse(arg)); break; // tab=<n>: a ribbon tab, 0 = Home
+                    case "keytips": _keyTips?.Show(int.Parse(arg)); break; // keytips=1: the tabs' letters, 2: the commands'
                     case "align": AlignSelected(Enum.Parse<AlignTo>(arg)); break;
                     case "spread": DistributeSelected(arg == "h"); break;
                     case "type": BeginTextInPlace(SelectedIndices(CurrentDocument()).LastOrDefault(-1)); break; // open the chosen text on the label
@@ -177,6 +178,15 @@ public sealed partial class MainForm
     {
         using var bmp = new Bitmap(Width, Height);
         DrawToBitmap(bmp, new Rectangle(Point.Empty, Size));
+        // Windows floating over this one (the key tips) are not in its picture: draw them on, see-through as on screen.
+        foreach (var owned in OwnedForms.Where(f => f.Visible))
+        {
+            using var over = new Bitmap(owned.Width, owned.Height);
+            owned.DrawToBitmap(over, new Rectangle(Point.Empty, over.Size));
+            over.MakeTransparent(owned.TransparencyKey);
+            using var g = Graphics.FromImage(bmp);
+            g.DrawImage(over, owned.Left - Left, owned.Top - Top);
+        }
         if (_previewBar.Visible)
         {
             using var bar = new Bitmap(_previewBar.Width, _previewBar.Height);

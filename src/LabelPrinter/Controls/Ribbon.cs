@@ -40,6 +40,14 @@ public sealed class Ribbon : Control
     /// <summary>The shown page's place, from 0.</summary>
     public int Shown => _shown;
 
+    /// <summary>The tabs, in order (some may be hidden: a contextual tab while nothing is chosen).</summary>
+    public IReadOnlyList<ToolStripMenuItem> PageTabs => [.. _pages.Select(p => p.Tab)];
+
+    /// <summary>The commands on the shown page, group by group, left to right.</summary>
+    public IEnumerable<ToolStripItem> ShownCommands => _shown < 0 ? []
+        : _pages[_shown].Page.Controls.OfType<RibbonGroup>().Where(g => g.Visible)
+            .SelectMany(g => g.Strip.Items.Cast<ToolStripItem>());
+
     /// <summary>A menu in the tab row (File), before the tabs.</summary>
     public void AddMenu(ToolStripMenuItem menu) => Tabs.Items.Add(menu);
 

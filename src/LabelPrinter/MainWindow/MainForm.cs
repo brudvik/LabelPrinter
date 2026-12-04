@@ -88,6 +88,7 @@ public sealed partial class MainForm : Form
         Controls.Add(statusStrip);
         MainMenuStrip = ribbon.Tabs;
         TakeShortcuts(StripsIn(ribbon));
+        _keyTips = new KeyTips(this, ribbon); // unhooks itself when the window closes
 
         LoadPrinters();
         LoadFonts();
