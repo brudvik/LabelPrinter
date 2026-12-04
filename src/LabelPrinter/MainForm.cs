@@ -139,7 +139,7 @@ public sealed partial class MainForm : Form
     // The text column's cards. Code, picture and list fold away when not in use (see UpdateCards).
     private Card? _codeCard, _pictureCard, _dataCard;
 
-    private readonly PictureBox _preview = new() { Dock = DockStyle.Fill, BackColor = Color.FromArgb(70, 70, 70) };
+    private readonly PictureBox _preview = new();   // the canvas the label is drawn on (see MainForm.Preview.cs)
     private readonly SplitContainer _split = new() { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1, SplitterWidth = 5 };
 
     // Toolbar: printer and label
@@ -319,6 +319,8 @@ public sealed partial class MainForm : Form
         format.DropDownItems.Add(_invert.MenuItem);
 
         var view = new ToolStripMenuItem(Strings.MenuView);
+        view.DropDownItems.AddRange(ZoomMenuItems());
+        view.DropDownItems.Add(new ToolStripSeparator());
         view.DropDownItems.Add(_showDots.MenuItem);
         view.DropDownItems.Add(new ToolStripSeparator());
         view.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuRefreshStatus, _icons.Glyph(Icons.Refresh), async (_, _) =>
@@ -820,6 +822,7 @@ public sealed partial class MainForm : Form
         if (_data is { Rows.Count: > 0 } data)
             _dataRowLabel.Text = string.Format(Strings.DataRow, _dataRow + 1, data.Rows.Count);
         UpdateCards();
+        UpdatePreviewBar();
     }
 
     /// <summary>
@@ -933,7 +936,7 @@ public sealed partial class MainForm : Form
         _split.Panel1.Resize += (_, _) => SizeColumn();
         stack.SizeChanged += (_, _) => SizeColumn();
         SizeColumn();
-        _split.Panel2.Controls.Add(_preview);
+        BuildPreview();
     }
 
     /// <summary>
@@ -1450,7 +1453,7 @@ public sealed partial class MainForm : Form
         _hAlign.Changed += Changed;
         _vAlign.Changed += Changed;
         _autoFit.Changed += () => { _fontSize.Enabled = !_autoFit.Checked; Changed(); };
-        _showDots.Changed += () => _preview.Invalidate();
+        _showDots.Changed += LayoutPreview; // whole pixels per dot change the scale
         _size.SelectedIndexChanged += (_, _) => { if (!_loading) { ApplySizeChoice(); UpdateTitle(); } };
         _offsetX.ValueChanged += (_, _) => { if (!_loading) { _settings.LabelOffsetMm = _offsetX.Value; _settings.Save(); } };
         _density.ValueChanged += (_, _) => { if (!_loading) { _settings.Density = (int)_density.Value; _settings.Save(); } };
@@ -1469,7 +1472,7 @@ public sealed partial class MainForm : Form
         };
 
         _preview.Paint += PaintPreview;
-        _preview.Resize += (_, _) => _preview.Invalidate();
+        _preview.Resize += (_, _) => _preview.Invalidate(); // the label is centred
 
         // Drop a .label file anywhere on the window to open it.
         AllowDrop = _text.AllowDrop = _preview.AllowDrop = true;
@@ -1579,41 +1582,7 @@ public sealed partial class MainForm : Form
         _codeProblem.Visible = _codeProblemText is not null;
         _sizeLabel.Text = string.Format(Strings.SizeStatus, _widthMm.Value.ToString("0.#"), _heightMm.Value.ToString("0.#"),
             _label.Width, _label.Height);
-        _preview.Invalidate();
-    }
-
-    private void PaintPreview(object? sender, PaintEventArgs e)
-    {
-        if (_label is null) return;
-        var g = e.Graphics;
-        var client = _preview.ClientRectangle;
-        const int margin = 30;
-        float fit = Math.Min((client.Width - 2f * margin) / _label.Width, (client.Height - 2f * margin) / _label.Height);
-        if (fit <= 0) return;
-
-        // Normally: fill the pane with a smooth rendering, which looks much like the printed label.
-        // "Vis skriverpunkter": enlarge by a whole number so each printer dot is a sharp, even square.
-        bool dots = _showDots.Checked && fit >= 1f;
-        float scale = dots ? MathF.Floor(fit) : fit;
-
-        int w = (int)(_label.Width * scale), h = (int)(_label.Height * scale);
-        int x = (client.Width - w) / 2, y = (client.Height - h) / 2;
-
-        using (var shadow = new SolidBrush(Color.FromArgb(40, 40, 40)))
-            g.FillRectangle(shadow, x + 5, y + 5, w, h);
-
-        if (dots)
-        {
-            g.InterpolationMode = InterpolationMode.NearestNeighbor;
-            g.PixelOffsetMode = PixelOffsetMode.Half;
-            g.DrawImage(_label, new Rectangle(x, y, w, h));
-        }
-        else
-        {
-            using var smooth = LabelRenderer.Render((float)_widthMm.Value, (float)_heightMm.Value,
-                CurrentContent(), LabelRenderer.Dpi * scale, forPrinter: false);
-            g.DrawImage(smooth, new Rectangle(x, y, w, h), new Rectangle(0, 0, smooth.Width, smooth.Height), GraphicsUnit.Pixel);
-        }
+        LayoutPreview(); // the label's size may have changed
     }
 
     // ---------- printer status ----------

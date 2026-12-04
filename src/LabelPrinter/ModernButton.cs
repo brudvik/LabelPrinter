@@ -28,6 +28,10 @@ public sealed class ModernButton : Button
     [DefaultValue(false)]
     public bool Accent { get; set; }
 
+    /// <summary>No fill or border until the mouse is over it, like a toolbar button (for a toolbar of its own).</summary>
+    [DefaultValue(false)]
+    public bool Subtle { get; set; }
+
     public override Size GetPreferredSize(Size proposedSize)
     {
         var text = TextRenderer.MeasureText(Text, Font, Size.Empty, TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
@@ -35,7 +39,8 @@ public sealed class ModernButton : Button
         int padX = LogicalToDeviceUnits(string.IsNullOrEmpty(Text) ? 8 : 14);
         int height = Math.Max(LogicalToDeviceUnits(32), Font.Height + LogicalToDeviceUnits(14));
         int width = Math.Max(string.IsNullOrEmpty(Text) ? height : LogicalToDeviceUnits(72), text.Width + icon + 2 * padX);
-        return new Size(width, height);
+        // This replaces Control's own sizing, which is also where MinimumSize is applied: apply it here.
+        return new Size(Math.Max(width, MinimumSize.Width), Math.Max(height, MinimumSize.Height));
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -52,6 +57,13 @@ public sealed class ModernButton : Button
             fill = !Enabled ? Theme.Accent.WithAlpha(110) : _pressed ? Theme.Accent.WithAlpha(200) : _hover ? Theme.Accent.WithAlpha(230) : Theme.Accent;
             border = fill;
             fore = Theme.OnAccent;
+        }
+        else if (Subtle)
+        {
+            var under = Parent?.BackColor ?? Theme.Card;
+            fill = !Enabled ? under : _pressed ? Blend(under, Theme.Pressed) : _hover ? Blend(under, Theme.Hover) : under;
+            border = fill;
+            fore = Enabled ? Theme.Text : Theme.TextDisabled;
         }
         else
         {
@@ -85,6 +97,13 @@ public sealed class ModernButton : Button
             // Keyboard focus: an outline outside the button's own border, as in Windows 11.
             Theme.DrawRounded(g, Theme.Text, r, radius + 1, Math.Max(2, LogicalToDeviceUnits(2)));
         }
+    }
+
+    /// <summary>A translucent shade laid over a solid colour, as one solid colour.</summary>
+    private static Color Blend(Color under, Color over)
+    {
+        float a = over.A / 255f;
+        return Color.FromArgb((int)(under.R + (over.R - under.R) * a), (int)(under.G + (over.G - under.G) * a), (int)(under.B + (over.B - under.B) * a));
     }
 
     protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); _hover = true; Invalidate(); }

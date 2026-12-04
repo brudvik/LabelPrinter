@@ -32,7 +32,7 @@ public sealed partial class MainForm
                 string file = Path.Combine(dir, parts[0] == "menu" ? $"{prefix}-menu{arg}.png" : $"{prefix}-{parts[0]}.png");
                 switch (parts[0])
                 {
-                    case var m when m.StartsWith("main"): Save(this, file); break; // main, main2 … (the window at that point)
+                    case var m when m.StartsWith("main"): SaveWindow(file); break; // main, main2 … (the window at that point)
                     case "wait": await Task.Delay(int.Parse(arg)); break;
                     case "list": SetDataFile(arg); break;
                     case "picture": SetPicture(Convert.ToBase64String(ImageDithering.ForLabel(arg))); break;
@@ -43,7 +43,13 @@ public sealed partial class MainForm
                     case "about": await CaptureDialog(file, ShowAbout); break;
                     case "expand": foreach (var card in new[] { _codeCard, _pictureCard, _dataCard }) card!.Expanded = true; break;
                     case "code": _codeType.SelectedIndex = 1; _codeData.Text = arg; break;
-                    case "dump": File.WriteAllText(Path.ChangeExtension(file, ".txt"), Dump(_split.Panel1, 0)); break;
+                    case "dump":
+                        File.WriteAllText(Path.ChangeExtension(file, ".txt"), Dump(arg == "preview" ? _split.Panel2 : _split.Panel1, 0)
+                            + $"fit={FitScale} scale={PreviewScale} real={RealScale} zoom={_zoom} dots={_showDots.Checked} host={_previewHost.ClientSize} "
+                            + $"canvas={_preview.Size} bar={_previewBar.Size} label={_label?.Size} dpi={DeviceDpi}");
+                        break;
+                    case "zoom": SetZoom(arg == "fit" ? null : float.Parse(arg, System.Globalization.CultureInfo.InvariantCulture)); break;
+                    case "dots": _showDots.Checked = arg != "off"; break;
                     case "settings": await CaptureDropDown(_printerSettingsButton!, file); break;
                     case "menu": await CaptureDropDown((ToolStripDropDownItem)MainMenuStrip!.Items[int.Parse(arg)], file); break;
                     default: OnSnapshotStep(parts[0], arg, file); break;
@@ -82,7 +88,7 @@ public sealed partial class MainForm
     private static string Dump(Control c, int depth)
     {
         var sb = new System.Text.StringBuilder();
-        sb.AppendLine($"{new string(' ', depth * 2)}{c.GetType().Name} {c.Bounds} visible={c.Visible} dock={c.Dock}"
+        sb.AppendLine($"{new string(' ', depth * 2)}{c.GetType().Name} '{c.AccessibleName ?? c.Text}' {c.Bounds} visible={c.Visible} dock={c.Dock}"
             + (c is ScrollableControl sc ? $" display={sc.DisplayRectangle} minScroll={sc.AutoScrollMinSize}" : ""));
         if (depth < 4) foreach (Control child in c.Controls) sb.Append(Dump(child, depth + 1));
         return sb.ToString();
@@ -95,6 +101,26 @@ public sealed partial class MainForm
         await Task.Delay(600);
         Save(item.DropDown, file);
         item.HideDropDown();
+    }
+
+    /// <summary>
+    /// Draws the main window. DrawToBitmap paints overlapping children in the wrong order (the bar floating over
+    /// the preview ends up under it), so the bar is drawn again on top, where it shows on screen.
+    /// </summary>
+    private void SaveWindow(string file)
+    {
+        using var bmp = new Bitmap(Width, Height);
+        DrawToBitmap(bmp, new Rectangle(Point.Empty, Size));
+        if (_previewBar.Visible)
+        {
+            using var bar = new Bitmap(_previewBar.Width, _previewBar.Height);
+            _previewBar.DrawToBitmap(bar, new Rectangle(Point.Empty, bar.Size));
+            var at = PointToClient(_previewBar.Parent!.PointToScreen(_previewBar.Location));
+            var frame = PointToScreen(Point.Empty);
+            using var g = Graphics.FromImage(bmp);
+            g.DrawImage(bar, at.X + frame.X - Left, at.Y + frame.Y - Top);
+        }
+        bmp.Save(file, System.Drawing.Imaging.ImageFormat.Png);
     }
 
     /// <summary>Draws a window (its client area, as the user sees it inside the frame) to a PNG file.</summary>

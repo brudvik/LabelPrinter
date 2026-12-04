@@ -2,7 +2,9 @@ namespace LabelPrinter;
 
 /// <summary>
 /// The frame every dialog in the app shares: content on top, a band with the buttons at the bottom
-/// (primary button first, Cancel last). Follows the app's light or dark appearance.
+/// (primary button first, Cancel last). Follows the app's light or dark appearance, in the Windows 11 style:
+/// the content on the card colour, the button band on the window surface, the first button in the accent
+/// colour. Text grows with Windows' text size setting; the dialog sizes itself to it.
 /// </summary>
 public class AppDialog : Form
 {
@@ -13,7 +15,8 @@ public class AppDialog : Form
     protected AppDialog(string caption)
     {
         Text = caption;
-        Font = new Font("Segoe UI", 9f);
+        Font = Theme.UiFont();
+        BackColor = Theme.Card;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         MinimizeBox = MaximizeBox = false;
@@ -35,7 +38,7 @@ public class AppDialog : Form
         {
             AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, FlowDirection = FlowDirection.RightToLeft,
             WrapContents = false, Anchor = AnchorStyles.Left | AnchorStyles.Right, Margin = Padding.Empty,
-            Padding = new Padding(S(12), S(10), S(12), S(10)), BackColor = SystemColors.Control,
+            Padding = new Padding(S(16), S(16), S(16), S(16)), BackColor = Theme.Surface,
         };
         _frame.Controls.Add(_footer, 0, 1);
         Controls.Add(_frame);
@@ -49,9 +52,9 @@ public class AppDialog : Form
     {
         var body = new Panel
         {
-            AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, BackColor = SystemColors.Window,
+            AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, BackColor = Theme.Card,
             Anchor = AnchorStyles.Left | AnchorStyles.Right, Margin = Padding.Empty,
-            Padding = new Padding(S(20), S(18), S(20), S(18)),
+            Padding = new Padding(S(24), S(22), S(24), S(22)),
         };
         content.Location = new Point(body.Padding.Left, body.Padding.Top);
         body.Controls.Add(content);
@@ -59,15 +62,16 @@ public class AppDialog : Form
     }
 
     /// <summary>
-    /// Adds a button, left to right. The first is the default (Enter); one returning Cancel answers Esc,
-    /// otherwise a lone button or the last one does.
+    /// Adds a button, left to right. The first is the default (Enter) and drawn in the accent colour; one
+    /// returning Cancel answers Esc, otherwise a lone button or the last one does.
     /// </summary>
     protected Button AddButton(string text, DialogResult result)
     {
-        var b = new Button
+        var b = new ModernButton
         {
-            Text = text, DialogResult = result, AutoSize = true, UseVisualStyleBackColor = true,
-            MinimumSize = new Size(S(88), S(26)), Margin = new Padding(S(8), 0, 0, 0), Padding = new Padding(S(6), 0, S(6), 0),
+            Text = text, DialogResult = result, Accent = _buttons.Count == 0,
+            // Even margins on both sides: a right-to-left row mirrors margins, so one-sided ones land wrong.
+            MinimumSize = new Size(S(96), 0), Margin = new Padding(S(4), 0, S(4), 0),
         };
         _footer.Controls.Add(b);
         _footer.Controls.SetChildIndex(b, 0);

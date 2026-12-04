@@ -200,7 +200,7 @@ Skrive ut likevel?</value>
   <data name="AboutText" xml:space="preserve">
     <value>Etikettskriver {2}
 
-Skriver ut etiketter på Phomemo M110 / M110S over USB,
+Skriver ut etiketter på Phomemo M110 / M110S over USB eller Bluetooth,
 også solgt av Clas Ohlson som BT-M110.
 Ikke laget av eller tilknyttet Phomemo eller Clas Ohlson.
 
@@ -659,5 +659,32 @@ En skriver som ikke er paret ennå, må godkjennes i Windows én gang.</value>
   </data>
   <data name="TextPlaceholder" xml:space="preserve">
     <value>Skriv teksten på etiketten her …</value>
+  </data>
+  <data name="ZoomIn" xml:space="preserve">
+    <value>Zoom inn</value>
+  </data>
+  <data name="ZoomOut" xml:space="preserve">
+    <value>Zoom ut</value>
+  </data>
+  <data name="ZoomFit" xml:space="preserve">
+    <value>Tilpass</value>
+  </data>
+  <data name="ZoomActual" xml:space="preserve">
+    <value>Faktisk størrelse</value>
+  </data>
+  <data name="ZoomInTip" xml:space="preserve">
+    <value>Zoom inn (Ctrl++ eller Ctrl+hjul)</value>
+  </data>
+  <data name="ZoomOutTip" xml:space="preserve">
+    <value>Zoom ut (Ctrl+− eller Ctrl+hjul)</value>
+  </data>
+  <data name="ZoomToggleTip" xml:space="preserve">
+    <value>Bytt mellom tilpasset vinduet (Ctrl+0) og etikettens faktiske størrelse (Ctrl+1)</value>
+  </data>
+  <data name="BtPairedState" xml:space="preserve">
+    <value>Paret</value>
+  </data>
+  <data name="BtNotPairedState" xml:space="preserve">
+    <value>Ikke paret ennå</value>
   </data>
 </root>

@@ -8,7 +8,7 @@ public sealed class CalibrationDialog : AppDialog
 {
     private readonly NumericUpDown _left = new() { Minimum = 0, Maximum = 48, DecimalPlaces = 1, Increment = 0.5m, Width = 80 };
     private readonly NumericUpDown _right = new() { Minimum = 0, Maximum = 48, DecimalPlaces = 1, Increment = 0.5m, Width = 80 };
-    private readonly Label _result = new() { AutoSize = true, ForeColor = SystemColors.GrayText };
+    private readonly Label _result = new() { AutoSize = true, ForeColor = Theme.TextSecondary };
 
     /// <summary>
     /// The fine adjustment to use, in mm (+ moves the print to the right), measured against where the app

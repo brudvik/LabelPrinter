@@ -7,8 +7,8 @@ namespace LabelPrinter;
 public sealed class BluetoothDialog : AppDialog
 {
     // FormattingEnabled: without it the Format event below is never raised and records show as raw text.
-    private readonly ListBox _list = new() { IntegralHeight = false, BorderStyle = BorderStyle.FixedSingle, FormattingEnabled = true };
-    private readonly Label _status = new() { AutoSize = true, ForeColor = SystemColors.GrayText };
+    private readonly ListBox _list = new() { IntegralHeight = false, BorderStyle = BorderStyle.None, FormattingEnabled = true, DrawMode = DrawMode.OwnerDrawFixed };
+    private readonly Label _status = new() { AutoSize = true, ForeColor = Theme.TextSecondary };
     private readonly Button _connect;
     private readonly Button _search;
     private readonly CancellationTokenSource _closing = new();
@@ -25,9 +25,33 @@ public sealed class BluetoothDialog : AppDialog
         {
             AutoSize = true, MaximumSize = new Size(S(400), 0), Margin = new Padding(0, 0, 0, S(10)), Text = Strings.BtIntro,
         });
-        _list.Size = new Size(S(400), S(150));
-        _list.BackColor = SystemColors.Window;
-        _list.ForeColor = SystemColors.WindowText;
+        _list.Size = new Size(S(400), S(160));
+        _list.BackColor = Theme.Card;
+        _list.ForeColor = Theme.Text;
+        // Rows as in Windows 11's device list: icon, name, and below it the address and whether it is paired.
+        _list.ItemHeight = Math.Max(S(52), 2 * Font.Height + S(16));
+        var bluetoothIcon = Icons.Render(Icons.Bluetooth, S(20), Theme.Text);
+        _list.DrawItem += (_, e) =>
+        {
+            if (e.Index < 0 || _list.Items[e.Index] is not BluetoothPrinterInfo p) return;
+            var g = e.Graphics;
+            using (var back = new SolidBrush(Theme.Card)) g.FillRectangle(back, e.Bounds);
+            var row = RectangleF.Inflate(e.Bounds, 0, -S(2));
+            bool selected = (e.State & DrawItemState.Selected) != 0;
+            if (selected)
+            {
+                Theme.FillRounded(g, Theme.Checked, row, S(6));
+                float barH = row.Height * 0.4f;
+                Theme.FillRounded(g, Theme.Accent, new RectangleF(row.X, row.Y + (row.Height - barH) / 2, S(3), barH), S(2));
+            }
+            g.DrawImage(bluetoothIcon, e.Bounds.X + S(14), e.Bounds.Y + (e.Bounds.Height - bluetoothIcon.Height) / 2);
+            int x = e.Bounds.X + S(14) + bluetoothIcon.Width + S(12);
+            var flags = TextFormatFlags.Left | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis;
+            int lineH = Font.Height, top = e.Bounds.Y + (e.Bounds.Height - 2 * lineH) / 2;
+            TextRenderer.DrawText(g, p.Name, Font, new Rectangle(x, top, e.Bounds.Right - x - S(8), lineH), Theme.Text, flags);
+            string detail = $"{BluetoothPrinters.FormatAddress(p.Address)} · {(p.Paired ? Strings.BtPairedState : Strings.BtNotPairedState)}";
+            TextRenderer.DrawText(g, detail, Font, new Rectangle(x, top + lineH, e.Bounds.Right - x - S(8), lineH), Theme.TextSecondary, flags);
+        };
         _list.Format += (_, e) => e.Value = e.ListItem is BluetoothPrinterInfo p
             ? p.Paired ? string.Format(Strings.BtPairedItem, p.Name) : p.Name
             : e.Value;

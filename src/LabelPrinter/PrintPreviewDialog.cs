@@ -46,8 +46,7 @@ public sealed class PrintPreviewDialog : AppDialog
             _captionHeight = Font.Height + LogicalToDeviceUnits(4);
 
             DoubleBuffered = true;
-            BackColor = SystemColors.AppWorkspace;
-            BorderStyle = BorderStyle.FixedSingle;
+            BackColor = Theme.Canvas;
             AutoScroll = true;
         }
 
@@ -99,12 +98,26 @@ public sealed class PrintPreviewDialog : AppDialog
                     var at = new Point(left + col * Cell.Width, _gap + row * Cell.Height - top);
                     var picture = new Rectangle(at, _thumb);
 
-                    using (var shadow = new SolidBrush(Color.FromArgb(60, 0, 0, 0)))
-                        g.FillRectangle(shadow, picture.X + 3, picture.Y + 3, picture.Width, picture.Height);
-                    g.DrawImageUnscaled(Thumb(index), picture.Location);
+                    // As in the main window: a die-cut label with rounded corners on a soft shadow.
+                    float radius = Math.Min(LogicalToDeviceUnits(5), Math.Min(picture.Width, picture.Height) / 4f);
+                    g.SmoothingMode = SmoothingMode.AntiAlias;
+                    for (int i = LogicalToDeviceUnits(5); i >= 1; i--)
+                    {
+                        var r = RectangleF.Inflate(picture, i, i);
+                        r.Offset(0, LogicalToDeviceUnits(2));
+                        using var shadowPath = Theme.RoundedRect(r, radius + i);
+                        using var shadow = new SolidBrush(Color.FromArgb(Theme.IsDark ? 18 : 10, 0, 0, 0));
+                        g.FillPath(shadow, shadowPath);
+                    }
+                    using (var brush = new TextureBrush(Thumb(index)) { WrapMode = WrapMode.Clamp })
+                    using (var path = Theme.RoundedRect(picture, radius))
+                    {
+                        brush.TranslateTransform(picture.X, picture.Y);
+                        g.FillPath(brush, path);
+                    }
 
-                    var caption = new Rectangle(at.X, picture.Bottom + LogicalToDeviceUnits(2), _thumb.Width, _captionHeight);
-                    TextRenderer.DrawText(g, Caption(index), Font, caption, SystemColors.ControlText,
+                    var caption = new Rectangle(at.X, picture.Bottom + LogicalToDeviceUnits(4), _thumb.Width, _captionHeight);
+                    TextRenderer.DrawText(g, Caption(index), Font, caption, Theme.TextSecondary,
                         TextFormatFlags.HorizontalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
                 }
             }

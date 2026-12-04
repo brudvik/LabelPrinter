@@ -1,5 +1,3 @@
-using System.Drawing.Drawing2D;
-using System.Drawing.Text;
 using System.Media;
 
 namespace LabelPrinter;
@@ -25,7 +23,7 @@ public sealed class MessageDialog : AppDialog
         var layout = new TableLayoutPanel
         {
             AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, RowCount = 1,
-            Margin = Padding.Empty, BackColor = SystemColors.Window,
+            Margin = Padding.Empty, BackColor = Theme.Card,
         };
         int iconSize = S(32);
         layout.Controls.Add(new PictureBox
@@ -35,7 +33,7 @@ public sealed class MessageDialog : AppDialog
         layout.Controls.Add(new Label
         {
             Text = text, AutoSize = true, MaximumSize = new Size(S(420), 0), UseMnemonic = false,
-            Margin = new Padding(0, S(6), 0, 0), ForeColor = SystemColors.WindowText,
+            Margin = new Padding(0, S(6), 0, 0), ForeColor = Theme.Text,
         }, 1, 0);
         SetContent(layout);
 
@@ -94,42 +92,15 @@ public sealed class MessageDialog : AppDialog
         base.OnKeyDown(e);
     }
 
-    /// <summary>A round badge (i, ?, ×) or a warning triangle, drawn so it is sharp at any scaling.</summary>
-    private static Bitmap DrawIcon(DialogKind kind, int size)
+    /// <summary>
+    /// The kind's Fluent icon, filled, in a colour that reads on light and dark backgrounds: the accent colour
+    /// for information and questions, amber for warnings, red for errors.
+    /// </summary>
+    private static Bitmap DrawIcon(DialogKind kind, int size) => kind switch
     {
-        var bmp = new Bitmap(size, size);
-        using var g = Graphics.FromImage(bmp);
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-        float pad = size * 0.04f;
-        var box = new RectangleF(pad, pad, size - 2 * pad, size - 2 * pad);
-
-        string mark;
-        Color markColor;
-        if (kind == DialogKind.Warning)
-        {
-            using var amber = new SolidBrush(Color.FromArgb(247, 185, 0));
-            using var path = new GraphicsPath();
-            path.AddPolygon([new PointF(size / 2f, box.Top + size * 0.02f), new PointF(box.Right, box.Bottom - size * 0.04f),
-                new PointF(box.Left, box.Bottom - size * 0.04f)]);
-            g.FillPath(amber, path);
-            mark = "!";
-            markColor = Color.Black;
-            box.Offset(0, size * 0.1f);
-        }
-        else
-        {
-            var fill = kind == DialogKind.Error ? Color.FromArgb(196, 43, 28) : Color.FromArgb(0, 103, 192);
-            using var brush = new SolidBrush(fill);
-            g.FillEllipse(brush, box);
-            mark = kind switch { DialogKind.Error => "✕", DialogKind.Question => "?", _ => "i" };
-            markColor = Color.White;
-        }
-
-        using var font = new Font("Segoe UI", size * (kind == DialogKind.Error ? 0.42f : 0.55f), FontStyle.Bold, GraphicsUnit.Pixel);
-        using var markBrush = new SolidBrush(markColor);
-        using var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-        g.DrawString(mark, font, markBrush, box, fmt);
-        return bmp;
-    }
+        DialogKind.Warning => Icons.Render(Icons.Warning, size, Theme.Caution, filled: true),
+        DialogKind.Error => Icons.Render(Icons.ErrorCircle, size, Theme.Critical, filled: true),
+        DialogKind.Question => Icons.Render(Icons.Help, size, Theme.Accent, filled: true),
+        _ => Icons.Render(Icons.Info, size, Theme.Accent, filled: true),
+    };
 }

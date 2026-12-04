@@ -200,7 +200,7 @@ Print anyway?</value>
   <data name="AboutText" xml:space="preserve">
     <value>Label Printer {2}
 
-Prints labels on Phomemo M110 / M110S label printers over USB,
+Prints labels on Phomemo M110 / M110S label printers over USB or Bluetooth,
 also sold by Clas Ohlson as BT-M110.
 Not made by or affiliated with Phomemo or Clas Ohlson.
 
@@ -659,5 +659,32 @@ A printer that is not paired yet must be approved in Windows once.</value>
   </data>
   <data name="TextPlaceholder" xml:space="preserve">
     <value>Type the label text here …</value>
+  </data>
+  <data name="ZoomIn" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="ZoomOut" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
+  <data name="ZoomFit" xml:space="preserve">
+    <value>Fit</value>
+  </data>
+  <data name="ZoomActual" xml:space="preserve">
+    <value>Actual size</value>
+  </data>
+  <data name="ZoomInTip" xml:space="preserve">
+    <value>Zoom in (Ctrl++ or Ctrl+wheel)</value>
+  </data>
+  <data name="ZoomOutTip" xml:space="preserve">
+    <value>Zoom out (Ctrl+− or Ctrl+wheel)</value>
+  </data>
+  <data name="ZoomToggleTip" xml:space="preserve">
+    <value>Switch between fitting the window (Ctrl+0) and the label's actual size (Ctrl+1)</value>
+  </data>
+  <data name="BtPairedState" xml:space="preserve">
+    <value>Paired</value>
+  </data>
+  <data name="BtNotPairedState" xml:space="preserve">
+    <value>Not paired yet</value>
   </data>
 </root>
