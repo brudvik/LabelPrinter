@@ -35,18 +35,18 @@ public sealed partial class MainForm
         _layersPanel = new Panel
         {
             Dock = DockStyle.Bottom, Height = Px(DefaultLayersHeight), BackColor = Theme.Surface,
-            Padding = new Padding(Px(12), 0, 0, Px(12)),
+            Padding = new Padding(Px(Ribbon.SideGap), 0, 0, Px(12)),
         };
         // The rows scroll with a bar at the column's right edge, a small gap from the card, just where the
         // cards' own bar is above, so the two line up. Docked outermost first: bar, gap, card.
-        _layersBar = new VScrollBar { Dock = DockStyle.Right, Visible = false };
+        _layersBar = new ModernScrollBar { Dock = DockStyle.Right, Visible = false };
         _layersPanel.Controls.Add(_layersCard);
         _layersPanel.Controls.Add(new Panel { Dock = DockStyle.Right, Width = Px(4), BackColor = Theme.Surface });
         _layersPanel.Controls.Add(_layersBar);
         rows.Resize += (_, _) => LayoutLayerRows(rows);
         _layers.SizeChanged += (_, _) => LayoutLayerRows(rows);
         _layersBar.ValueChanged += (_, _) => _layers.Top = -_layersBar.Value;
-        _layers.MouseWheel += (_, e) => ScrollLayers(-e.Delta / 120 * 3 * _layers.RowHeightPx);
+        WheelScroll.Register(_layersPanel, delta => ScrollLayers(-delta / 120 * 3 * _layers.RowHeightPx));
         _layers.RowClicked += LayerRowClicked;
         _layers.EyeClicked += LayerEyeClicked;
         _layers.LockClicked += LayerLockClicked;
@@ -55,7 +55,7 @@ public sealed partial class MainForm
         return _layersPanel;
     }
 
-    private VScrollBar? _layersBar;
+    private ModernScrollBar? _layersBar;
 
     /// <summary>The rows as wide as their pane; the bar shown, and sized, only when they do not all fit.</summary>
     private void LayoutLayerRows(Panel rows)

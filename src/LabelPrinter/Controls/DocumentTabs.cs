@@ -64,7 +64,8 @@ public sealed class DocumentTabs : Control
     /// <summary>Each tab's box, and the + button's, left to right; tabs share the width when many.</summary>
     private (Rectangle[] Tabs, Rectangle Add) TabBoxes()
     {
-        int left = Px(8), top = Height - TabHeight, add = TabHeight;
+        // The first tab's curved foot stays clear of the canvas's rounded corner below (8 px, MainForm.CanvasCorner).
+        int left = Px(16), top = Height - TabHeight, add = TabHeight;
         int room = Math.Max(0, Width - left - add - Px(16));
         int each = _tabs.Count == 0 ? 0 : Math.Clamp(room / _tabs.Count, Px(90), Px(200));
         var boxes = new Rectangle[_tabs.Count];

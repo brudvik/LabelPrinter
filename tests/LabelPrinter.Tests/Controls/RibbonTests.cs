@@ -3,19 +3,8 @@ namespace LabelPrinter.Tests;
 /// <summary>The ribbon's groups: their commands keep their places when one is switched on or off.</summary>
 public class RibbonTests
 {
-    /// <summary>Runs <paramref name="test"/> on a thread of its own that windows can live on (STA).</summary>
-    private static void OnUiThread(Action test)
-    {
-        Exception? failed = null;
-        var thread = new Thread(() => { try { test(); } catch (Exception ex) { failed = ex; } });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        if (failed is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failed).Throw();
-    }
-
     [Fact]
-    public void Switching_a_command_on_moves_nothing_in_its_group() => OnUiThread(() =>
+    public void Switching_a_command_on_moves_nothing_in_its_group() => UiThread.Run(() =>
     {
         using var form = new Form { Width = 800, Height = 300 };
         var page = new RibbonPage(form.Font);

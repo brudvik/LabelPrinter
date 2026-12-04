@@ -143,15 +143,38 @@ public sealed partial class MainForm
         // plus room for three lines of text: when the panel is shorter than that (a small window, large text)
         // the panel scrolls rather than squeezing the text away. The column is sized here, not docked:
         // a docked child makes a scrolling panel's area grow with it.
-        // Its top is level with the tops of the label tabs over the preview.
-        var column = new Panel { BackColor = Theme.Surface, Padding = new Padding(Px(12), Px(DocumentTabs.TopGap), Px(4), Px(12)) };
+        // Its top is level with the tops of the label tabs, its left edge with the ribbon's (Ribbon.Gap).
+        var column = new Panel { BackColor = Theme.Surface, Padding = new Padding(Px(Ribbon.SideGap), Px(DocumentTabs.TopGap), Px(4), Px(12)) };
         // Docking order: the filling text card first, then the stack at the bottom.
         column.Controls.Add(textCard);
         column.Controls.Add(stack);
         // The cards scroll in the upper part of the column; the layers panel below is always in view,
         // with a bar between them to give either more room (see MainForm.Layers.cs).
-        var cardsPane = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Theme.Surface };
+        // It scrolls with the app's own bar (rounded, as the rest), so the column is moved here, not by AutoScroll.
+        var cardsPane = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Surface };
+        var cardsBar = new ModernScrollBar { Dock = DockStyle.Right, Visible = false };
         cardsPane.Controls.Add(column);
+        cardsPane.Controls.Add(cardsBar);
+        cardsBar.ValueChanged += (_, _) => column.Top = -cardsBar.Value;
+        // The wheel over the cards scrolls them, whichever control has focus.
+        WheelScroll.Register(cardsPane, cardsBar.Wheel);
+        _showInCards = c =>
+        {
+            var at = cardsPane.PointToClient(c.Parent!.PointToScreen(c.Location));
+            if (at.Y < 0) cardsBar.Value += at.Y - Px(8);
+            else if (at.Y + c.Height > cardsPane.ClientSize.Height)
+                cardsBar.Value += Math.Min(at.Y, at.Y + c.Height - cardsPane.ClientSize.Height + Px(8));
+        };
+        // A field reached with Tab below or above the part in view is scrolled to, as AutoScroll did.
+        void FollowFocus(Control parent)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                if (c.CanSelect || c is TextBoxBase) c.Enter += (_, _) => _showInCards(c);
+                FollowFocus(c);
+            }
+        }
+        FollowFocus(column);
         _split.Panel1.Controls.Add(cardsPane);
         _split.Panel1.Controls.Add(new Splitter { Dock = DockStyle.Bottom, Height = Px(6), BackColor = Theme.Surface, MinSize = Px(80) });
         _split.Panel1.Controls.Add(BuildLayersPanel());
@@ -163,10 +186,16 @@ public sealed partial class MainForm
             int textMin = Px(48) + 3 * _text.Font.Height + Px(24);
             int needed = column.Padding.Vertical + textMin + stack.Height;
             var panel = cardsPane;
-            int height = Math.Max(panel.ClientSize.Height, needed);
-            // The panel's width less a scroll bar when the column will be taller than the panel.
-            int width = panel.Width - (height > panel.Height ? SystemInformation.VerticalScrollBarWidth : 0);
-            column.Bounds = new Rectangle(panel.AutoScrollPosition.X, panel.AutoScrollPosition.Y, Math.Max(0, width), height);
+            int view = panel.ClientSize.Height;
+            int height = Math.Max(view, needed);
+            // The panel's width less the bar when the column is taller than the panel.
+            bool scroll = height > view && view > 0;
+            cardsBar.Visible = scroll;
+            cardsBar.Maximum = height - 1;
+            cardsBar.LargeChange = Math.Max(1, view);
+            cardsBar.SmallChange = Px(16);
+            int width = panel.ClientSize.Width - (scroll ? cardsBar.Width : 0);
+            column.Bounds = new Rectangle(0, -cardsBar.Value, Math.Max(0, width), height);
             sizing = false;
         }
         cardsPane.Resize += (_, _) => SizeColumn();
@@ -175,4 +204,7 @@ public sealed partial class MainForm
         BuildPreview();
         BuildDocumentTabs();
     }
+
+    /// <summary>Scrolls the card column so a control in it is in view (set when the column is built).</summary>
+    private Action<Control> _showInCards = _ => { };
 }

@@ -50,6 +50,7 @@ public sealed partial class MainForm
         };
 
         _preview.Paint += PaintPreview;
+        BuildCanvasCorner(); // painted after the preview
         _preview.Resize += (_, _) => _preview.Invalidate(); // the label is centred
 
         // Drop a .label file anywhere on the window to open it.

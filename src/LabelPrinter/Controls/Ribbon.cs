@@ -107,7 +107,10 @@ public sealed class Ribbon : Control
         if (name is null && _shown == index) Show(0);
     }
 
-    private int Gap => LogicalToDeviceUnits(8);
+    /// <summary>The room between the window's sides and the ribbon's panel, in logical pixels (the card column lines up with it).</summary>
+    public const int SideGap = 8;
+
+    private int Gap => LogicalToDeviceUnits(SideGap);
     private int Radius => LogicalToDeviceUnits(6);
 
     /// <summary>Where the rounded panel is: under the tabs, a little in from the window's sides.</summary>

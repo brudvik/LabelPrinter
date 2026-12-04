@@ -40,7 +40,7 @@ public sealed partial class MainForm
                     case "wait": await Task.Delay(int.Parse(arg)); break;
                     case "list": SetDataFile(arg); SetDataPicks(null, _data is { } d0 ? ListPicks.GuessCopiesColumn(d0.Columns) : null); break;
                     case "rows": _dataRowsBox.Text = arg; break;
-                    case "showcard": { Control card = arg == "picture" ? _pictureCard! : _dataCard!; for (Control? c = card.Parent; c is not null; c = c.Parent) if (c is ScrollableControl { AutoScroll: true } sc) { sc.ScrollControlIntoView(card); break; } break; } // showcard=list|picture
+                    case "showcard": { Control card = arg == "picture" ? _pictureCard! : _dataCard!; _showInCards(card); break; } // showcard=list|picture
                     case "picture": SetPicture(Convert.ToBase64String(ImageDithering.ForLabel(arg))); break;
                     case "text": _text.Text = arg.Replace("\\n", Environment.NewLine); break;
                     case "copies": _copies.Value = int.Parse(arg); break;
