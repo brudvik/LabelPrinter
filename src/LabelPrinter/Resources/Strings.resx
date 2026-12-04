@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -2159,5 +2159,8 @@ The job goes to the job list (Printer › Jobs). Exit code 0: taken; 2: the comm
   </data>
   <data name="TrayStillRunning" xml:space="preserve">
     <value>Still taking print jobs here. Click the icon to open the window, or right-click it to exit.</value>
+  </data>
+  <data name="AboutMadeBy" xml:space="preserve">
+    <value>Made by {0} ({1})</value>
   </data>
 </root>

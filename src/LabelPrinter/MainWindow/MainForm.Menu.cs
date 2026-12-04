@@ -116,7 +116,11 @@ public sealed partial class MainForm
     {
         string fw = _firmware ?? Strings.AboutFirmwareUnknown;
         string version = Application.ProductVersion.Split('+')[0]; // drop the source revision suffix
-        MessageDialog.Info(this, string.Format(Strings.AboutText, fw, @"%APPDATA%\LabelPrinter\settings.json", version),
-            Strings.MenuAbout.Replace("&", ""));
+        string text = string.Format(Strings.AboutText, fw, @"%APPDATA%\LabelPrinter\settings.json", version);
+        // The author goes right under the name and version, the first line of the text.
+        int firstLine = text.IndexOf('\n');
+        string author = string.Format(Strings.AboutMadeBy, AppAuthor.Name, AppAuthor.Contact);
+        text = firstLine < 0 ? text + "\n" + author : text[..(firstLine + 1)] + author + "\n" + text[(firstLine + 1)..];
+        MessageDialog.Info(this, text, Strings.MenuAbout.Replace("&", ""));
     }
 }
