@@ -42,8 +42,14 @@ public sealed partial class ListDialog
         grid.HandleCreated += (_, _) => WindowStyling.DarkScrollBars(grid);
         grid.CellPainting += PaintTick;
         grid.CellMouseClick += (_, e) => { if (e.RowIndex >= 0 && e.ColumnIndex is TickColumn or NumberColumn) Toggle(e.RowIndex); };
-        grid.ColumnHeaderMouseClick += (_, e) => { if (e.ColumnIndex >= FirstDataColumn && e.Button == MouseButtons.Left) SortBy(e.ColumnIndex); };
-        grid.ColumnHeaderMouseDoubleClick += (_, e) => { if (e.ColumnIndex >= FirstDataColumn) RenameColumn(e.ColumnIndex); };
+        // A left click on a column's name sorts by it; a right click opens its menu. (Renaming by a double click
+        // sorted the column too: a double click is two clicks first.)
+        grid.ColumnHeaderMouseClick += (_, e) =>
+        {
+            if (e.ColumnIndex < FirstDataColumn) return;
+            if (e.Button == MouseButtons.Left) SortBy(e.ColumnIndex);
+            else if (e.Button == MouseButtons.Right) ColumnMenu(e.ColumnIndex).Show(Cursor.Position);
+        };
         grid.SpacePressed += Toggle;
         grid.DeletePressed += DeleteRows;
         grid.MovePressed += MoveRow;

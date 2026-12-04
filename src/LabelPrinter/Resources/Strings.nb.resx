@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -1873,5 +1873,11 @@ lille Emma!</value>
   </data>
   <data name="ListNoneShort" xml:space="preserve">
     <value>Ingen</value>
+  </data>
+  <data name="ListSortUp" xml:space="preserve">
+    <value>Sorter A–Å, minste først</value>
+  </data>
+  <data name="ListSortDown" xml:space="preserve">
+    <value>Sorter Å–A, største først</value>
   </data>
 </root>

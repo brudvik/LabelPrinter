@@ -121,12 +121,14 @@ public sealed partial class ListDialog
     /// Sorts the rows by a column, as a person expects (numbers by size, dates by time, text alphabetically);
     /// clicked again, the other way. Ticks and changes go with their rows.
     /// </summary>
-    private void SortBy(int column)
+    private void SortBy(int column) => SortBy(column, down: column == _sortedColumn && !_sortedDown);
+
+    /// <summary>Sorts the rows by a column, up (A to Z, smallest first) or <paramref name="down"/>.</summary>
+    private void SortBy(int column, bool down)
     {
         _grid.EndEdit();
-        _sortedDown = column == _sortedColumn && !_sortedDown;
+        _sortedDown = down;
         _sortedColumn = column;
-        bool down = _sortedDown;
         var culture = CultureInfo.CurrentCulture;
         // A stable sort by the place each row has now, so rows with the same value keep their order.
         var rows = _grid.Rows.Cast<DataGridViewRow>().Select((r, i) => (Row: r, At: i)).ToList();
@@ -159,7 +161,10 @@ public sealed partial class ListDialog
         Reshaped();
     }
 
-    /// <summary>Renames the chosen column (or <paramref name="column"/>). A label using the old name as {name} must be changed too.</summary>
+    /// <summary>
+    /// Renames the chosen column (from the ribbon; its menu names the column). A label using the old name as
+    /// {name} must be changed too.
+    /// </summary>
     private void RenameColumn() { if (_grid.CurrentCell is { ColumnIndex: >= FirstDataColumn } cell) RenameColumn(cell.ColumnIndex); }
 
     private void RenameColumn(int column)
@@ -171,10 +176,12 @@ public sealed partial class ListDialog
     }
 
     /// <summary>Deletes the chosen column, after asking when it has anything in it.</summary>
-    private void DeleteColumn()
+    private void DeleteColumn() { if (_grid.CurrentCell is { ColumnIndex: >= FirstDataColumn } cell) DeleteColumn(cell.ColumnIndex); }
+
+    private void DeleteColumn(int index)
     {
-        if (_grid.CurrentCell is not { ColumnIndex: >= FirstDataColumn } cell || _grid.Columns.Count <= FirstDataColumn + 1) return;
-        var column = _grid.Columns[cell.ColumnIndex];
+        if (_grid.Columns.Count <= FirstDataColumn + 1) return; // a list keeps one column
+        var column = _grid.Columns[index];
         bool hasData = _grid.Rows.Cast<DataGridViewRow>().Any(r => (r.Cells[column.Index].Value as string)?.Length > 0);
         if (hasData && !MessageDialog.Confirm(this, string.Format(Strings.ListDeleteColumnText, column.HeaderText), Strings.ListTitle,
                 Strings.ListDeleteColumn, Strings.Cancel, DialogKind.Warning))
@@ -184,6 +191,25 @@ public sealed partial class ListDialog
         _grid.Columns.Remove(column);
         FillLast();
         Reshaped();
+    }
+
+    /// <summary>A column's menu (a right click on its name): sorting, renaming, adding and deleting.</summary>
+    private ContextMenuStrip ColumnMenu(int column)
+    {
+        var menu = new ContextMenuStrip { Font = Font, ImageScalingSize = new Size(IconPx, IconPx) };
+        ToolStripMenuItem Item(string text, IconGlyph glyph, Action click) =>
+            new(text, Icons.Render(glyph, IconPx, Theme.Text), (_, _) => click());
+        menu.Items.AddRange([
+            Item(Strings.ListSortUp, Icons.ArrowUp, () => SortBy(column, down: false)),
+            Item(Strings.ListSortDown, Icons.ArrowDown, () => SortBy(column, down: true)),
+            new ToolStripSeparator(),
+            Item(Strings.ListRenameColumn + "…", Icons.Rename, () => RenameColumn(column)),
+            Item(Strings.ListAddColumn + "…", Icons.ColumnAdd, AddColumn),
+            Item(Strings.ListDeleteColumn, Icons.ColumnDelete, () => DeleteColumn(column)),
+        ]);
+        menu.Items[^1].Enabled = _grid.Columns.Count > FirstDataColumn + 1;
+        menu.Closed += (_, _) => BeginInvoke(menu.Dispose); // after the clicked item has run
+        return menu;
     }
 
     /// <summary>Asks for a column name: not blank, and not one another column has. Null if cancelled.</summary>

@@ -51,6 +51,22 @@ public class ListDialogEditingTests
     });
 
     [Fact]
+    public void A_columns_menu_sorts_it_either_way_without_a_second_click_turning_it() => UiThread.Run(() =>
+    {
+        var (dialog, grid) = Shown("syltetøy.csv", Jam(), [0, 1, 2]);
+        using var _ = dialog;
+        int price = grid.Columns["Pris"]!.Index;
+        ContextMenuStrip Menu() => (ContextMenuStrip)typeof(ListDialog)
+            .GetMethod("ColumnMenu", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(dialog, [price])!;
+        using (var menu = Menu()) menu.Items[1].PerformClick(); // largest first
+        Assert.Equal(["Jordbær", "Blåbær", "Multe"], Products(grid));
+        using (var menu = Menu()) menu.Items[1].PerformClick(); // again: still largest first
+        Assert.Equal(["Jordbær", "Blåbær", "Multe"], Products(grid));
+        using (var menu = Menu()) menu.Items[0].PerformClick();
+        Assert.Equal(["Multe", "Blåbær", "Jordbær"], Products(grid));
+    });
+
+    [Fact]
     public void A_row_moves_up_and_down_and_is_deleted() => UiThread.Run(() =>
     {
         var (dialog, grid) = Shown("syltetøy.csv", Jam(), [0, 1, 2]);
