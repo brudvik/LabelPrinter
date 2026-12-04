@@ -23,19 +23,25 @@ public sealed partial class MainForm : Form
         public override string ToString() => Name;
     }
 
-    /// <summary>A toolbar button and a menu item that switch the same thing on and off.</summary>
+    /// <summary>
+    /// A toolbar button and a menu item that switch the same thing on and off. The button shows the icon's
+    /// outline when off and the filled icon in the accent colour when on, so the state reads at a glance.
+    /// </summary>
     private sealed class Toggle
     {
         private bool _syncing;
+        private readonly Image _off, _on;
         public ToolStripButton Button { get; }
         public ToolStripMenuItem MenuItem { get; }
         public event Action? Changed;
 
-        public Toggle(string text, Image image, Keys shortcut = Keys.None)
+        public Toggle(string text, Icons icons, IconGlyph glyph, Keys shortcut = Keys.None)
         {
+            _off = icons.Glyph(glyph);
+            _on = icons.Glyph(glyph, Theme.Accent, filled: true);
             string tip = shortcut == Keys.None ? text : $"{text} ({new KeysConverter().ConvertToString(shortcut)})";
-            Button = new ToolStripButton(text, image) { DisplayStyle = ToolStripItemDisplayStyle.Image, CheckOnClick = true, ToolTipText = tip };
-            MenuItem = new ToolStripMenuItem(text, image) { CheckOnClick = true, ShortcutKeys = shortcut };
+            Button = new ToolStripButton(text, _off) { DisplayStyle = ToolStripItemDisplayStyle.Image, CheckOnClick = true, ToolTipText = tip };
+            MenuItem = new ToolStripMenuItem(text, _off) { CheckOnClick = true, ShortcutKeys = shortcut };
             Button.CheckedChanged += (_, _) => Set(Button.Checked);
             MenuItem.CheckedChanged += (_, _) => Set(MenuItem.Checked);
         }
@@ -47,24 +53,31 @@ public sealed partial class MainForm : Form
             if (_syncing) return;
             _syncing = true;
             Button.Checked = value;
+            Button.Image = value ? _on : _off;
             MenuItem.Checked = value;
             _syncing = false;
             Changed?.Invoke();
         }
     }
 
-    /// <summary>Buttons and menu items where exactly one is chosen (e.g. left / centre / right).</summary>
+    /// <summary>
+    /// Buttons and menu items where exactly one is chosen (e.g. left / centre / right). The chosen button shows
+    /// its filled icon in the accent colour, like a toggle that is on.
+    /// </summary>
     private sealed class Choice
     {
         private readonly ToolStripButton[] _buttons;
         private readonly ToolStripMenuItem[] _items;
+        private readonly Image[] _off, _on;
         public int Selected { get; private set; }
         public event Action? Changed;
 
-        public Choice(string[] names, Image[] images)
+        public Choice(string[] names, Icons icons, IconGlyph[] glyphs)
         {
-            _buttons = names.Select((n, i) => new ToolStripButton(n, images[i]) { DisplayStyle = ToolStripItemDisplayStyle.Image, ToolTipText = n }).ToArray();
-            _items = names.Select((n, i) => new ToolStripMenuItem(n, images[i])).ToArray();
+            _off = glyphs.Select(g => (Image)icons.Glyph(g)).ToArray();
+            _on = glyphs.Select(g => (Image)icons.Glyph(g, Theme.Accent, filled: true)).ToArray();
+            _buttons = names.Select((n, i) => new ToolStripButton(n, _off[i]) { DisplayStyle = ToolStripItemDisplayStyle.Image, ToolTipText = n }).ToArray();
+            _items = names.Select((n, i) => new ToolStripMenuItem(n, _off[i])).ToArray();
             for (int i = 0; i < names.Length; i++)
             {
                 int index = i;
@@ -80,7 +93,10 @@ public sealed partial class MainForm : Form
         {
             Selected = Math.Clamp(index, 0, _buttons.Length - 1);
             for (int i = 0; i < _buttons.Length; i++)
+            {
                 _buttons[i].Checked = _items[i].Checked = i == Selected;
+                _buttons[i].Image = i == Selected ? _on[i] : _off[i];
+            }
             if (notify) Changed?.Invoke();
         }
     }
@@ -94,7 +110,7 @@ public sealed partial class MainForm : Form
     private readonly TextBox _text = new()
     {
         Multiline = true, AcceptsReturn = true, ScrollBars = ScrollBars.None, Dock = DockStyle.Fill,
-        BorderStyle = BorderStyle.None, Font = new Font("Segoe UI", 12f),
+        BorderStyle = BorderStyle.None, Font = Theme.UiFont(12f), // grows with Windows' text size like the rest
     };
     // The code section under the text: kind of code, what it holds, and what is wrong with it if anything.
     private readonly SearchDropDown _codeType = new() { Dock = DockStyle.Fill, Margin = new Padding(0, 2, 0, 4) };
@@ -135,6 +151,7 @@ public sealed partial class MainForm : Form
     /// <summary>Print darkness for direct USB; disabled while a Windows driver prints (it has its own).</summary>
     private readonly NumericUpDown _density = Num(DirectPrinter.MinDensity, DirectPrinter.MaxDensity, DirectPrinter.DefaultDensity, 0);
     private readonly List<ToolStripItem> _customSizeItems = [];
+    private ToolStripDropDownButton? _printerSettingsButton;   // offset, darkness and calibration
 
     // Toolbar: text
     private readonly ToolStripSearchDropDown _font = new(160, Strings.Font);
@@ -190,26 +207,29 @@ public sealed partial class MainForm : Form
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(1180, 720);
         MinimumSize = new Size(800, 500);
-        Font = new Font("Segoe UI", 9f);
+        // Windows 11's typeface, grown with Windows' "Text size" setting (Accessibility) so larger text
+        // reaches the whole window; sizes below that depend on text are measured from the font, not fixed.
+        Font = Theme.UiFont();
+        BackColor = Theme.Surface;
         if (Environment.ProcessPath is string exe) Icon = Icon.ExtractAssociatedIcon(exe);
 
         _iconPx = (int)Math.Round(16 * DeviceDpi / 96f);
         _icons = new Icons(_iconPx);
-        ToolStripManager.Renderer = new ToolStripProfessionalRenderer(new ProfessionalColorTable { UseSystemColors = true })
-        {
-            RoundedEdges = false,
-        };
+        ToolStripManager.Renderer = new ModernRenderer();
 
-        _autoFit = new Toggle(Strings.AutoFit, _icons.Glyph(Icons.FitToBox));
-        _bold = new Toggle(Strings.Bold, _icons.Glyph(Icons.Bold), Keys.Control | Keys.B);
-        _border = new Toggle(Strings.Border, _icons.Glyph(Icons.Square));
-        _rotate = new Toggle(Strings.Rotate, _icons.Glyph(Icons.Rotate));
-        _invert = new Toggle(Strings.Invert, _icons.Invert());
-        _showDots = new Toggle(Strings.ShowDots, _icons.Glyph(Icons.Grid));
-        _hAlign = new Choice([Strings.AlignLeft, Strings.AlignCenter, Strings.AlignRight],
-            [_icons.Glyph(Icons.AlignLeft), _icons.Glyph(Icons.AlignCenter), _icons.Glyph(Icons.AlignRight)]);
-        _vAlign = new Choice([Strings.AlignTop, Strings.AlignMiddle, Strings.AlignBottom],
-            [_icons.VerticalAlign(0), _icons.VerticalAlign(1), _icons.VerticalAlign(2)]);
+        _autoFit = new Toggle(Strings.AutoFit, _icons, Icons.FitToBox);
+        _bold = new Toggle(Strings.Bold, _icons, Icons.Bold, Keys.Control | Keys.B);
+        _border = new Toggle(Strings.Border, _icons, Icons.Square);
+        _rotate = new Toggle(Strings.Rotate, _icons, Icons.Rotate);
+        _invert = new Toggle(Strings.Invert, _icons, Icons.Invert);
+        _showDots = new Toggle(Strings.ShowDots, _icons, Icons.Grid);
+        _hAlign = new Choice([Strings.AlignLeft, Strings.AlignCenter, Strings.AlignRight], _icons,
+            [Icons.AlignLeft, Icons.AlignCenter, Icons.AlignRight]);
+        _vAlign = new Choice([Strings.AlignTop, Strings.AlignMiddle, Strings.AlignBottom], _icons,
+            [Icons.AlignTop, Icons.AlignMiddle, Icons.AlignBottom]);
+
+        foreach (var field in new[] { _printer, _size, _font })
+            field.Fit(Font, DeviceDpi / 96f, Theme.TextScale);
 
         var statusStrip = BuildStatusBar();
         var textBar = BuildTextToolbar();
@@ -242,7 +262,7 @@ public sealed partial class MainForm : Form
 
     private MenuStrip BuildMenu()
     {
-        var menu = new MenuStrip { ImageScalingSize = IconSize };
+        var menu = new MenuStrip { ImageScalingSize = IconSize, Font = Font, BackColor = Theme.Surface, Padding = new Padding(Px(4), Px(2), 0, Px(2)) };
 
         var file = new ToolStripMenuItem(Strings.MenuFile);
         file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuNewLabel, _icons.Glyph(Icons.NewDoc), (_, _) => NewLabel())
@@ -251,7 +271,7 @@ public sealed partial class MainForm : Form
             { ShortcutKeys = Keys.Control | Keys.O });
         file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuSave, _icons.Glyph(Icons.Save), (_, _) => Save())
             { ShortcutKeys = Keys.Control | Keys.S });
-        file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuSaveAs, null, (_, _) => SaveAs())
+        file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuSaveAs, _icons.Glyph(Icons.SaveAs), (_, _) => SaveAs())
             { ShortcutKeys = Keys.Control | Keys.Shift | Keys.S });
         _recentMenu.Text = Strings.MenuRecent;
         _recentMenu.Image = _icons.Glyph(Icons.History);
@@ -261,7 +281,7 @@ public sealed partial class MainForm : Form
         file.DropDownItems.Add(new ToolStripSeparator());
         var printItem = new ToolStripMenuItem(Strings.MenuPrint, _icons.Glyph(Icons.Print), async (_, _) => await PrintClicked())
             { ShortcutKeys = Keys.Control | Keys.P };
-        var calibrateItem = new ToolStripMenuItem(Strings.MenuPrintCalibration, _icons.Ruler(), async (_, _) => await CalibrateClicked());
+        var calibrateItem = new ToolStripMenuItem(Strings.MenuPrintCalibration, _icons.Glyph(Icons.Ruler), async (_, _) => await CalibrateClicked());
         var previewItem = new ToolStripMenuItem(Strings.MenuPreview, _icons.Glyph(Icons.Preview), async (_, _) => await PreviewClicked())
             { ShortcutKeys = Keys.Control | Keys.Shift | Keys.P };
         _printCommands.AddRange([printItem, previewItem, calibrateItem]);
@@ -317,7 +337,7 @@ public sealed partial class MainForm : Form
     /// <summary>View → Language: Windows' language, or a fixed one. Picking one reopens the window.</summary>
     private ToolStripMenuItem BuildLanguageMenu()
     {
-        var menu = new ToolStripMenuItem(Strings.MenuLanguage);
+        var menu = new ToolStripMenuItem(Strings.MenuLanguage, _icons.Glyph(Icons.Language));
         var choices = new List<(string? Code, string Name)> { (null, Strings.MenuLanguageSystem) };
         choices.AddRange(Localization.Languages.Select(l => ((string?)l.Code, l.NativeName)));
 
@@ -339,7 +359,7 @@ public sealed partial class MainForm : Form
     /// <summary>View → Appearance: as Windows, light or dark. Picking one reopens the window.</summary>
     private ToolStripMenuItem BuildThemeMenu()
     {
-        var menu = new ToolStripMenuItem(Strings.MenuTheme);
+        var menu = new ToolStripMenuItem(Strings.MenuTheme, _icons.Glyph(Icons.Invert));
         foreach (var (theme, name) in new (string?, string)[]
                  { (null, Strings.ThemeSystem), ("light", Strings.ThemeLight), ("dark", Strings.ThemeDark) })
         {
@@ -360,29 +380,24 @@ public sealed partial class MainForm : Form
     {
         var bar = NewToolbar();
 
-        var print = new ToolStripButton(Strings.Print, _icons.Glyph(Icons.Print))
+        // The main action, filled with the accent colour (see ModernRenderer.AccentTag).
+        var print = new ToolStripButton(Strings.Print, Icons.Render(Icons.Print, _iconPx, Theme.OnAccent))
         {
-            DisplayStyle = ToolStripItemDisplayStyle.ImageAndText, Font = new Font(Font, FontStyle.Bold),
-            ToolTipText = Strings.PrintTip,
+            DisplayStyle = ToolStripItemDisplayStyle.ImageAndText, Font = Theme.HeadingFont(9f),
+            ToolTipText = Strings.PrintTip, Tag = ModernRenderer.AccentTag,
+            Padding = new Padding(Px(8), Px(3), Px(10), Px(3)), Margin = new Padding(Px(4), 1, Px(4), 1),
         };
         print.Click += async (_, _) => await PrintClicked();
         _printButton = print;
 
         var copies = Host(_copies, 50, Strings.CopiesTip);
         var counterStart = Host(_counterStart, 64, Strings.CounterStartTip);
-        var offset = Host(_offsetX, 56, Strings.OffsetTip);
-        var density = Host(_density, 46, Strings.DensityTip);
-        var calibrate = new ToolStripButton(Strings.CalTitle, _icons.Ruler())
-        {
-            DisplayStyle = ToolStripItemDisplayStyle.Image, ToolTipText = Strings.CalibrationTip,
-        };
-        calibrate.Click += async (_, _) => await CalibrateClicked();
         var preview = new ToolStripButton(Strings.PreviewTip, _icons.Glyph(Icons.Preview))
         {
             DisplayStyle = ToolStripItemDisplayStyle.Image, ToolTipText = Strings.PreviewTip,
         };
         preview.Click += async (_, _) => await PreviewClicked();
-        _printCommands.AddRange([print, preview, calibrate]);
+        _printCommands.AddRange([print, preview]);
 
         _customSizeItems.AddRange([
             new ToolStripLabel(Strings.WidthShort), Host(_widthMm, 56, Strings.WidthTip),
@@ -390,7 +405,7 @@ public sealed partial class MainForm : Form
             new ToolStripLabel("mm"),
         ]);
 
-        ToolStripButton IconButton(char glyph, string tip, Action click)
+        ToolStripButton IconButton(IconGlyph glyph, string tip, Action click)
         {
             var b = new ToolStripButton(tip, _icons.Glyph(glyph)) { DisplayStyle = ToolStripItemDisplayStyle.Image, ToolTipText = tip };
             b.Click += (_, _) => click();
@@ -417,6 +432,7 @@ public sealed partial class MainForm : Form
         };
         bluetooth.Click += (_, _) => ConnectBluetooth();
         bar.Items.Add(bluetooth);
+        bar.Items.Add(BuildPrinterSettingsButton());
         bar.Items.Add(new ToolStripSeparator());
         bar.Items.Add(new ToolStripLabel(Strings.Format));
         bar.Items.Add(_size);
@@ -426,14 +442,54 @@ public sealed partial class MainForm : Form
         bar.Items.Add(copies);
         bar.Items.Add(new ToolStripLabel(Strings.CounterStart));
         bar.Items.Add(counterStart);
-        bar.Items.Add(new ToolStripSeparator());
-        bar.Items.Add(new ToolStripLabel(Strings.Offset));
-        bar.Items.Add(offset);
-        bar.Items.Add(calibrate);
-        bar.Items.Add(new ToolStripSeparator());
-        bar.Items.Add(new ToolStripLabel(Strings.Density) { ToolTipText = Strings.DensityTip });
-        bar.Items.Add(density);
-        return bar;
+        return CenterItems(bar);
+    }
+
+    /// <summary>
+    /// The gear button by the printer list: the settings that are set once per printer and roll (offset,
+    /// darkness) and the calibration label, in a drop-down panel instead of taking toolbar room all the time.
+    /// </summary>
+    private ToolStripDropDownButton BuildPrinterSettingsButton()
+    {
+        var button = new ToolStripDropDownButton(Strings.PrinterSettings, _icons.Glyph(Icons.Settings))
+        {
+            DisplayStyle = ToolStripItemDisplayStyle.Image, ToolTipText = Strings.PrinterSettings,
+        };
+        _printerSettingsButton = button;
+        var menu = new ToolStripDropDownMenu { ShowImageMargin = true, ImageScalingSize = IconSize, Font = Font };
+
+        // Offset and darkness as label / field rows; the panel follows the font, so large text fits.
+        var grid = new TableLayoutPanel
+        {
+            AutoSize = true, ColumnCount = 2, BackColor = Theme.Flyout,
+            Padding = new Padding(Px(2), Px(10), Px(12), Px(6)), Margin = Padding.Empty, // left: in line with the menu text below
+        };
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        void Row(string label, string hint, NumericUpDown field)
+        {
+            var name = new Label { Text = label, AutoSize = true, Anchor = AnchorStyles.Left, ForeColor = Theme.Text, Margin = new Padding(0, Px(4), Px(16), Px(4)) };
+            field.Width = Tx(64);
+            field.Margin = new Padding(0, Px(4), 0, Px(4));
+            var tips = new ToolTip();
+            tips.SetToolTip(name, hint);
+            tips.SetToolTip(field, hint);
+            grid.Controls.Add(name);
+            grid.Controls.Add(field);
+        }
+        Row(Strings.OffsetMm, Strings.OffsetTip, _offsetX);
+        Row(Strings.Density, Strings.DensityTip, _density);
+        menu.Items.Add(new ToolStripControlHost(grid) { AutoSize = true, Margin = Padding.Empty, Padding = Padding.Empty });
+        menu.Items.Add(new ToolStripSeparator());
+
+        var calibrate = new ToolStripMenuItem(Strings.MenuPrintCalibration, _icons.Glyph(Icons.Ruler), async (_, _) => await CalibrateClicked())
+        {
+            ToolTipText = Strings.CalibrationTip,
+        };
+        _printCommands.Add(calibrate);
+        menu.Items.Add(calibrate);
+        button.DropDown = menu;
+        return button;
     }
 
     /// <summary>
@@ -442,12 +498,11 @@ public sealed partial class MainForm : Form
     /// </summary>
     private ToolStripDropDownButton BuildVariablesButton()
     {
-        var button = new ToolStripDropDownButton("{ }")
+        var button = new ToolStripDropDownButton(Strings.Variables, _icons.Glyph(Icons.Braces))
         {
-            DisplayStyle = ToolStripItemDisplayStyle.Text, ToolTipText = Strings.VariablesTip,
-            Font = new Font(Font, FontStyle.Bold),
+            DisplayStyle = ToolStripItemDisplayStyle.Image, ToolTipText = Strings.VariablesTip,
         };
-        button.DropDown.Font = Font; // the menu in regular type; only the button's "{ }" is bold
+        button.DropDown.Font = Font;
         const string date = LabelVariables.Date, time = LabelVariables.Time, counter = LabelVariables.Counter;
 
         foreach (var (name, token) in new[]
@@ -522,12 +577,12 @@ public sealed partial class MainForm : Form
         bar.Items.Add(_invert.Button);
         bar.Items.Add(new ToolStripSeparator());
         bar.Items.Add(_showDots.Button);
-        return bar;
+        return CenterItems(bar);
     }
 
     private StatusStrip BuildStatusBar()
     {
-        var strip = new StatusStrip { ImageScalingSize = IconSize, SizingGrip = true };
+        var strip = new StatusStrip { ImageScalingSize = IconSize, SizingGrip = false, Font = Font, BackColor = Theme.Surface };
         _stateLabel.Image = _icons.Dot(SystemColors.GrayText);
         // Separators rather than label borders: those are drawn glaring white in dark mode.
         strip.Items.AddRange([_stateLabel, new ToolStripSeparator(), _firmwareLabel, new ToolStripSeparator(),
@@ -701,9 +756,9 @@ public sealed partial class MainForm : Form
         _dataInfo.ForeColor = SystemColors.GrayText;
         section.Controls.Add(_dataInfo);
 
-        Button Arrow(char glyph, string tip, int step)
+        Button Arrow(IconGlyph glyph, string tip, int step)
         {
-            var b = new Button { Image = _icons.Glyph(glyph), Size = new Size(30, 26), Margin = Padding.Empty };
+            var b = new Button { Image = _icons.Glyph(glyph), Size = new Size(Px(30), Math.Max(Px(26), Font.Height + Px(8))), Margin = Padding.Empty };
             new ToolTip().SetToolTip(b, tip);
             b.Click += (_, _) => ShowDataRow(_dataRow + step);
             return b;
@@ -834,18 +889,46 @@ public sealed partial class MainForm : Form
         _split.Panel2.Controls.Add(_preview);
     }
 
+    /// <summary>
+    /// A toolbar. Flow layout: when the window is too narrow (or the text large) the items wrap to a second row
+    /// instead of hiding in an overflow menu, so every field stays in sight.
+    /// </summary>
     private ToolStrip NewToolbar() => new()
     {
-        ImageScalingSize = IconSize, GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(6, 2, 6, 2),
-        Stretch = true, CanOverflow = true,
+        LayoutStyle = ToolStripLayoutStyle.Flow,
+        ImageScalingSize = IconSize, GripStyle = ToolStripGripStyle.Hidden, Padding = new Padding(Px(8), Px(3), Px(8), Px(3)),
+        Stretch = true, Font = Font, BackColor = Theme.Surface,
     };
 
     private Size IconSize => new(_iconPx, _iconPx);
 
-    private static ToolStripControlHost Host(Control control, int width, string tip)
+    /// <summary>
+    /// Centres every item of a toolbar vertically on its row. Flow layout puts items at the top of the row, so
+    /// a label or icon button next to a taller field would sit too high; a margin above and below evens it out.
+    /// </summary>
+    private ToolStrip CenterItems(ToolStrip bar)
     {
-        control.Width = width;
-        return new ToolStripControlHost(control) { AutoSize = false, Width = width, ToolTipText = tip, Margin = new Padding(2, 1, 2, 1) };
+        int row = bar.Items.Cast<ToolStripItem>().Max(i => i.GetPreferredSize(Size.Empty).Height);
+        foreach (ToolStripItem item in bar.Items)
+        {
+            int free = Math.Max(0, row - item.GetPreferredSize(Size.Empty).Height);
+            item.Margin = new Padding(item.Margin.Left, free / 2, item.Margin.Right, free - free / 2);
+        }
+        return bar;
+    }
+
+    /// <summary>A length at 100 % display scaling in pixels at the window's scaling.</summary>
+    private int Px(int logical) => (int)Math.Round(logical * DeviceDpi / 96f);
+
+    /// <summary>A width that holds text (a number field, a list), grown with Windows' text size setting too.</summary>
+    private int Tx(int logical) => (int)Math.Round(logical * DeviceDpi / 96f * Theme.TextScale);
+
+    /// <summary>A field on a toolbar, <paramref name="width"/> wide at 100 % (grown with scaling and text size).</summary>
+    private ToolStripControlHost Host(Control control, int width, string tip)
+    {
+        control.Font = Font;
+        control.Width = Tx(width);
+        return new ToolStripControlHost(control) { AutoSize = false, Width = Tx(width), Height = control.PreferredSize.Height, ToolTipText = tip, Margin = new Padding(Px(2), 1, Px(2), 1) };
     }
 
     private static NumericUpDown Num(decimal min, decimal max, decimal value, int decimals) => new()
@@ -958,7 +1041,8 @@ public sealed partial class MainForm : Form
             Bounds = b;
         }
         if (s.WindowMaximized) WindowState = FormWindowState.Maximized;
-        _split.SplitterDistance = Math.Clamp(s.SplitterDistance, 180, 600);
+        // At least wide enough for the column's buttons and texts at the current text size.
+        _split.SplitterDistance = Math.Clamp(Math.Max(s.SplitterDistance, Tx(240)), Px(180), Math.Max(Px(600), Tx(600)));
 
         // The label from last time, still tied to its file if it had one.
         // An untouched sample text is replaced by the sample in the current language.

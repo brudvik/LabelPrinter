@@ -1,132 +1,190 @@
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
+using System.Runtime.InteropServices;
 
 namespace LabelPrinter;
 
+/// <summary>An icon in the Fluent UI System Icons fonts: its code point in the regular and in the filled font.</summary>
+public readonly record struct IconGlyph(int Regular, int Filled);
+
 /// <summary>
-/// Toolbar and menu icons, drawn at run time so they stay sharp at any display scaling:
-/// most come from Windows' own icon font (Segoe Fluent Icons on Windows 11, Segoe MDL2 Assets on 10),
-/// a few that the font lacks are drawn by hand.
+/// Toolbar, menu and status icons, drawn at run time from Microsoft's Fluent UI System Icons
+/// (MIT licence, https://github.com/microsoft/fluentui-system-icons) so they stay sharp at any display scaling.
+/// <para>
+/// The two fonts in Resources/Fonts hold only the icons listed here (made with fontTools' pyftsubset from the
+/// published fonts), about 15 kB each instead of 3 MB. Being part of the app, the icons look the same on
+/// Windows 10 and 11. They are single-colour shapes, painted in the theme's text colour (or another colour
+/// given), so they suit light and dark mode alike. Each icon has a regular (outline) and a filled form; the
+/// filled one marks a toggle that is on.
+/// </para>
+/// <para>To add an icon: add its name to tools/subset-icons.py, run it (it rebuilds both fonts) and paste
+/// the line it prints below.</para>
 /// </summary>
 public sealed class Icons
 {
-    // Code points in Segoe Fluent Icons / Segoe MDL2 Assets.
-    public const char Print = '\uE749';
-    public const char Bold = '\uE8DD';
-    public const char FontGlyph = '\uE8D2';
-    public const char FitToBox = '\uE740';
-    public const char Rotate = '\uE7AD';
-    public const char Square = '\uE739';
-    public const char AlignLeft = '\uE8E4';
-    public const char AlignCenter = '\uE8E3';
-    public const char AlignRight = '\uE8E2';
-    public const char Grid = '\uE80A';
-    public const char Refresh = '\uE72C';
-    public const char Info = '\uE946';
-    public const char Exit = '\uE7E8';
-    public const char Open = '\uE8E5';
-    public const char Save = '\uE74E';
-    public const char History = '\uE81C';
-    public const char NewDoc = '\uE8A5';
+    public static readonly IconGlyph Print = new(0xF62A, 0xF634); // print
+    public static readonly IconGlyph Preview = new(0xE5F2, 0xE5FF); // eye
+    public static readonly IconGlyph NewDoc = new(0xE4DB, 0xE4E7); // document_add
+    public static readonly IconGlyph Open = new(0xF42E, 0xF432); // folder_open
+    public static readonly IconGlyph Save = new(0xF67F, 0xF689); // save
+    public static readonly IconGlyph SaveAs = new(0xEA48, 0xEA50); // save_edit
+    public static readonly IconGlyph Undo = new(0xF199, 0xF199); // arrow_undo
+    public static readonly IconGlyph Redo = new(0xF16E, 0xF16E); // arrow_redo
+    public static readonly IconGlyph Bluetooth = new(0xF1DE, 0xF1DE); // bluetooth
+    public static readonly IconGlyph Usb = new(0xF83F, 0xF857); // usb_stick
+    public static readonly IconGlyph Ruler = new(0xF67C, 0xF686); // ruler
+    public static readonly IconGlyph Bold = new(0xF7A4, 0xF7BC); // text_bold
+    public static readonly IconGlyph FontGlyph = new(0xF7E4, 0xF7FC); // text_font
+    public static readonly IconGlyph FitToBox = new(0xE139, 0xE13D); // auto_fit_width
+    public static readonly IconGlyph AlignLeft = new(0xF79F, 0xF7B7); // text_align_left
+    public static readonly IconGlyph AlignCenter = new(0xF799, 0xF7B1); // text_align_center
+    public static readonly IconGlyph AlignRight = new(0xF7A1, 0xF7B9); // text_align_right
+    public static readonly IconGlyph AlignTop = new(0xE04A, 0xE04A); // align_top
+    public static readonly IconGlyph AlignMiddle = new(0xE02B, 0xE02B); // align_center_vertical
+    public static readonly IconGlyph AlignBottom = new(0xE01F, 0xE01F); // align_bottom
+    public static readonly IconGlyph Square = new(0xE19C, 0xE1B0); // border_all
+    public static readonly IconGlyph Rotate = new(0xF185, 0xF185); // arrow_rotate_clockwise
+    public static readonly IconGlyph Invert = new(0xE452, 0xE45E); // dark_theme
+    public static readonly IconGlyph Grid = new(0xE6C4, 0xE6D1); // grid_dots
+    public static readonly IconGlyph Refresh = new(0xF190, 0xF190); // arrow_sync
+    public static readonly IconGlyph Info = new(0xF4A3, 0xF4AA); // info
+    public static readonly IconGlyph Exit = new(0xE0C4, 0xE0C4); // arrow_exit
+    public static readonly IconGlyph History = new(0xF47E, 0xF485); // history
+    public static readonly IconGlyph ChevronLeft = new(0xF2AA, 0xF2AA); // chevron_left
+    public static readonly IconGlyph ChevronRight = new(0xF2B0, 0xF2B0); // chevron_right
+    public static readonly IconGlyph ChevronDown = new(0xF2A3, 0xF2A3); // chevron_down
+    public static readonly IconGlyph ChevronUp = new(0xF2B6, 0xF2B6); // chevron_up
+    public static readonly IconGlyph Clear = new(0xF369, 0xF369); // dismiss
+    public static readonly IconGlyph Braces = new(0xE1D5, 0xE1E9); // braces
+    public static readonly IconGlyph Settings = new(0xF6A9, 0xF6B2); // settings
+    public static readonly IconGlyph Options = new(0xF587, 0xF591); // options
+    public static readonly IconGlyph TextSection = new(0xED63, 0xED63); // text_t
+    public static readonly IconGlyph QrCode = new(0xE9EC, 0xE9F4); // qr_code
+    public static readonly IconGlyph Image = new(0xF488, 0xF48F); // image
+    public static readonly IconGlyph ImageAdd = new(0xE71A, 0xE727); // image_add
+    public static readonly IconGlyph Table = new(0xF75D, 0xF775); // table
+    public static readonly IconGlyph DocumentTable = new(0xE54B, 0xE557); // document_table
+    public static readonly IconGlyph Delete = new(0xF34C, 0xF34C); // delete
+    public static readonly IconGlyph ZoomIn = new(0xF8C4, 0xF8DC); // zoom_in
+    public static readonly IconGlyph ZoomOut = new(0xF8C6, 0xF8DE); // zoom_out
+    public static readonly IconGlyph ZoomFit = new(0xEE8C, 0xEE8C); // zoom_fit
+    public static readonly IconGlyph Language = new(0xF4F3, 0xF4FD); // local_language
+    public static readonly IconGlyph Copy = new(0xF32B, 0xF32B); // copy
+    public static readonly IconGlyph Number = new(0xF57D, 0xF587); // number_symbol
+    public static readonly IconGlyph Checkmark = new(0xF298, 0xF298); // checkmark_circle
+    public static readonly IconGlyph Warning = new(0xF869, 0xF881); // warning
+    public static readonly IconGlyph ErrorCircle = new(0xF3F1, 0xF3F0); // error_circle
+    public static readonly IconGlyph Power = new(0xF60E, 0xF618); // power
+    public static readonly IconGlyph Battery0 = new(0xF1BB, 0xF1BB); // battery_0
+    public static readonly IconGlyph Battery2 = new(0xF1BF, 0xF1BF); // battery_2
+    public static readonly IconGlyph Battery4 = new(0xF1C3, 0xF1C3); // battery_4
+    public static readonly IconGlyph Battery6 = new(0xF1C7, 0xF1C7); // battery_6
+    public static readonly IconGlyph Battery8 = new(0xF1CB, 0xF1CB); // battery_8
+    public static readonly IconGlyph Battery10 = new(0xE143, 0xE14E); // battery_10
+    public static readonly IconGlyph BatteryCharge = new(0xF1CF, 0xF1CF); // battery_charge
+    public static readonly IconGlyph Plug = new(0xE999, 0xE9AB); // plug_connected
+    public static readonly IconGlyph PlugDisconnected = new(0xF609, 0xF613); // plug_disconnected
+    public static readonly IconGlyph Calendar = new(0xE24E, 0xE262); // calendar_ltr
+    public static readonly IconGlyph Clock = new(0xF2DD, 0xF2DD); // clock
+    public static readonly IconGlyph Barcode = new(0xF1BA, 0xF1BA); // barcode_scanner
+    public static readonly IconGlyph Help = new(0xF63D, 0xF647); // question_circle
+    public static readonly IconGlyph Document = new(0xF378, 0xF378); // document
+    public static readonly IconGlyph TextNumber = new(0xF7F9, 0xF812); // text_number_list_ltr
+    public static readonly IconGlyph Color = new(0xF2F5, 0xF2F5); // color
+    public static readonly IconGlyph Sparkle = new(0xEB33, 0xEB3C); // sparkle
+    public static readonly IconGlyph Tag = new(0xF77C, 0xF794); // tag
+    public static readonly IconGlyph Search = new(0xF68F, 0xF699); // search
 
-    // Written as numbers rather than escapes; same font as above.
-    public const char ChevronLeft = (char)0xE76B;
-    public const char ChevronRight = (char)0xE76C;
-    public const char Clear = (char)0xE711;
-    public const char Bluetooth = (char)0xE702;
-    public const char Undo = (char)0xE7A7;
-    public const char Redo = (char)0xE7A6;
-    public const char Preview = (char)0xE890; // "View": an eye
+    // ---------- the fonts ----------
+
+    private static readonly PrivateFontCollection Fonts = LoadFonts();
+    private static readonly FontFamily RegularFamily = Fonts.Families.First(f => f.Name.EndsWith("Regular"));
+    private static readonly FontFamily FilledFamily = Fonts.Families.First(f => f.Name.EndsWith("Filled"));
+
+    /// <summary>
+    /// Loads the two embedded fonts. GDI+ reads a memory font from the given memory for as long as it is used,
+    /// so the memory is allocated once and never freed (the fonts live as long as the app).
+    /// </summary>
+    private static PrivateFontCollection LoadFonts()
+    {
+        var fonts = new PrivateFontCollection();
+        foreach (string name in new[] { "FluentIcons-Regular.ttf", "FluentIcons-Filled.ttf" })
+        {
+            using var stream = typeof(Icons).Assembly.GetManifestResourceStream("LabelPrinter.Fonts." + name)
+                ?? throw new InvalidOperationException("Missing embedded font " + name);
+            byte[] data = new byte[stream.Length];
+            stream.ReadExactly(data);
+            IntPtr memory = Marshal.AllocCoTaskMem(data.Length);
+            Marshal.Copy(data, 0, memory, data.Length);
+            fonts.AddMemoryFont(memory, data.Length);
+        }
+        return fonts;
+    }
+
+    // ---------- drawing ----------
 
     private readonly int _size;
-    private readonly string _family;
-    private readonly Color _ink = SystemColors.ControlText;
+    private readonly Color _ink;
 
     /// <param name="size">Icon size in pixels (16 at 100 % scaling).</param>
-    public Icons(int size)
+    /// <param name="ink">Default colour; the theme's text colour if not given.</param>
+    public Icons(int size, Color? ink = null)
     {
         _size = size;
-        using var fonts = new InstalledFontCollection();
-        _family = fonts.Families.Any(f => f.Name == "Segoe Fluent Icons") ? "Segoe Fluent Icons" : "Segoe MDL2 Assets";
+        _ink = ink ?? Theme.Text;
     }
 
-    public Bitmap Glyph(char glyph, Color? color = null)
+    /// <summary>The size icons are drawn at, in pixels.</summary>
+    public int Size => _size;
+
+    /// <summary>An icon as a bitmap, in the default colour or <paramref name="color"/>; filled if asked.</summary>
+    public Bitmap Glyph(IconGlyph glyph, Color? color = null, bool filled = false) =>
+        Render(glyph, _size, color ?? _ink, filled);
+
+    /// <summary>
+    /// Draws an icon into a square bitmap. The fonts put each icon in the em square, standing on the baseline;
+    /// GDI+ puts the top of the line (the font's ascent above the em square) at the origin. So the icon is
+    /// drawn as a path with the em size equal to the bitmap and moved up by the gap between ascent and em,
+    /// which places the icon's 20 × 20 design grid exactly on the bitmap.
+    /// </summary>
+    public static Bitmap Render(IconGlyph glyph, int size, Color color, bool filled = false)
     {
-        var bmp = new Bitmap(_size, _size);
+        var family = filled ? FilledFamily : RegularFamily;
+        int code = filled ? glyph.Filled : glyph.Regular;
+        var bmp = new Bitmap(size, size);
         using var g = Graphics.FromImage(bmp);
-        g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-        using var font = new Font(_family, _size * 0.75f, GraphicsUnit.Pixel);
-        using var brush = new SolidBrush(color ?? _ink);
-        using var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-        g.DrawString(glyph.ToString(), font, brush, new RectangleF(0, 0, _size, _size), fmt);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+        using var path = new GraphicsPath();
+        float em = family.GetEmHeight(FontStyle.Regular);
+        float lift = (family.GetCellAscent(FontStyle.Regular) - em) / em * size;
+        path.AddString(char.ConvertFromUtf32(code), family, (int)FontStyle.Regular, size, new PointF(0, -lift),
+            StringFormat.GenericTypographic);
+        using var brush = new SolidBrush(color);
+        g.FillPath(brush, path);
         return bmp;
-    }
-
-    /// <summary>A box with a bar at the top (0), middle (1) or bottom (2): vertical alignment.</summary>
-    public Bitmap VerticalAlign(int where)
-    {
-        return Draw(g =>
-        {
-            float s = _size, m = s * 0.12f, line = Math.Max(1f, s / 16f);
-            using var pen = new Pen(_ink, line);
-            g.DrawRectangle(pen, m, m, s - 2 * m - line, s - 2 * m - line);
-            float barH = s * 0.16f, barW = s * 0.5f;
-            float y = where switch { 0 => m + s * 0.12f, 1 => (s - barH) / 2f, _ => s - m - s * 0.12f - barH - line };
-            using var brush = new SolidBrush(_ink);
-            g.FillRectangle(brush, (s - barW) / 2f, y, barW, barH);
-        });
-    }
-
-    /// <summary>A circle, half filled: white on black.</summary>
-    public Bitmap Invert()
-    {
-        return Draw(g =>
-        {
-            float s = _size, m = s * 0.14f, line = Math.Max(1f, s / 16f);
-            var r = new RectangleF(m, m, s - 2 * m, s - 2 * m);
-            using var brush = new SolidBrush(_ink);
-            g.FillPie(brush, r.X, r.Y, r.Width, r.Height, 90, 180);
-            using var pen = new Pen(_ink, line);
-            g.DrawEllipse(pen, r);
-        });
-    }
-
-    /// <summary>A ruler with tick marks: calibration.</summary>
-    public Bitmap Ruler()
-    {
-        return Draw(g =>
-        {
-            float s = _size, line = Math.Max(1f, s / 16f);
-            var body = new RectangleF(s * 0.06f, s * 0.3f, s * 0.88f - line, s * 0.4f);
-            using var pen = new Pen(_ink, line);
-            g.DrawRectangle(pen, body.X, body.Y, body.Width, body.Height);
-            for (int i = 1; i <= 5; i++)
-            {
-                float x = body.X + body.Width * i / 6f;
-                float len = i % 2 == 1 ? body.Height * 0.5f : body.Height * 0.3f;
-                g.DrawLine(pen, x, body.Y, x, body.Y + len);
-            }
-        });
     }
 
     /// <summary>A small filled circle in the given colour, for the printer status.</summary>
     public Bitmap Dot(Color color)
     {
-        return Draw(g =>
-        {
-            float s = _size, d = s * 0.55f;
-            using var brush = new SolidBrush(color);
-            g.FillEllipse(brush, (s - d) / 2f, (s - d) / 2f, d, d);
-        });
-    }
-
-    private Bitmap Draw(Action<Graphics> paint)
-    {
         var bmp = new Bitmap(_size, _size);
         using var g = Graphics.FromImage(bmp);
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-        paint(g);
+        float d = _size * 0.55f;
+        using var brush = new SolidBrush(color);
+        g.FillEllipse(brush, (_size - d) / 2f, (_size - d) / 2f, d, d);
         return bmp;
     }
+
+    /// <summary>The battery icon nearest a charge level in percent (0–100).</summary>
+    public static IconGlyph Battery(int percent) => Math.Clamp(percent, 0, 100) switch
+    {
+        >= 95 => Battery10,
+        >= 70 => Battery8,
+        >= 50 => Battery6,
+        >= 30 => Battery4,
+        >= 10 => Battery2,
+        _ => Battery0,
+    };
 }

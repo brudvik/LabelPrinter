@@ -10,7 +10,7 @@ namespace LabelPrinter;
 /// <c>LABELPRINTER_SNAPSHOT_STEPS</c> is a comma-separated list of what to draw, in order:
 /// <c>main</c> (the window), <c>preview</c> (print preview), <c>bluetooth</c> (the connect dialog),
 /// <c>about</c>, <c>list=path</c> (open a CSV list first), <c>picture=path</c>, <c>text=...</c> (\n for new lines),
-/// <c>copies=n</c>, <c>wait=ms</c>. The app then closes without saving its settings.
+/// <c>copies=n</c>, <c>wait=ms</c>, <c>settings</c> (the printer settings panel), <c>menu=n</c> (the n-th menu). The app then closes without saving its settings.
 /// </para>
 /// </summary>
 public sealed partial class MainForm
@@ -29,7 +29,7 @@ public sealed partial class MainForm
             {
                 string[] parts = step.Split('=', 2);
                 string arg = parts.Length > 1 ? parts[1] : "";
-                string file = Path.Combine(dir, $"{prefix}-{parts[0]}.png");
+                string file = Path.Combine(dir, parts[0] == "menu" ? $"{prefix}-menu{arg}.png" : $"{prefix}-{parts[0]}.png");
                 switch (parts[0])
                 {
                     case "main": Save(this, file); break;
@@ -41,6 +41,8 @@ public sealed partial class MainForm
                     case "preview": await CaptureDialog(file, () => { using var d = new PrintPreviewDialog(BuildRun()); d.ShowDialog(this); }); break;
                     case "bluetooth": await CaptureDialog(file, () => { using var d = new BluetoothDialog(); d.ShowDialog(this); }, 6000); break;
                     case "about": await CaptureDialog(file, ShowAbout); break;
+                    case "settings": await CaptureDropDown(_printerSettingsButton!, file); break;
+                    case "menu": await CaptureDropDown((ToolStripDropDownItem)MainMenuStrip!.Items[int.Parse(arg)], file); break;
                     default: OnSnapshotStep(parts[0], arg, file); break;
                 }
                 await Task.Delay(300);
@@ -71,6 +73,15 @@ public sealed partial class MainForm
         open();
         timer.Dispose();
         await Task.Yield();
+    }
+
+    /// <summary>Opens a menu or drop-down panel, draws it to a file and closes it.</summary>
+    private static async Task CaptureDropDown(ToolStripDropDownItem item, string file)
+    {
+        item.ShowDropDown();
+        await Task.Delay(600);
+        Save(item.DropDown, file);
+        item.HideDropDown();
     }
 
     /// <summary>Draws a window (its client area, as the user sees it inside the frame) to a PNG file.</summary>

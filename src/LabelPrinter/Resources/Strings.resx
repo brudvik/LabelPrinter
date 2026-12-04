@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -638,5 +638,11 @@ A printer that is not paired yet must be approved in Windows once.</value>
   </data>
   <data name="PreviewTip" xml:space="preserve">
     <value>Print preview: every label that will print (Ctrl+Shift+P)</value>
+  </data>
+  <data name="PrinterSettings" xml:space="preserve">
+    <value>Printer settings</value>
+  </data>
+  <data name="OffsetMm" xml:space="preserve">
+    <value>Offset (mm)</value>
   </data>
 </root>

@@ -42,6 +42,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Icons: Fluent UI System Icons (MIT), cut down to the icons the app uses (see tools/subset-icons.py). -->
+    <EmbeddedResource Include="Resources\Fonts\*.ttf" LogicalName="LabelPrinter.Fonts.%(Filename)%(Extension)" />
+    <None Include="Resources\Fonts\LICENSE-FluentSystemIcons.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="ZXing.Net" Version="0.16.11" />
   </ItemGroup>
 

@@ -87,21 +87,42 @@ public sealed class SearchDropDown : Control
 
     protected override void OnPaint(PaintEventArgs e)
     {
+        // Windows 11 style: a rounded field, a shade lighter under the mouse, and an accent line along the
+        // bottom while it has focus or its list is open.
         var g = e.Graphics;
         var r = ClientRectangle;
-        bool active = Enabled && (Focused || _hover || DroppedDown);
-        Color fore = Enabled ? SystemColors.WindowText : SystemColors.GrayText;
+        using (var parentBack = new SolidBrush(Parent?.BackColor ?? Theme.Surface))
+            g.FillRectangle(parentBack, r); // the corners outside the rounding
+        bool focused = Enabled && (Focused || DroppedDown);
+        Color fore = Enabled ? Theme.Text : Theme.TextDisabled;
+        float radius = LogicalToDeviceUnits(4);
+        var box = new RectangleF(0, 0, r.Width, r.Height);
 
-        using (var back = new SolidBrush(Enabled ? SystemColors.Window : SystemColors.Control))
-            g.FillRectangle(back, r);
-        using (var border = new Pen(active ? SystemColors.Highlight : SystemColors.ControlDark))
-            g.DrawRectangle(border, 0, 0, r.Width - 1, r.Height - 1);
+        Theme.FillRounded(g, Enabled && _hover && !focused ? Blend(Theme.Input, Theme.Text, 0.04f) : Theme.Input, box, radius);
+        Theme.DrawRounded(g, Theme.Border, box, radius);
+        if (focused)
+        {
+            // The accent line, inside the rounding.
+            int line = Math.Max(2, LogicalToDeviceUnits(2));
+            var clip = g.Clip;
+            using var path = Theme.RoundedRect(box, radius);
+            g.SetClip(path);
+            using var accent = new SolidBrush(Theme.Accent);
+            g.FillRectangle(accent, 0, r.Height - line, r.Width, line);
+            g.Clip = clip;
+        }
 
-        int arrow = LogicalToDeviceUnits(20);
-        var textArea = new Rectangle(LogicalToDeviceUnits(5), 0, r.Width - arrow - LogicalToDeviceUnits(5), r.Height);
+        int arrow = LogicalToDeviceUnits(24);
+        var textArea = new Rectangle(LogicalToDeviceUnits(8), 0, r.Width - arrow - LogicalToDeviceUnits(8), r.Height);
         TextRenderer.DrawText(g, SelectedItem is { } item ? ItemText(item) : "", Font, textArea, fore, TextFlags);
-        DrawChevron(g, new Rectangle(r.Width - arrow, 0, arrow, r.Height), fore);
+        DrawChevron(g, new Rectangle(r.Width - arrow, 0, arrow, r.Height), Enabled ? Theme.TextSecondary : Theme.TextDisabled);
     }
+
+    private static Color Blend(Color a, Color b, float amount) => Color.FromArgb(
+        (int)(a.R + (b.R - a.R) * amount), (int)(a.G + (b.G - a.G) * amount), (int)(a.B + (b.B - a.B) * amount));
+
+    /// <summary>The height that fits the font with room around it (at least the usual 28 px at 100 %).</summary>
+    public int FittingHeight => Math.Max(LogicalToDeviceUnits(28), Font.Height + LogicalToDeviceUnits(10));
 
     private const TextFormatFlags TextFlags = TextFormatFlags.VerticalCenter | TextFormatFlags.Left
         | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
@@ -190,15 +211,15 @@ public sealed class SearchDropDown : Control
         if (Items.Count == 0 || DroppedDown || !Enabled) return;
 
         bool withSearch = Items.Count >= SearchFrom;
-        int rowHeight = LogicalToDeviceUnits(SampleFont is null ? 24 : 28);
+        int rowHeight = Math.Max(LogicalToDeviceUnits(SampleFont is null ? 28 : 32), Font.Height + LogicalToDeviceUnits(10));
         int width = Math.Max(Width, LogicalToDeviceUnits(DropDownWidth));
         int pad = LogicalToDeviceUnits(6);
 
-        var panel = new Panel { BackColor = SystemColors.Window, Padding = new Padding(1) };
+        var panel = new Panel { BackColor = Theme.Flyout, Padding = new Padding(LogicalToDeviceUnits(4)) };
         var list = new ListBox
         {
             DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = rowHeight, BorderStyle = BorderStyle.None,
-            IntegralHeight = false, Dock = DockStyle.Fill, Font = Font, BackColor = SystemColors.Window,
+            IntegralHeight = false, Dock = DockStyle.Fill, Font = Font, BackColor = Theme.Flyout,
         };
         panel.Controls.Add(list);
 
@@ -207,7 +228,7 @@ public sealed class SearchDropDown : Control
         if (withSearch)
         {
             box = new TextBox { Dock = DockStyle.Fill, Font = Font, PlaceholderText = Strings.SearchPlaceholder };
-            var holder = new Panel { Dock = DockStyle.Top, Padding = new Padding(pad), BackColor = SystemColors.Window };
+            var holder = new Panel { Dock = DockStyle.Top, Padding = new Padding(pad), BackColor = Theme.Flyout };
             searchHeight = box.PreferredHeight + 2 * pad;
             holder.Height = searchHeight;
             holder.Controls.Add(box);
@@ -269,22 +290,32 @@ public sealed class SearchDropDown : Control
             var g = e.Graphics;
             object entry = list.Items[e.Index];
             bool selected = (e.State & DrawItemState.Selected) != 0 && entry is int;
-            using (var back = new SolidBrush(selected ? SystemColors.Highlight : SystemColors.Window))
+            // Windows 11 list style: a rounded highlight under the pointer, and a short accent bar at the left
+            // of the current choice.
+            using (var back = new SolidBrush(Theme.Flyout))
                 g.FillRectangle(back, e.Bounds);
-            var area = Rectangle.Inflate(e.Bounds, -pad, 0);
+            var row = RectangleF.Inflate(e.Bounds, 0, -LogicalToDeviceUnits(2));
+            float radius = LogicalToDeviceUnits(4);
+            if (selected) Theme.FillRounded(g, Theme.Hover, row, radius);
+            if (entry is int current && current == _selected)
+            {
+                float barH = row.Height * 0.45f, barW = Math.Max(3, LogicalToDeviceUnits(3));
+                Theme.FillRounded(g, Theme.Accent, new RectangleF(row.X, row.Y + (row.Height - barH) / 2, barW, barH), barW / 2);
+            }
+            var area = Rectangle.Inflate(e.Bounds, -pad - LogicalToDeviceUnits(4), 0);
             if (entry is not int index)
             {
-                TextRenderer.DrawText(g, Strings.SearchNoMatch, Font, area, SystemColors.GrayText, TextFlags);
+                TextRenderer.DrawText(g, Strings.SearchNoMatch, Font, area, Theme.TextSecondary, TextFlags);
                 return;
             }
-            Color fore = selected ? SystemColors.HighlightText : SystemColors.WindowText;
+            Color fore = Theme.Text;
             object item = Items[index];
             var nameArea = SampleFont is null ? area : area with { Width = area.Width * 55 / 100 };
             TextRenderer.DrawText(g, ItemText(item), index == _selected ? boldFont : Font, nameArea, fore, TextFlags);
             if (SampleOf(item) is Font sample)
             {
                 var sampleArea = area with { X = nameArea.Right, Width = area.Right - nameArea.Right };
-                TextRenderer.DrawText(g, SampleText, sample, sampleArea, selected ? fore : SystemColors.GrayText,
+                TextRenderer.DrawText(g, SampleText, sample, sampleArea, Theme.TextSecondary,
                     TextFlags & ~TextFormatFlags.Left | TextFormatFlags.Right);
             }
         };
@@ -372,11 +403,25 @@ public sealed class ToolStripSearchDropDown : ToolStripControlHost
 {
     private static readonly ToolTip Tips = new();
 
+    private readonly int _logicalWidth;
+
+    /// <param name="width">Width at 100 % scaling; <see cref="Fit"/> scales it for the window.</param>
     public ToolStripSearchDropDown(int width, string toolTip) : base(new SearchDropDown())
     {
+        _logicalWidth = width;
         AutoSize = false;
-        Size = new Size(width, 23);
+        Size = new Size(width, 28);
         Tips.SetToolTip(Control, toolTip);
+    }
+
+    /// <summary>
+    /// Sizes the field for the window's font and scaling: the width grows with display scaling and
+    /// <paramref name="textScale"/> (Windows' text size), the height fits the font.
+    /// </summary>
+    public void Fit(Font font, float dpiScale, float textScale)
+    {
+        Control.Font = font;
+        Size = new Size((int)Math.Round(_logicalWidth * dpiScale * textScale), DropDown.FittingHeight);
     }
 
     public SearchDropDown DropDown => (SearchDropDown)Control;
