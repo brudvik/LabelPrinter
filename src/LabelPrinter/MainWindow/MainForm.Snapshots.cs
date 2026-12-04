@@ -80,6 +80,11 @@ public sealed partial class MainForm
                     case "insert": SnapshotInsert(arg); break; // insert=text|code|line|frame|ellipse|motif:<key>
                     case "delete": DeleteSelected(); break;
                     case "dup": DuplicateSelected(); break;
+                    case "all": SelectAll(); break;
+                    case "add": ToggleInSelection(CurrentDocument(), int.Parse(arg)); break; // add=<index>: as a Ctrl-click
+                    case "group": GroupSelected(); break;
+                    case "ungroup": UngroupSelected(); break;
+                    case "fold": _foldedGroups.Add(int.Parse(arg)); UpdateLayers(); break;
                     case "state": // shows a made-up printer state, to see every colour without the printer in that state
                         _statusTimer.Stop();
                         ShowState(arg switch
@@ -219,9 +224,12 @@ public sealed partial class MainForm
         float dx = float.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture);
         float dy = float.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture);
         var doc = CurrentDocument();
-        var e = doc.Elements[IndexOf(doc, _selection)];
-        var from = grip == Grip.Body ? ElementFrame.Centre(e.Bounds) : ElementFrame.HandleAt(e.Bounds, (float)e.Rotation, grip);
-        _drag = new CanvasDrag(grip, _selection!.Value, from, Point.Empty, e) { Started = true };
+        var chosen = SelectedIndices(doc);
+        var box = chosen.Count == 1 ? doc.Elements[chosen[0]].Bounds : SelectionBox.Around(chosen.Select(i => doc.Elements[i]));
+        float rotation = chosen.Count == 1 ? (float)doc.Elements[chosen[0]].Rotation : 0;
+        var from = grip == Grip.Body ? ElementFrame.Centre(box) : ElementFrame.HandleAt(box, rotation, grip);
+        _drag = NewDrag(doc, grip, from, Point.Empty);
+        _drag.Started = true;
         TakeOverLayout();
         DragTo(new PointF(from.X + dx, from.Y + dy), Keys.None);
         _preview.Invalidate();

@@ -1301,4 +1301,16 @@ little Emma!</value>
   <data name="OrderToBack" xml:space="preserve">
     <value>Send to back</value>
   </data>
+  <data name="MenuGroup" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="MenuUngroup" xml:space="preserve">
+    <value>Ungroup</value>
+  </data>
+  <data name="MenuSelectAll" xml:space="preserve">
+    <value>Select all on the label</value>
+  </data>
+  <data name="GroupName" xml:space="preserve">
+    <value>Group ({0})</value>
+  </data>
 </root>

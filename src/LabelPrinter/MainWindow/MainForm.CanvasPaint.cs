@@ -49,7 +49,7 @@ public sealed partial class MainForm
         if (_snapGrid.Checked) PaintGrid(g, label, k, Px(1));
 
         var doc = CurrentDocument();
-        int chosen = IndexOf(doc, _selection);
+        var chosen = SelectedIndices(doc);
 
         // An element with nothing in it yet (an empty text or code) draws nothing: a faint outline shows
         // where it is, so it can be found and clicked.
@@ -58,24 +58,47 @@ public sealed partial class MainForm
                 if (e is TextElement { Text: var t } && string.IsNullOrWhiteSpace(t) || e is CodeElement { Data: var d } && string.IsNullOrWhiteSpace(d))
                     g.DrawPolygon(faint, ElementFrame.Corners(e.Bounds, (float)e.Rotation).Select(Screen).ToArray());
 
-        if (chosen >= 0)
+        if (chosen.Count > 0)
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            var e = doc.Elements[chosen];
-            var corners = ElementFrame.Corners(e.Bounds, (float)e.Rotation).Select(Screen).ToArray();
+            // One element: its own outline and handles. Several: a thin outline round each, and the handles
+            // on the box around them all, which sizes them together.
+            RectangleF box;
+            float rotation = 0;
+            if (chosen.Count == 1)
+            {
+                box = doc.Elements[chosen[0]].Bounds;
+                rotation = (float)doc.Elements[chosen[0]].Rotation;
+            }
+            else
+            {
+                box = SelectionBox.Around(chosen.Select(i => doc.Elements[i]));
+                using var thin = new Pen(SelectionColor.WithAlpha(150), Math.Max(1, Px(1)));
+                foreach (int i in chosen)
+                    g.DrawPolygon(thin, ElementFrame.Corners(doc.Elements[i].Bounds, (float)doc.Elements[i].Rotation).Select(Screen).ToArray());
+            }
             using var outline = new Pen(SelectionColor, Math.Max(1f, Px(1) * 1.5f));
-            if (!_preview.Focused) outline.DashStyle = DashStyle.Dash; // chosen, but the keys go elsewhere
-            g.DrawPolygon(outline, corners);
+            if (!_preview.Focused || chosen.Count > 1) outline.DashStyle = DashStyle.Dash; // keys elsewhere, or the box round several
+            g.DrawPolygon(outline, ElementFrame.Corners(box, rotation).Select(Screen).ToArray());
             int size = Px(8);
             using var fill = new SolidBrush(Color.White);
             using var border = new Pen(SelectionColor, Math.Max(1f, Px(1) * 1.5f));
             foreach (var h in ElementFrame.Handles)
             {
-                var at = Screen(ElementFrame.HandleAt(e.Bounds, (float)e.Rotation, h));
+                var at = Screen(ElementFrame.HandleAt(box, rotation, h));
                 var square = new RectangleF(at.X - size / 2f, at.Y - size / 2f, size, size);
                 g.FillRectangle(fill, square);
                 g.DrawRectangle(border, square.X, square.Y, square.Width, square.Height);
             }
+        }
+
+        if (_bandStart is { } bandStart)
+        {
+            var band = SelectionBox.Between(Screen(bandStart), Screen(_bandEnd));
+            using var bandFill = new SolidBrush(SelectionColor.WithAlpha(30));
+            using var bandPen = new Pen(SelectionColor, Math.Max(1, Px(1))) { DashStyle = DashStyle.Dash };
+            g.FillRectangle(bandFill, band);
+            g.DrawRectangle(bandPen, band.X, band.Y, band.Width, band.Height);
         }
 
         if (_guides.Length > 0)

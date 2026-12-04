@@ -2,15 +2,19 @@ namespace LabelPrinter;
 
 /// <summary>
 /// The layers list: one row per thing on the label, the topmost first, each with its kind's icon, a name
-/// and an eye that shows or hides it. A click on a row chooses it; dragging a row up or down moves it in
-/// front of or behind the others (a line shows where it will go). Rows are drawn in the app's style.
+/// and an eye that shows or hides it; a group's row has an arrow that folds it open or shut, its members
+/// indented under it. A click on a row chooses it; dragging a row up or down moves it in front of or behind
+/// the others (a line shows where it will go). Rows are drawn in the app's style.
 /// </summary>
 public sealed class LayerList : Control
 {
-    /// <summary>One row as shown: <paramref name="Hidden"/> greys it and crosses out the eye.</summary>
-    public sealed record Row(Image Icon, string Name, bool Hidden, bool Selected);
+    /// <summary>
+    /// One row as shown: <paramref name="Hidden"/> greys it and crosses out the eye; <paramref name="Indent"/>
+    /// steps it in (a group's member); <paramref name="Expanded"/> is set only on a group's own row (open or shut).
+    /// </summary>
+    public sealed record Row(Image Icon, string Name, bool Hidden, bool Selected, int Indent = 0, bool? Expanded = null);
 
-    private readonly Image _eye, _eyeOff;
+    private readonly Image _eye, _eyeOff, _open, _shut;
     private IReadOnlyList<Row> _rows = [];
     private int _hover = -1, _pressed = -1, _dropAt = -1;
     private Point _pressPoint;
@@ -22,13 +26,18 @@ public sealed class LayerList : Control
     /// <summary>A row's eye was clicked.</summary>
     public event Action<int>? EyeClicked;
 
-    /// <summary>A row was dragged from one place to another (both 0 = top; the second is where it ends up).</summary>
+    /// <summary>A group row's arrow was clicked (fold it open or shut).</summary>
+    public event Action<int>? ChevronClicked;
+
+    /// <summary>A row was dragged: from its place (0 = top) into the gap above a row (the row count: the bottom).</summary>
     public event Action<int, int>? RowMoved;
 
-    public LayerList(Image eye, Image eyeOff)
+    public LayerList(Image eye, Image eyeOff, Image open, Image shut)
     {
         _eye = eye;
         _eyeOff = eyeOff;
+        _open = open;
+        _shut = shut;
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint
             | ControlStyles.ResizeRedraw, true);
         BackColor = Theme.Card;
@@ -61,6 +70,12 @@ public sealed class LayerList : Control
 
     private Rectangle EyeArea(int row) => new(Width - RowHeight, row * RowHeight, RowHeight, RowHeight);
 
+    private int IndentStep => LogicalToDeviceUnits(18);
+
+    /// <summary>Where a group row's arrow is (before its icon); empty for other rows.</summary>
+    private Rectangle ChevronArea(int row) => _rows[row].Expanded is null ? Rectangle.Empty
+        : new(LogicalToDeviceUnits(2), row * RowHeight, IndentStep, RowHeight);
+
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
@@ -68,6 +83,7 @@ public sealed class LayerList : Control
         int row = RowAt(e.Location);
         if (row < 0) return;
         if (EyeArea(row).Contains(e.Location)) { EyeClicked?.Invoke(row); return; }
+        if (ChevronArea(row).Contains(e.Location)) { ChevronClicked?.Invoke(row); return; }
         _pressed = row;
         _pressPoint = e.Location;
         RowClicked?.Invoke(row);
@@ -88,17 +104,15 @@ public sealed class LayerList : Control
         }
         int hover = RowAt(e.Location);
         if (hover != _hover) { _hover = hover; Invalidate(); }
-        Cursor = hover >= 0 && EyeArea(hover).Contains(e.Location) ? Cursors.Hand : Cursors.Default;
+        Cursor = hover >= 0 && (EyeArea(hover).Contains(e.Location) || ChevronArea(hover).Contains(e.Location)) ? Cursors.Hand : Cursors.Default;
     }
 
     protected override void OnMouseUp(MouseEventArgs e)
     {
         base.OnMouseUp(e);
-        if (_dragging && _pressed >= 0 && _dropAt >= 0)
-        {
-            int to = _dropAt > _pressed ? _dropAt - 1 : _dropAt; // the gap below a row it leaves counts one less
-            if (to != _pressed) RowMoved?.Invoke(_pressed, to);
-        }
+        // Dropped in the gap just above or below itself, a row stays where it was.
+        if (_dragging && _pressed >= 0 && _dropAt >= 0 && _dropAt != _pressed && _dropAt != _pressed + 1)
+            RowMoved?.Invoke(_pressed, _dropAt);
         _pressed = _dropAt = -1;
         _dragging = false;
         Cursor = Cursors.Default;
@@ -127,8 +141,17 @@ public sealed class LayerList : Control
                 using var fill = new SolidBrush(row.Selected ? Theme.Checked : Theme.Hover);
                 g.FillRectangle(fill, area);
             }
-            g.DrawImage(row.Icon, pad, area.Y + (h - row.Icon.Height) / 2, row.Icon.Width, row.Icon.Height);
-            int x = pad * 2 + row.Icon.Width;
+            // A group's row starts with its arrow; members are stepped in under it.
+            int left = pad + row.Indent * IndentStep;
+            if (row.Expanded is bool open)
+            {
+                var arrow = open ? _open : _shut;
+                var c = ChevronArea(i);
+                g.DrawImage(arrow, c.X + (c.Width - arrow.Width) / 2, c.Y + (h - arrow.Height) / 2, arrow.Width, arrow.Height);
+                left = c.Right + pad / 2;
+            }
+            g.DrawImage(row.Icon, left, area.Y + (h - row.Icon.Height) / 2, row.Icon.Width, row.Icon.Height);
+            int x = left + pad + row.Icon.Width;
             var text = new Rectangle(x, area.Y, Math.Max(0, Width - x - h), h);
             TextRenderer.DrawText(g, row.Name, Font, text, row.Hidden ? Theme.TextSecondary : Theme.Text, flags);
             var eye = row.Hidden ? _eyeOff : _eye;

@@ -1302,4 +1302,16 @@ lille Emma!</value>
   <data name="OrderToBack" xml:space="preserve">
     <value>Legg nederst</value>
   </data>
+  <data name="MenuGroup" xml:space="preserve">
+    <value>Grupper</value>
+  </data>
+  <data name="MenuUngroup" xml:space="preserve">
+    <value>Del opp gruppe</value>
+  </data>
+  <data name="MenuSelectAll" xml:space="preserve">
+    <value>Merk alt på etiketten</value>
+  </data>
+  <data name="GroupName" xml:space="preserve">
+    <value>Gruppe ({0})</value>
+  </data>
 </root>

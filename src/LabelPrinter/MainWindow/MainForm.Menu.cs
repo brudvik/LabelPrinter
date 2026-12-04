@@ -48,7 +48,10 @@ public sealed partial class MainForm
             { ShortcutKeys = Keys.Control | Keys.Y };
         var redoAlt = new ToolStripMenuItem(Strings.MenuRedo, null, (_, _) => RedoClicked())
             { ShortcutKeys = Keys.Control | Keys.Shift | Keys.Z, Visible = false };
-        edit.DropDownItems.AddRange([undo, redo, redoAlt, new ToolStripSeparator(), .. ElementEditItems()]);
+        // Ctrl+A only on the label (the label handles it): in the text box it still selects the text.
+        var selectAll = new ToolStripMenuItem(Strings.MenuSelectAll, null, (_, _) => { SelectAll(); _preview.Focus(); })
+            { ShortcutKeyDisplayString = "Ctrl+A" };
+        edit.DropDownItems.AddRange([undo, redo, redoAlt, new ToolStripSeparator(), .. ElementEditItems(), selectAll]);
 
         var insert = new ToolStripMenuItem(Strings.MenuInsert);
         insert.DropDownItems.AddRange(InsertItems());
@@ -66,7 +69,8 @@ public sealed partial class MainForm
         format.DropDownItems.Add(_rotate.MenuItem);
         format.DropDownItems.Add(_invert.MenuItem);
         format.DropDownItems.Add(new ToolStripSeparator());
-        format.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuOrder, _icons.Glyph(Icons.Layers), OrderItems(shortcuts: true)));
+        format.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuOrder, _icons.Glyph(Icons.ToFront), OrderItems(shortcuts: true)));
+        format.DropDownItems.AddRange(GroupItems(shortcuts: true));
         format.DropDownItems.Add(AutoArrangeMenuItem());
 
         var view = new ToolStripMenuItem(Strings.MenuView);

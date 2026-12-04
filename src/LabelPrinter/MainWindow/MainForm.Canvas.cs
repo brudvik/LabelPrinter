@@ -1,23 +1,23 @@
 namespace LabelPrinter;
 
 /// <summary>
-/// Working on the label in the preview: clicking an element chooses it (with handles), dragging moves it,
-/// dragging a handle sizes it, the arrow keys nudge it, and edges and middles line up with guides (Alt
-/// drags freely; an optional grid). The first move hands the layout over from the app to the user: from
-/// then on every element keeps the place it was given, until Format › Arrange automatically.
+/// Working on the label in the preview: clicking an element chooses it (a group whole), Shift/Ctrl-click
+/// adds or removes, dragging on empty label draws a selection rectangle; dragging moves what is chosen,
+/// dragging a handle sizes it (several at once in step), the arrow keys nudge it, and edges and middles
+/// line up with guides (Alt drags freely; an optional grid). A double click chooses one member of a group.
+/// The first move hands the layout over from the app to the user, until Format › Arrange automatically.
 /// </summary>
 public sealed partial class MainForm
 {
     /// <summary>
-    /// The chosen element, by kind and place among its kind ("the second text"): stays right when the cards
-    /// add or remove a code or picture, which moves the others in the list.
+    /// A drag under way: the grip, where it began, the dragged elements as they were (by place in the list,
+    /// which a drag does not change), and the box around them then. <see cref="Reselect"/>: a click on one
+    /// of several chosen elements that does not move chooses that one (its group) alone.
     /// </summary>
-    private (Type Kind, int Nth)? _selection;
-
-    /// <summary>A drag under way: what is dragged, from where, and the element as it was when it began.</summary>
-    private sealed record CanvasDrag(Grip Grip, (Type Kind, int Nth) Target, PointF StartMm, Point StartScreen, LabelElement Start)
+    private sealed record CanvasDrag(Grip Grip, PointF StartMm, Point StartScreen, List<(int Index, LabelElement Start)> Items, RectangleF StartBox)
     {
         public bool Started { get; set; }
+        public int Reselect { get; init; } = -1;
     }
 
     private CanvasDrag? _drag;
@@ -28,9 +28,10 @@ public sealed partial class MainForm
 
     private void WireCanvas()
     {
-        _preview.MouseDown += (_, e) => { if (e.Button == MouseButtons.Left) CanvasDown(e.Location); };
+        _preview.MouseDown += (_, e) => { if (e.Button == MouseButtons.Left) CanvasDown(e.Location, ModifierKeys); };
         _preview.MouseMove += (_, e) => CanvasMove(e.Location);
-        _preview.MouseUp += (_, _) => EndDrag();
+        _preview.MouseUp += (_, e) => { if (e.Button == MouseButtons.Left) EndDrag(); };
+        _preview.MouseDoubleClick += (_, e) => { if (e.Button == MouseButtons.Left) CanvasDoubleClick(e.Location); };
         _preview.KeyDown += CanvasKey;
         _preview.LostFocus += (_, _) => _preview.Invalidate();
         _snapGrid.Changed += () => _preview.Invalidate();
@@ -58,35 +59,79 @@ public sealed partial class MainForm
         return -1;
     }
 
-    /// <summary>A click: a handle of the chosen element, else the topmost element under the pointer, else nothing.</summary>
-    private void CanvasDown(Point at)
+    /// <summary>
+    /// The handle of what is chosen under <paramref name="p"/>: one element's own handles, or those of the box
+    /// around several. None when the pointer is not on a handle.
+    /// </summary>
+    private static Grip GripAt(LabelDocument doc, List<int> chosen, PointF p, float reach, out float rotation)
+    {
+        rotation = 0;
+        if (chosen.Count == 1)
+        {
+            var e = doc.Elements[chosen[0]];
+            rotation = (float)e.Rotation;
+            return ElementFrame.HitTest(e.Bounds, rotation, p, reach) is var g and not Grip.Body ? g : Grip.None;
+        }
+        if (chosen.Count == 0) return Grip.None;
+        var box = SelectionBox.Around(chosen.Select(i => doc.Elements[i]));
+        return ElementFrame.HitTest(box, 0, p, reach) is var b and not Grip.Body ? b : Grip.None;
+    }
+
+    private CanvasDrag NewDrag(LabelDocument doc, Grip grip, PointF p, Point at, int reselect = -1)
+    {
+        var items = SelectedIndices(doc).Select(i => (i, doc.Elements[i])).ToList();
+        return new CanvasDrag(grip, p, at, items, SelectionBox.Around(items.Select(x => x.Item2))) { Reselect = reselect };
+    }
+
+    private void CanvasDown(Point at, Keys modifiers)
     {
         var doc = CurrentDocument();
         var p = ToMm(at);
         float reach = HandleReach / PixelsPerMm;
-        int chosen = IndexOf(doc, _selection);
-        if (chosen >= 0)
+        var chosen = SelectedIndices(doc);
+        var grip = GripAt(doc, chosen, p, reach, out _);
+        if (grip != Grip.None)
         {
-            var e = doc.Elements[chosen];
-            var hit = ElementFrame.HitTest(e.Bounds, (float)e.Rotation, p, reach);
-            if (hit is not (Grip.None or Grip.Body))
-            {
-                _drag = new CanvasDrag(hit, _selection!.Value, p, at, e);
-                return;
-            }
+            _drag = NewDrag(doc, grip, p, at);
+            return;
         }
+        bool adds = (modifiers & (Keys.Shift | Keys.Control)) != 0;
         int touched = ElementHit.Topmost(doc.Elements, p, reach);
         if (touched >= 0)
         {
-            SelectElement(KeyOf(doc, touched));
-            _drag = new CanvasDrag(Grip.Body, _selection!.Value, p, at, doc.Elements[touched]);
+            int reselect = -1;
+            if (adds)
+            {
+                ToggleInSelection(doc, touched);
+                if (!SelectedIndices(CurrentDocument()).Contains(touched)) return; // just taken out of the choice
+            }
+            else if (!chosen.Contains(touched)) SelectWithGroup(doc, touched);
+            else reselect = touched;
+            _drag = NewDrag(CurrentDocument(), Grip.Body, p, at, reselect);
             return;
         }
-        SelectElement(null);
+        if (!adds) SelectElement(null);
+        _bandStart = _bandEnd = p;
+        _bandAdds = adds;
+    }
+
+    /// <summary>A double click chooses the one element under the pointer, even inside a group.</summary>
+    private void CanvasDoubleClick(Point at)
+    {
+        _drag = null; // the second click's drag must not choose the whole group again when it ends
+        var doc = CurrentDocument();
+        int touched = ElementHit.Topmost(doc.Elements, ToMm(at), HandleReach / PixelsPerMm);
+        if (touched >= 0) SelectElement(KeyOf(doc, touched));
     }
 
     private void CanvasMove(Point at)
     {
+        if (_bandStart is not null)
+        {
+            _bandEnd = ToMm(at);
+            _preview.Invalidate();
+            return;
+        }
         if (_drag is not { } drag)
         {
             _preview.Cursor = CursorAt(at);
@@ -113,61 +158,82 @@ public sealed partial class MainForm
         UpdateArrangeCommands();
     }
 
-    /// <summary>The drag's element moved or sized to follow the pointer at <paramref name="p"/> (mm).</summary>
+    /// <summary>The dragged elements moved or sized to follow the pointer at <paramref name="p"/> (mm).</summary>
     private void DragTo(PointF p, Keys modifiers)
     {
-        if (_drag is not { } drag) return;
+        if (_drag is not { Items.Count: > 0 } drag) return;
         var doc = CurrentDocument();
-        int index = IndexOf(doc, drag.Target);
-        if (index < 0) return;
-        var start = drag.Start;
-        float rotation = (float)start.Rotation;
+        if (drag.Items.Any(x => x.Index >= doc.Elements.Count)) return;
         bool snap = (modifiers & Keys.Alt) == 0;
         float reach = HandleReach / PixelsPerMm;
         float grid = _snapGrid.Checked ? GridMm : 0;
+        var dragged = drag.Items.Select(x => x.Index).ToHashSet();
         var targets = SnapTargets.For(new SizeF((float)doc.WidthMm, (float)doc.HeightMm), (float)doc.PaddingMm,
-            doc.Elements.Where((_, i) => i != index).Select(e => ElementFrame.AxisBounds(e.Bounds, (float)e.Rotation)));
+            doc.Elements.Where((e, i) => !dragged.Contains(i) && !e.Hidden).Select(e => ElementFrame.AxisBounds(e.Bounds, (float)e.Rotation)));
 
-        RectangleF box;
         _guides = [];
+        var placed = new Dictionary<int, LabelElement>();
         if (drag.Grip == Grip.Body)
         {
             var delta = new SizeF(p.X - drag.StartMm.X, p.Y - drag.StartMm.Y);
-            if (snap) (delta, _guides) = Snapping.Move(ElementFrame.AxisBounds(start.Bounds, rotation), delta, targets, reach, grid);
-            box = ElementDrag.Move(start.Bounds, delta);
+            if (snap) (delta, _guides) = Snapping.Move(drag.StartBox, delta, targets, reach, grid);
+            foreach (var (index, start) in drag.Items)
+                placed[index] = start.Placed(ElementDrag.Move(start.Bounds, delta), (float)start.Rotation);
+        }
+        else if (drag.Items.Count == 1)
+        {
+            var (index, start) = drag.Items[0];
+            float rotation = (float)start.Rotation;
+            bool keepAspect = start is PictureElement || (modifiers & Keys.Shift) != 0;
+            var box = ElementDrag.Resize(start.Bounds, rotation, drag.Grip, drag.StartMm, p, keepAspect);
+            if (snap && !keepAspect && rotation % 360 == 0) (box, _guides) = Snapping.Resize(box, drag.Grip, targets, reach, grid);
+            placed[index] = start.Placed(box, rotation);
         }
         else
         {
-            bool keepAspect = start is PictureElement || (modifiers & Keys.Shift) != 0;
-            box = ElementDrag.Resize(start.Bounds, rotation, drag.Grip, drag.StartMm, p, keepAspect);
-            if (snap && !keepAspect && rotation % 360 == 0) (box, _guides) = Snapping.Resize(box, drag.Grip, targets, reach, grid);
+            // Several at once: the box around them is sized (keeping its proportions at a corner, unless
+            // Shift), and every element in it scales in step.
+            var box = ElementDrag.Resize(drag.StartBox, 0, drag.Grip, drag.StartMm, p, keepAspect: (modifiers & Keys.Shift) == 0);
+            foreach (var (index, start) in drag.Items)
+                placed[index] = SelectionBox.Scale(start, drag.StartBox, box);
         }
-        PlaceElement(doc, index, box, rotation);
+        PlaceElements(doc, placed);
     }
 
-    /// <summary>Puts element <paramref name="index"/> in a new box and redraws (undo records it when the drag ends).</summary>
-    private void PlaceElement(LabelDocument doc, int index, RectangleF box, float rotation)
+    /// <summary>Puts elements in new boxes and redraws (undo records it when the drag ends).</summary>
+    private void PlaceElements(LabelDocument doc, IReadOnlyDictionary<int, LabelElement> placed)
     {
         var list = doc.Elements.ToList();
-        list[index] = list[index].Placed(box, rotation);
+        foreach (var (index, element) in placed) list[index] = element;
         _arrangement = doc with { Elements = list };
         UpdatePreview();
     }
 
     private void EndDrag()
     {
+        if (_bandStart is not null)
+        {
+            EndBand();
+            return;
+        }
         bool moved = _drag?.Started == true;
+        int reselect = _drag?.Reselect ?? -1;
         _drag = null;
         _guides = [];
         if (moved) UpdateTitle(); // one undo step for the whole drag
+        else if (reselect >= 0) SelectWithGroup(CurrentDocument(), reselect);
         _preview.Invalidate();
     }
 
-    /// <summary>Arrow keys nudge the chosen element (0.5 mm, with Shift 5 mm, on the grid one grid step); Esc lets go of it.</summary>
+    /// <summary>
+    /// Keys on the label: arrows nudge what is chosen (0.5 mm, with Shift 5 mm, on the grid one grid step),
+    /// Delete deletes it, Ctrl+A chooses everything, Esc lets go.
+    /// </summary>
     private void CanvasKey(object? sender, KeyEventArgs e)
     {
         if (e.KeyCode == Keys.Escape) { SelectElement(null); return; }
         if (e.KeyCode == Keys.Delete) { DeleteSelected(); e.Handled = true; return; }
+        if (e.KeyCode == Keys.A && e.Control) { SelectAll(); e.Handled = true; return; }
         float step = e.Shift ? 5f : _snapGrid.Checked ? GridMm : 0.5f;
         var delta = e.KeyCode switch
         {
@@ -175,13 +241,12 @@ public sealed partial class MainForm
             Keys.Up => new SizeF(0, -step), Keys.Down => new SizeF(0, step),
             _ => SizeF.Empty,
         };
-        if (delta.IsEmpty || IndexOf(CurrentDocument(), _selection) < 0) return;
+        if (delta.IsEmpty || SelectedIndices(CurrentDocument()).Count == 0) return;
         e.Handled = true;
         TakeOverLayout();
         var doc = CurrentDocument();
-        int index = IndexOf(doc, _selection);
-        var element = doc.Elements[index];
-        PlaceElement(doc, index, ElementDrag.Move(element.Bounds, delta), (float)element.Rotation);
+        PlaceElements(doc, SelectedIndices(doc).ToDictionary(i => i,
+            i => doc.Elements[i].Placed(ElementDrag.Move(doc.Elements[i].Bounds, delta), (float)doc.Elements[i].Rotation)));
         UpdateTitle();
     }
 
@@ -192,17 +257,12 @@ public sealed partial class MainForm
         var doc = CurrentDocument();
         var p = ToMm(at);
         float reach = HandleReach / PixelsPerMm;
-        int chosen = IndexOf(doc, _selection);
-        if (chosen >= 0)
-        {
-            var e = doc.Elements[chosen];
-            var hit = ElementFrame.HitTest(e.Bounds, (float)e.Rotation, p, reach);
-            if (hit is not (Grip.None or Grip.Body))
-                return ((int)MathF.Round(ElementFrame.Direction(hit, (float)e.Rotation) / 45) % 4) switch
-                {
-                    0 => Cursors.SizeNS, 1 => Cursors.SizeNESW, 2 => Cursors.SizeWE, _ => Cursors.SizeNWSE,
-                };
-        }
+        var grip = GripAt(doc, SelectedIndices(doc), p, reach, out float rotation);
+        if (grip != Grip.None)
+            return ((int)MathF.Round(ElementFrame.Direction(grip, rotation) / 45) % 4) switch
+            {
+                0 => Cursors.SizeNS, 1 => Cursors.SizeNESW, 2 => Cursors.SizeWE, _ => Cursors.SizeNWSE,
+            };
         return ElementHit.Topmost(doc.Elements, p, reach) >= 0 ? Cursors.SizeAll : Cursors.Default;
     }
 }

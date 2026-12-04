@@ -72,8 +72,10 @@ public sealed partial class MainForm
 
     private void UpdateElementCommands()
     {
-        bool chosen = IndexOf(_arrangement, _selection) >= 0;
-        foreach (var c in _elementCommands) c.Enabled = chosen;
+        var chosen = SelectedIndices(_arrangement);
+        foreach (var c in _elementCommands) c.Enabled = chosen.Count > 0;
+        foreach (var c in _groupCommands) c.Enabled = chosen.Count >= 2;
+        foreach (var c in _ungroupCommands) c.Enabled = chosen.Any(i => _arrangement.Elements[i].Group != 0);
     }
 
     /// <summary>Insert's commands, for the menu and the toolbar (each needs items of its own).</summary>
@@ -168,31 +170,6 @@ public sealed partial class MainForm
         RefillCards(doc);
         SelectElement(key);
         UpdateArrangeCommands();
-        UpdatePreview();
-        UpdateTitle();
-    }
-
-    /// <summary>A copy of the chosen element, a little down and right of it, on top and chosen.</summary>
-    private void DuplicateSelected()
-    {
-        var doc = CurrentDocument();
-        int index = IndexOf(doc, _selection);
-        if (index < 0) return;
-        var e = doc.Elements[index];
-        AddAndSelect(doc with { AutoArrange = false }, e.Placed(ElementDrag.Move(e.Bounds, new SizeF(2, 2)), (float)e.Rotation));
-    }
-
-    /// <summary>Takes the chosen element off the label; the cards then show what is left.</summary>
-    private void DeleteSelected()
-    {
-        var doc = CurrentDocument();
-        int index = IndexOf(doc, _selection);
-        if (index < 0) return;
-        var list = doc.Elements.ToList();
-        list.RemoveAt(index);
-        _selection = null;
-        RefillCards((doc with { Elements = list }).Arranged());
-        UpdateElementCommands();
         UpdatePreview();
         UpdateTitle();
     }
