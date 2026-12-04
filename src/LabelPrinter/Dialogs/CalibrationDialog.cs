@@ -18,12 +18,13 @@ public sealed class CalibrationDialog : AppDialog
 
     private readonly decimal _expectedCentre;
 
-    public CalibrationDialog(float labelWidthMm) : base(Strings.CalTitle)
+    /// <param name="model">The printer the ruler was printed on (the M110 unless given): where it puts a label.</param>
+    public CalibrationDialog(float labelWidthMm, PrinterModel? model = null) : base(Strings.CalTitle)
     {
-
+        model ??= PrinterModel.M110;
         // Where the edges should be with the default placement.
-        float w = Math.Min(labelWidthMm, LabelPrintService.HeadWidthMm);
-        float left = LabelPrintService.DefaultLeftMm(w);
+        float w = model.PrintWidthMm(labelWidthMm);
+        float left = model.DefaultLeftMm(w);
         _expectedCentre = (decimal)(left + w / 2f);
         _left.Value = (decimal)left;
         _right.Value = (decimal)(left + w);

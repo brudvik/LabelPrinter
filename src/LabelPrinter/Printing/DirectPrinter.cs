@@ -2,7 +2,8 @@ namespace LabelPrinter;
 
 /// <summary>
 /// Prints straight to the M110S over USB or Bluetooth, without the printer maker's Windows driver. It sends the same
-/// commands that driver sends (captured from its output), so the printer cannot tell the difference.
+/// commands that driver sends (captured from its output), so the printer cannot tell the difference. Printers
+/// said to take the same commands with a wider head (see <see cref="PrinterModel"/>) get rows that wide.
 /// </summary>
 public static class DirectPrinter
 {
@@ -49,17 +50,20 @@ public static class DirectPrinter
     /// number i when it is needed, and it is converted and disposed at once, so only one label image
     /// is in memory at a time.
     /// </summary>
-    public static byte[] BuildJob(int count, Func<int, Bitmap> labelAt, float leftMm, float heightMm, byte density = DefaultDensity) =>
+    /// <param name="headWidthMm">How wide the printer's head prints (the M110's 48 mm unless given).</param>
+    public static byte[] BuildJob(int count, Func<int, Bitmap> labelAt, float leftMm, float heightMm, byte density = DefaultDensity,
+        float headWidthMm = LabelPrintService.HeadWidthMm) =>
         WriteJob(Enumerable.Range(0, count).Select(i =>
         {
             using var label = labelAt(i);
-            return Raster(label, leftMm, heightMm, out _, out _);
-        }), heightMm, density);
+            return Raster(label, leftMm, heightMm, out _, out _, headWidthMm);
+        }), heightMm, density, headWidthMm);
 
     /// <summary>Wraps print-head rows in the job commands described at <see cref="BuildJob(Bitmap, float, float, int, byte)"/>.</summary>
-    private static byte[] WriteJob(IEnumerable<byte[]> rasters, float heightMm, byte density)
+    private static byte[] WriteJob(IEnumerable<byte[]> rasters, float heightMm, byte density,
+        float headWidthMm = LabelPrintService.HeadWidthMm)
     {
-        var (widthBytes, lines) = RasterSize(heightMm);
+        var (widthBytes, lines) = RasterSize(heightMm, headWidthMm);
         using var job = new MemoryStream();
         foreach (var raster in rasters)
         {
@@ -78,17 +82,18 @@ public static class DirectPrinter
     /// Size of one label's print-head rows: the full head width (48 bytes = 384 dots), and the label height
     /// rounded down, as the driver does (30 mm = 239 lines).
     /// </summary>
-    internal static (int WidthBytes, int Lines) RasterSize(float heightMm) =>
-        (LabelRenderer.MmToDots(LabelPrintService.HeadWidthMm) / 8, (int)(heightMm / 25.4f * LabelRenderer.Dpi));
+    internal static (int WidthBytes, int Lines) RasterSize(float heightMm, float headWidthMm = LabelPrintService.HeadWidthMm) =>
+        (LabelRenderer.MmToDots(headWidthMm) / 8, (int)(heightMm / 25.4f * LabelRenderer.Dpi));
 
     /// <summary>
     /// The label as print-head rows: 384 dots (48 bytes) wide, one bit per dot, first dot in the high bit,
     /// 1 = black. Lines = the label height rounded down, as the driver does (30 mm = 239 lines).
     /// </summary>
-    internal static byte[] Raster(Bitmap label, float leftMm, float heightMm, out int widthBytes, out int lines)
+    internal static byte[] Raster(Bitmap label, float leftMm, float heightMm, out int widthBytes, out int lines,
+        float headWidthMm = LabelPrintService.HeadWidthMm)
     {
-        int headDots = LabelRenderer.MmToDots(LabelPrintService.HeadWidthMm);
-        (widthBytes, lines) = RasterSize(heightMm);
+        int headDots = LabelRenderer.MmToDots(headWidthMm);
+        (widthBytes, lines) = RasterSize(heightMm, headWidthMm);
         // The driver's page is 383 dots wide (M1xx.GPD), so it never prints the head's last dot. Do the same.
         int printableDots = headDots - 1;
         int left = (int)Math.Round(leftMm / 25.4f * LabelRenderer.Dpi);
@@ -140,11 +145,13 @@ public static class DirectPrinter
     /// Sends <paramref name="count"/> labels as one job, drawing each with <paramref name="labelAt"/> when
     /// it is needed and disposing it after; see <see cref="BuildJob(int, Func{int, Bitmap}, float, float, byte)"/>.
     /// </summary>
+    /// <param name="model">The kind of printer (the M110 unless given): how wide its head is, where the label lies.</param>
     public static Task PrintAsync(int count, Func<int, Bitmap> labelAt, float widthMm, float heightMm, float offsetXMm,
-        CancellationToken ct = default, byte density = DefaultDensity, PrinterPort port = default)
+        CancellationToken ct = default, byte density = DefaultDensity, PrinterPort port = default, PrinterModel? model = null)
     {
-        float leftMm = LabelPrintService.DefaultLeftMm(widthMm) + offsetXMm;
-        return SendAsync(BuildJob(count, labelAt, leftMm, heightMm, ClampDensity(density)), port, ct);
+        model ??= PrinterModel.M110;
+        float leftMm = model.DefaultLeftMm(model.PrintWidthMm(widthMm)) + offsetXMm;
+        return SendAsync(BuildJob(count, labelAt, leftMm, heightMm, ClampDensity(density), model.HeadWidthMm), port, ct);
     }
 
     /// <summary>A density the printer accepts: values outside its range are moved to the nearest end.</summary>

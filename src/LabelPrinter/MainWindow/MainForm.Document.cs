@@ -74,7 +74,8 @@ public sealed partial class MainForm
         try
         {
             var size = _size.Items.Cast<SizeChoice>().FirstOrDefault(c => SizeKey(c) == d.LabelSize);
-            _size.SelectedItem = size ?? _size.Items[0];
+            // A size this printer's list does not have (made for another printer): kept as a custom size.
+            _size.SelectedItem = size ?? CustomSizeChoice;
             _widthMm.Value = Clamp(d.WidthMm, _widthMm);
             _heightMm.Value = Clamp(d.HeightMm, _heightMm);
             _padding.Value = Clamp(d.PaddingMm, _padding);

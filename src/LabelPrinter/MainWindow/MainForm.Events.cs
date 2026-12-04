@@ -40,6 +40,7 @@ public sealed partial class MainForm
             _density.Enabled = PrintsDirect;
             UpdateConnectionLabel();
             if (_loading) return;
+            ApplyPrinterModel();
             // Another printer: show its state straight away, not the last one's.
             _firmware = null;
             _quietUntil = DateTime.MinValue;

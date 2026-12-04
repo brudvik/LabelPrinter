@@ -52,6 +52,12 @@ public sealed class AppSettings
 
     /// <summary>Bluetooth printers connected from this PC, offered in the printer list.</summary>
     public List<SavedBluetoothPrinter> BluetoothPrinters { get; set; } = [];
+
+    /// <summary>
+    /// The model chosen for a printer (by the key in <see cref="Printer"/>), e.g. "m220"; "driver" = measured from
+    /// its Windows driver. A printer not listed gets one guessed from its name (see <see cref="PrinterModel"/>).
+    /// </summary>
+    public Dictionary<string, string> PrinterModels { get; set; } = [];
     public bool ShowDots { get; set; }
 
     /// <summary>Rulers in millimetres along the label's edges (View › Rulers); on unless turned off.</summary>

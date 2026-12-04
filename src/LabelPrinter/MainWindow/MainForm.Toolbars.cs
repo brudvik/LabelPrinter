@@ -72,6 +72,7 @@ public sealed partial class MainForm
         Row(Strings.Density, Strings.DensityTip, _density);
         menu.Items.Add(new ToolStripControlHost(grid) { AutoSize = true, Margin = Padding.Empty, Padding = Padding.Empty });
         menu.Items.Add(new ToolStripSeparator());
+        menu.Items.Add(BuildModelMenu());
 
         var calibrate = new ToolStripMenuItem(Strings.MenuPrintCalibration, _icons.Glyph(Icons.Ruler), async (_, _) => await CalibrateClicked())
         {

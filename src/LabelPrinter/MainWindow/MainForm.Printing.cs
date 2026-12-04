@@ -214,7 +214,8 @@ public sealed partial class MainForm
                     // Read here: the job is built off the window's thread.
                     byte density = (byte)_density.Value;
                     var port = CurrentPort;
-                    await Task.Run(() => DirectPrinter.PrintAsync(count, labelAt, widthMm, heightMm, offsetMm, density: density, port: port));
+                    var model = CurrentModel;
+                    await Task.Run(() => DirectPrinter.PrintAsync(count, labelAt, widthMm, heightMm, offsetMm, density: density, port: port, model: model));
                 }
                 finally
                 {
@@ -224,7 +225,8 @@ public sealed partial class MainForm
             }
             else if (_printer.SelectedItem is string printer)
             {
-                await Task.Run(() => LabelPrintService.Print(printer, count, labelAt, widthMm, heightMm, offsetMm));
+                var model = CurrentModel;
+                await Task.Run(() => LabelPrintService.Print(printer, count, labelAt, widthMm, heightMm, offsetMm, model: model));
             }
             return true;
         }
@@ -242,12 +244,11 @@ public sealed partial class MainForm
     /// <summary>Prints a millimetre ruler, then asks where the label's edges fell on it.</summary>
     private async Task DoCalibrate()
     {
-        float height = (float)_heightMm.Value;
-        if (!await SendToPrinter(1, _ => LabelRenderer.RenderCalibration(LabelPrintService.HeadWidthMm, height),
-                LabelPrintService.HeadWidthMm, height, 0))
+        float height = (float)_heightMm.Value, head = CurrentModel.HeadWidthMm;
+        if (!await SendToPrinter(1, _ => LabelRenderer.RenderCalibration(head, height), head, height, 0))
             return;
 
-        using var dlg = new CalibrationDialog((float)_widthMm.Value);
+        using var dlg = new CalibrationDialog((float)_widthMm.Value, CurrentModel);
         if (dlg.ShowDialog(this) == DialogResult.OK)
         {
             _offsetX.Value = Math.Clamp(dlg.OffsetMm, _offsetX.Minimum, _offsetX.Maximum); // also saves

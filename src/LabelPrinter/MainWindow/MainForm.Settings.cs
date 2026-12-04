@@ -24,14 +24,25 @@ public sealed partial class MainForm
         _font.DropDown.SampleFont = name => new Font((string)name, 11f);
     }
 
-    private void LoadSizes()
+    /// <summary>
+    /// The label sizes sold for <paramref name="model"/> (the M110 at first), then "Custom". Each is as wide as
+    /// it prints: a 50 mm label on the M110's 48 mm head gets 48 mm. The size chosen stays chosen if the new
+    /// list has it, otherwise the label keeps its measurements as a custom size.
+    /// </summary>
+    private void LoadSizes(PrinterModel? model = null)
     {
-        // The print head is 48 mm wide, so a 50 mm label gets 48 mm of print.
-        _size.Items.Add(new SizeChoice("40 × 30 mm", 40, 30));
-        _size.Items.Add(new SizeChoice("50 × 30 mm", 48, 30));
-        _size.Items.Add(new SizeChoice("50 × 70 mm", 48, 70));
+        model ??= PrinterModel.M110;
+        string? chosen = _size.SelectedItem is SizeChoice c ? SizeKey(c) : null;
+        _size.Items.Clear();
+        foreach (var stock in model.Stock)
+            _size.Items.Add(new SizeChoice(stock.Name, model.PrintWidthMm(stock.WidthMm), stock.HeightMm));
         _size.Items.Add(new SizeChoice(Strings.SizeCustom, 0, 0));
+        if (chosen is not null)
+            _size.SelectedItem = _size.Items.Cast<SizeChoice>().FirstOrDefault(c => SizeKey(c) == chosen) ?? CustomSizeChoice;
     }
+
+    /// <summary>"Custom", last in the size list.</summary>
+    private SizeChoice CustomSizeChoice => _size.Items.Cast<SizeChoice>().Last(c => c.IsCustom);
 
     private void ApplySettings()
     {
@@ -45,6 +56,7 @@ public sealed partial class MainForm
             ? _printer.Items.FindIndex(i => i is BluetoothChoice b && b.Key == s.Printer)
             : keepWindowsPrinter ? _printer.Items.IndexOf(s.Printer!) : 0;
         _printer.SelectedIndex = Math.Max(0, p);
+        ApplyPrinterModel(); // the sizes and widest label for this printer, before the label is shown
 
         _offsetX.Value = Clamp(s.LabelOffsetMm, _offsetX);
         _density.Value = Clamp(s.Density, _density);
@@ -84,13 +96,7 @@ public sealed partial class MainForm
     private void SaveSettings()
     {
         var s = _settings;
-        s.Printer = _printer.SelectedItem switch
-        {
-            BluetoothChoice b => b.Key,
-            _ when _printer.SelectedIndex == 0 => DirectUsbKey,
-            string windowsPrinter => windowsPrinter,
-            _ => DirectUsbKey,
-        };
+        s.Printer = PrinterKey;
         s.ShowDots = _showDots.Checked;
         s.SnapToGrid = _snapGrid.Checked;
         s.ShowRulers = _showRulers.Checked;

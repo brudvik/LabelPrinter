@@ -128,6 +128,7 @@ public sealed partial class MainForm
                             $"dark={WindowStyling.DarkTitleBar(this)} captionSetResult=0x{WindowStyling.SetCaptionResult(this, Theme.Surface):X8} surface={Theme.Surface}");
                         break;
                     case "settings": await CaptureDropDown(_printerSettingsButton!, file); break;
+                    case "models": await CaptureDropDown(_modelMenu!, file); break;
                     case "menu": await CaptureDropDown((ToolStripDropDownItem)MainMenuStrip!.Items[int.Parse(arg)], file); break;
                     default: OnSnapshotStep(parts[0], arg, file); break;
                 }

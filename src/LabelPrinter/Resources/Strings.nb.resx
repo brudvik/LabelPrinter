@@ -1679,4 +1679,16 @@ lille Emma!</value>
   <data name="PatternGrey" xml:space="preserve">
     <value>Grått</value>
   </data>
+  <data name="PrinterModel" xml:space="preserve">
+    <value>Skrivermodell</value>
+  </data>
+  <data name="ModelUntested" xml:space="preserve">
+    <value>{0} (ikke testet)</value>
+  </data>
+  <data name="ModelFromDriver" xml:space="preserve">
+    <value>Annen – størrelser fra Windows-driveren</value>
+  </data>
+  <data name="ModelUntestedNote" xml:space="preserve">
+    <value>{0} er ikke testet med denne appen ennå. Skriv ut én etikett først for å se hvor den havner.</value>
+  </data>
 </root>

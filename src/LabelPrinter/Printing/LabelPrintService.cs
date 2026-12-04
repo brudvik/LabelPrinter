@@ -17,7 +17,11 @@ public static class LabelPrintService
         return ps.IsValid ? ps.PaperSizes.Cast<PaperSize>().ToList() : [];
     }
 
-    /// <summary>Width of the print head: 384 dots at 203 dpi.</summary>
+    /// <summary>The paper sizes the driver offers, in millimetres (portrait: width across the head).</summary>
+    public static IEnumerable<SizeF> PaperSizesMm(string printerName) =>
+        PaperSizes(printerName).Select(p => new SizeF(p.Width * 0.254f, p.Height * 0.254f));
+
+    /// <summary>Width of the M110's print head: 384 dots at 203 dpi (other printers: <see cref="PrinterModel.HeadWidthMm"/>).</summary>
     public const float HeadWidthMm = 48f;
 
     /// <summary>
@@ -26,9 +30,8 @@ public static class LabelPrintService
     /// </summary>
     public const float RightEdgeInsetMm = 0.5f;
 
-    /// <summary>Where on the head a label of this width starts, without fine adjustment.</summary>
-    public static float DefaultLeftMm(float labelWidthMm) =>
-        labelWidthMm >= HeadWidthMm ? 0f : HeadWidthMm - labelWidthMm + RightEdgeInsetMm;
+    /// <summary>Where on the M110's head a label of this width starts, without fine adjustment.</summary>
+    public static float DefaultLeftMm(float labelWidthMm) => PrinterModel.M110.DefaultLeftMm(labelWidthMm);
 
     /// <summary>
     /// Prints a label. The page is always as wide as the print head. A narrower label (e.g. 40 mm)
@@ -53,13 +56,15 @@ public static class LabelPrintService
     /// Prints <paramref name="count"/> labels as one job, drawing each with <paramref name="labelAt"/> as its
     /// page comes up and disposing it after, so a long list never has all its images in memory.
     /// </summary>
+    /// <param name="model">The kind of printer (the M110 unless given): the page's width and where the label lies on it.</param>
     public static void Print(string printerName, int count, Func<int, Bitmap> labelAt, float widthMm, float heightMm,
-        float offsetXMm = 0, string? printToFile = null) =>
-        Print(printerName, count, labelAt, disposeLabels: true, widthMm, heightMm, offsetXMm, printToFile);
+        float offsetXMm = 0, string? printToFile = null, PrinterModel? model = null) =>
+        Print(printerName, count, labelAt, disposeLabels: true, widthMm, heightMm, offsetXMm, printToFile, model);
 
     private static void Print(string printerName, int count, Func<int, Bitmap> labelAt, bool disposeLabels,
-        float widthMm, float heightMm, float offsetXMm, string? printToFile)
+        float widthMm, float heightMm, float offsetXMm, string? printToFile, PrinterModel? model = null)
     {
+        model ??= PrinterModel.M110;
         if (count <= 0) return;
         using var doc = new PrintDocument();
         doc.DocumentName = Strings.PrintDocumentName;
@@ -75,21 +80,21 @@ public static class LabelPrintService
 
         // PaperSize is in hundredths of an inch.
         static float Hi(float mm) => mm / 25.4f * 100f;
-        int pageW = (int)Math.Round(Hi(HeadWidthMm));
+        float drawW = model.PrintWidthMm(widthMm), pageMm = model.PageWidthMm(drawW);
+        int pageW = (int)Math.Round(Hi(pageMm));
         int pageH = (int)Math.Round(Hi(heightMm));
 
         // Use the driver's own paper size when one matches (e.g. "50 x 30mm"), otherwise a custom size.
         var paper = doc.PrinterSettings.PaperSizes.Cast<PaperSize>()
             .FirstOrDefault(p => Math.Abs(p.Width - pageW) <= 2 && Math.Abs(p.Height - pageH) <= 2)
-            ?? new PaperSize($"{HeadWidthMm:0.#} x {heightMm:0.#}mm", pageW, pageH);
+            ?? new PaperSize($"{pageMm:0.#} x {heightMm:0.#}mm", pageW, pageH);
 
         doc.DefaultPageSettings.PaperSize = paper;
         doc.DefaultPageSettings.Landscape = false;
         doc.DefaultPageSettings.Margins = new Margins(0, 0, 0, 0);
         doc.OriginAtMargins = false;
 
-        float drawW = Math.Min(widthMm, HeadWidthMm);
-        float leftMm = DefaultLeftMm(drawW) + offsetXMm;
+        float leftMm = model.DefaultLeftMm(drawW) + offsetXMm;
 
         int page = 0;
         doc.PrintPage += (_, e) =>

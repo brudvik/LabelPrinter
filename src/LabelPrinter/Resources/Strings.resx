@@ -1678,4 +1678,16 @@ little Emma!</value>
   <data name="PatternGrey" xml:space="preserve">
     <value>Grey</value>
   </data>
+  <data name="PrinterModel" xml:space="preserve">
+    <value>Printer model</value>
+  </data>
+  <data name="ModelUntested" xml:space="preserve">
+    <value>{0} (not tested)</value>
+  </data>
+  <data name="ModelFromDriver" xml:space="preserve">
+    <value>Other – sizes from the Windows driver</value>
+  </data>
+  <data name="ModelUntestedNote" xml:space="preserve">
+    <value>{0} has not been tested with this app yet. Print one label first to check where it lands.</value>
+  </data>
 </root>
