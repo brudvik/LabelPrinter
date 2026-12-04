@@ -133,7 +133,7 @@ public sealed partial class MainForm
                     case "jobs": await CaptureDialog(file, ShowJobsForSnapshot); break;
                     case "autosettings": await CaptureDialog(file, () =>
                     {
-                        using var d = new AutomationDialog(new AutomationSettings { InboxEnabled = true });
+                        using var d = new AutomationDialog(new AutomationSettings { InboxEnabled = true, InboxFolder = SnapshotInbox });
                         d.ShowDialog(this);
                     }); break;
                     case "listwin": await CaptureDialog(file, () => // the list window, row 2 unticked and a price changed

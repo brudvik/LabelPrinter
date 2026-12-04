@@ -1,0 +1,71 @@
+{
+  "FormatVersion": 2,
+  "LabelSize": "40 × 20 mm",
+  "WidthMm": 40,
+  "HeightMm": 20,
+  "PaddingMm": 1.5,
+  "Border": false,
+  "Invert": false,
+  "AutoArrange": false,
+  "Rotate90": false,
+  "Elements": [
+    {
+      "Kind": "Text",
+      "Text": "PROPERTY OF BRIGHTLINE IT",
+      "FontFamily": "Segoe UI",
+      "FontSizePt": 14,
+      "AutoFit": true,
+      "Bold": true,
+      "LineSpacing": 1,
+      "LetterSpacing": 8,
+      "Inverted": true,
+      "HAlign": 1,
+      "VAlign": 1,
+      "X": 0,
+      "Y": 0,
+      "Width": 40,
+      "Height": 4.6,
+      "Rotation": 0
+    },
+    {
+      "Kind": "Code",
+      "CodeType": "Code128",
+      "Data": "{counter:000000}",
+      "X": 2.5,
+      "Y": 5.6,
+      "Width": 35,
+      "Height": 9,
+      "Rotation": 0
+    },
+    {
+      "Kind": "Shape",
+      "Shape": "Line",
+      "StrokeMm": 0.2,
+      "Filled": false,
+      "X": 2.5,
+      "Y": 15.1,
+      "Width": 35,
+      "Height": 1,
+      "Rotation": 0
+    },
+    {
+      "Kind": "Text",
+      "Text": "If found, please return to it@brightline.example",
+      "FontFamily": "Segoe UI",
+      "FontSizePt": 14,
+      "AutoFit": true,
+      "Bold": false,
+      "LineSpacing": 1,
+      "HAlign": 1,
+      "VAlign": 1,
+      "X": 2.5,
+      "Y": 16.4,
+      "Width": 35,
+      "Height": 2.4,
+      "Rotation": 0
+    }
+  ],
+  "CounterNext": 142,
+  "DataFile": null,
+  "UsesCounter": true
+}
