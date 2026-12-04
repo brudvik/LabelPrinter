@@ -47,6 +47,11 @@ public sealed partial class MainForm
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
+        if (keyData is (Keys.Control | Keys.Tab) or (Keys.Control | Keys.Shift | Keys.Tab))
+        {
+            StepSlot(keyData.HasFlag(Keys.Shift) ? -1 : 1); // the next or previous label tab
+            return true;
+        }
         if (_shortcuts.TryGetValue(keyData, out var item) && item.Enabled)
         {
             item.PerformClick();

@@ -23,7 +23,8 @@ public sealed partial class MainForm
             if (dialog.ShowDialog(this) != DialogResult.OK) return;
             chosen = dialog.Chosen;
         }
-        if (chosen is null || !ConfirmDiscard()) return;
+        if (chosen is null) return;
+        MakeRoomForLabel(); // a new tab, unless the shown one holds nothing to lose
 
         _currentFile = null;
         _savedDocument = null;

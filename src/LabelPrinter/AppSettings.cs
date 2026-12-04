@@ -31,6 +31,12 @@ public sealed class AppSettings
     /// <summary>The .label file the session belongs to, if any.</summary>
     public string? CurrentFile { get; set; }
 
+    /// <summary>The labels open in tabs when the app was closed (null or one: only the session).</summary>
+    public List<SavedTab>? Tabs { get; set; }
+
+    /// <summary>Which of <see cref="Tabs"/> was shown, from 0.</summary>
+    public int ActiveTab { get; set; }
+
     /// <summary>Most recently used label files, newest first.</summary>
     public List<string> RecentFiles { get; set; } = [];
 
@@ -104,3 +110,10 @@ public sealed class AppSettings
 /// <param name="Address">As 95:4A:DE:51:3B:1F.</param>
 /// <param name="Name">The name it gave itself, e.g. Q199E63C4380820.</param>
 public sealed record SavedBluetoothPrinter(string Address, string Name);
+
+/// <summary>A label open in a tab when the app closed: as it was, and the .label file it belongs to, if any.</summary>
+public sealed class SavedTab
+{
+    public LabelDocument? Document { get; set; }
+    public string? File { get; set; }
+}

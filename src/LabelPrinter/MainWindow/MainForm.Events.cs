@@ -57,7 +57,7 @@ public sealed partial class MainForm
         foreach (var c in new Control[] { this, _text, _preview })
         {
             c.DragEnter += (_, e) => e.Effect = DraggedLabelFile(e) is null ? DragDropEffects.None : DragDropEffects.Copy;
-            c.DragDrop += (_, e) => { if (DraggedLabelFile(e) is string f && ConfirmDiscard()) OpenFile(f); };
+            c.DragDrop += (_, e) => { if (DraggedLabelFile(e) is string f) OpenFile(f); };
         }
 
         _statusTimer.Tick += async (_, _) =>
@@ -70,7 +70,7 @@ public sealed partial class MainForm
         Shown += async (_, _) =>
         {
             _text.Focus();
-            if (_openAtStart is not null && ConfirmDiscard()) OpenFile(_openAtStart);
+            if (_openAtStart is not null) OpenFile(_openAtStart);
             await RefreshPrinterState();
             _statusTimer.Start();
         };
@@ -79,16 +79,15 @@ public sealed partial class MainForm
 #if DEBUG
             if (_snapshotRun) { _statusTimer.Stop(); return; } // a debug snapshot run changes nothing
 #endif
-            // A label that is not a file yet is kept as the session, so only files are asked about.
-            if (!ReopenWindow && IsModified)
+            // A label that is not a file yet is kept with the tabs, so only files are asked about.
+            if (!ReopenWindow)
             {
-                var answer = MessageDialog.AskSave(this, DocumentName);
-                if (answer == DialogResult.Cancel || (answer == DialogResult.Yes && !Save()))
+                if (!ConfirmCloseAll())
                 {
                     e.Cancel = true;
                     return;
                 }
-                _discardOnClose = answer == DialogResult.No;
+                _discardOnClose = _slots[_activeSlot].Discard;
             }
             _statusTimer.Stop();
             SaveSettings();

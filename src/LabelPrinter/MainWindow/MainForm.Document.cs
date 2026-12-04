@@ -136,6 +136,7 @@ public sealed partial class MainForm
     private void UpdateTitle()
     {
         Text = $"{DocumentName}{(IsModified ? " *" : "")} – {Strings.AppTitle}";
+        UpdateDocumentTabs();
         NoteChange();
     }
 

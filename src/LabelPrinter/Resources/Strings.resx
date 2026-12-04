@@ -1504,4 +1504,7 @@ little Emma!</value>
   <data name="LineStyle" xml:space="preserve">
     <value>Line style</value>
   </data>
+  <data name="MenuCloseLabel" xml:space="preserve">
+    <value>Close label</value>
+  </data>
 </root>

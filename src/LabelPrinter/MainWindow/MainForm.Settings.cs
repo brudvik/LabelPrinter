@@ -78,6 +78,7 @@ public sealed partial class MainForm
             try { _savedDocument = LabelDocument.Load(file); }
             catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { _savedDocument = null; }
         }
+        LoadTabs(s);
     }
 
     private void SaveSettings()
@@ -98,6 +99,7 @@ public sealed partial class MainForm
         s.Density = (int)_density.Value;
         s.Session = _discardOnClose && _savedDocument is not null ? _savedDocument : CurrentDocument();
         s.CurrentFile = _currentFile;
+        SaveTabs(s);
         s.SplitterDistance = _split.SplitterDistance;
         s.WindowMaximized = WindowState == FormWindowState.Maximized;
         var wb = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;

@@ -11,16 +11,26 @@ public sealed partial class MainForm
     private readonly string? _openAtStart;       // a file given on the command line
 
     /// <summary>
-    /// Before replacing the label: offers to save unsaved work. Returns false if the user cancelled.
-    /// A label that is not a file yet counts as unsaved once it has text of its own (not the sample text,
-    /// and not a template left as it was).
+    /// Whether closing the label would lose work. A label that is not a file yet counts once it has
+    /// something of its own: more than one text, a text that is not the sample, or anything else (but not
+    /// a template left as it was).
     /// </summary>
+    private bool HasUnsavedWork
+    {
+        get
+        {
+            if (_currentFile is not null) return IsModified;
+            if (IsUntouchedTemplate) return false;
+            var elements = CurrentDocument().Elements;
+            return elements.Count > 1 || elements.Any(e => e is not TextElement t
+                || (!string.IsNullOrWhiteSpace(t.Text) && !Localization.IsSampleText(t.Text)));
+        }
+    }
+
+    /// <summary>Before closing the label: offers to save unsaved work. Returns false if the user cancelled.</summary>
     private bool ConfirmDiscard()
     {
-        bool unsaved = _currentFile is null
-            ? !string.IsNullOrWhiteSpace(_text.Text) && !Localization.IsSampleText(_text.Text) && !IsUntouchedTemplate
-            : IsModified;
-        if (!unsaved) return true;
+        if (!HasUnsavedWork) return true;
 
         var answer = MessageDialog.AskSave(this, DocumentName);
         return answer switch
@@ -33,15 +43,22 @@ public sealed partial class MainForm
 
     private void OpenLabel()
     {
-        if (!ConfirmDiscard()) return;
         using var dlg = new OpenFileDialog { Filter = Strings.FileFilter, InitialDirectory = SuggestedFolder() };
         if (dlg.ShowDialog(this) == DialogResult.OK)
             OpenFile(dlg.FileName);
     }
 
-    /// <summary>Opens a label file. Call ConfirmDiscard first.</summary>
+    /// <summary>
+    /// Opens a label file: in a new tab, or in the shown one if nothing there would be lost; a file already
+    /// open just shows its tab.
+    /// </summary>
     private void OpenFile(string path)
     {
+        if (SlotWithFile(path) is int open and >= 0)
+        {
+            SwitchToSlot(open);
+            return;
+        }
         if (!File.Exists(path))
         {
             _settings.RecentFiles.RemoveAll(f => string.Equals(f, path, StringComparison.OrdinalIgnoreCase));
@@ -61,6 +78,7 @@ public sealed partial class MainForm
             return;
         }
 
+        MakeRoomForLabel();
         string? warning = ApplyDocument(doc, path);
         _currentFile = path;
         ResetUndo();

@@ -15,6 +15,8 @@ public sealed partial class MainForm
             { ShortcutKeys = Keys.Control | Keys.N });
         file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuOpen, _icons.Glyph(Icons.Open), (_, _) => OpenLabel())
             { ShortcutKeys = Keys.Control | Keys.O });
+        file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuCloseLabel, _icons.Glyph(Icons.Clear), (_, _) => CloseActiveSlot())
+            { ShortcutKeys = Keys.Control | Keys.W });
         file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuSave, _icons.Glyph(Icons.Save), (_, _) => Save())
             { ShortcutKeys = Keys.Control | Keys.S });
         file.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuSaveAs, _icons.Glyph(Icons.SaveAs), (_, _) => SaveAs())
@@ -95,7 +97,7 @@ public sealed partial class MainForm
         {
             string path = files[i];
             var item = new ToolStripMenuItem($"&{i + 1}  {Path.GetFileNameWithoutExtension(path)}") { ToolTipText = path };
-            item.Click += (_, _) => { if (ConfirmDiscard()) OpenFile(path); };
+            item.Click += (_, _) => OpenFile(path);
             _recentMenu.DropDownItems.Add(item);
         }
         _recentMenu.DropDownItems.Add(new ToolStripSeparator());

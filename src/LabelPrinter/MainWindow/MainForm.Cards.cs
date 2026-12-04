@@ -172,5 +172,6 @@ public sealed partial class MainForm
         stack.SizeChanged += (_, _) => SizeColumn();
         SizeColumn();
         BuildPreview();
+        BuildDocumentTabs();
     }
 }
