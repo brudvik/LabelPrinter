@@ -20,6 +20,24 @@ dotnet publish src/LabelPrinter -p:PublishProfile=win-x64
 Close a running `LabelPrinter.exe` before building, or the build cannot replace it. The driver test prints to a
 file, not to paper, and is skipped on PCs without the M110S driver.
 
+## Releases
+
+Changes are written down in [`CHANGELOG.md`](../CHANGELOG.md) under **[Unreleased]** as they are made, in the
+[Keep a Changelog](https://keepachangelog.com/) format (*Added*, *Changed*, *Fixed*, *Removed* …). A release is
+then one command, from a clean, committed working tree:
+
+```powershell
+.\tools\release.ps1                  # the first release: 1.0.0, as the project file says
+.\tools\release.ps1 -Bump minor      # 1.0.0 -> 1.1.0 (also: major, patch; patch if none is given)
+.\tools\release.ps1 -Version 2.0.0   # exactly this version
+```
+
+The script runs the tests, writes the version into `LabelPrinter.csproj`, and moves the Unreleased notes under
+the new version with today's date. It then publishes one self-contained `LabelPrinter.exe` into
+`releases\v<version>\`, with a zip and the release notes for uploading, and commits and tags `v<version>`
+locally. Nothing is pushed: it prints the `git push` and `gh release create` commands to use. Releases older
+than 30 days (`-KeepDays`) are deleted, but the newest is always kept. `releases/` is not in Git.
+
 ## Project layout
 
 | Path | What |
