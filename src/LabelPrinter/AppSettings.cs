@@ -47,6 +47,9 @@ public sealed class AppSettings
 
     /// <summary>Elements dragged on the label come to rest on a millimetre grid (View › Snap to grid).</summary>
     public bool SnapToGrid { get; set; }
+
+    /// <summary>The layers panel's height in logical pixels (0: the default).</summary>
+    public int LayersPanelHeight { get; set; }
     /// <summary>x, y, width, height of the window in its normal (not maximised) state.</summary>
     public int[]? WindowBounds { get; set; }
     public bool WindowMaximized { get; set; }

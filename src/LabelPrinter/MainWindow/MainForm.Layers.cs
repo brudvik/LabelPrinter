@@ -2,7 +2,7 @@ namespace LabelPrinter;
 
 /// <summary>
 /// Layers: every thing on the label is a layer, the list order is which lies in front. The layers card
-/// lists them topmost first (click to choose, the eye to show or hide, drag to move in front or behind);
+/// panel (always in view at the bottom of the text column) lists them topmost first (click to choose, the eye to show or hide, drag to move in front or behind);
 /// Format › Order and the label's right-click menu move the chosen one. Hiding or moving a layer hands
 /// the layout over to the user, as moving on the label does, so nothing else jumps.
 /// </summary>
@@ -10,21 +10,47 @@ public sealed partial class MainForm
 {
     private Card? _layersCard;
     private LayerList? _layers;
+    private Panel? _layersPanel;
 
-    private Control BuildLayersSection()
+    /// <summary>The layers panel's height (logical pixels) when the settings hold none.</summary>
+    private const int DefaultLayersHeight = 220;
+
+    /// <summary>
+    /// The layers panel: a card that fills the bottom of the text column, its rows scrolling inside it when
+    /// there are more than fit.
+    /// </summary>
+    private Control BuildLayersPanel()
     {
-        _layersCard = new Card(Strings.LayersHeader, Icons.Layers, _icons, collapsible: true);
+        _layersCard = new Card(Strings.LayersHeader, Icons.Layers, _icons, collapsible: false, fill: true)
+        {
+            Dock = DockStyle.Fill, Margin = Padding.Empty,
+        };
         _layers = new LayerList(_icons.Glyph(Icons.Preview), _icons.Glyph(Icons.EyeOff, Theme.TextSecondary))
         {
-            Dock = DockStyle.Top, Margin = new Padding(0, Px(2), 0, 0), Font = Font,
+            Dock = DockStyle.Top, Font = Font,
         };
+        var rows = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Theme.Card, Margin = new Padding(0, Px(2), 0, 0) };
+        rows.Controls.Add(_layers);
+        _layersCard.Body.Controls.Add(rows);
+        _layersPanel = new Panel
+        {
+            Dock = DockStyle.Bottom, Height = Px(DefaultLayersHeight), BackColor = Theme.Surface,
+            Padding = new Padding(Px(12), 0, Px(4), Px(12)),
+        };
+        _layersPanel.Controls.Add(_layersCard);
         // Rows are shown topmost first; the label's list has the topmost last.
         int ElementIndex(int row) => _arrangement.Elements.Count - 1 - row;
         _layers.RowClicked += row => { SelectElement(KeyOf(_arrangement, ElementIndex(row))); _preview.Focus(); };
         _layers.EyeClicked += row => ToggleHidden(ElementIndex(row));
         _layers.RowMoved += (from, to) => MoveLayer(ElementIndex(from), ElementIndex(to));
-        _layersCard.Body.Controls.Add(_layers);
-        return _layersCard;
+        return _layersPanel;
+    }
+
+    /// <summary>The layers panel's height in logical pixels, to remember between runs.</summary>
+    private int LayersPanelHeight
+    {
+        get => _layersPanel is null ? DefaultLayersHeight : (int)Math.Round(_layersPanel.Height * 96f / DeviceDpi);
+        set { if (_layersPanel is not null && value > 0) _layersPanel.Height = Px(value); }
     }
 
     /// <summary>The layers list as the label is now: names, kinds, hidden or not, which is chosen.</summary>
@@ -35,7 +61,7 @@ public sealed partial class MainForm
         int chosen = IndexOf(doc, _selection);
         _layers.Rows = [.. doc.Elements.Select((e, i) => new LayerList.Row(LayerIcon(e), LayerName(e), e.Hidden, i == chosen)).Reverse()];
         int hidden = doc.Elements.Count(e => e.Hidden);
-        _layersCard.Summary = hidden > 0 ? string.Format(Strings.LayersSummaryHidden, doc.Elements.Count, hidden)
+        _layersCard.Badge = hidden > 0 ? string.Format(Strings.LayersSummaryHidden, doc.Elements.Count, hidden)
             : string.Format(Strings.LayersSummary, doc.Elements.Count);
     }
 

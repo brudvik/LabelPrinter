@@ -87,7 +87,6 @@ public sealed partial class MainForm
             _codeCard.Expanded = code;
             _pictureCard.Expanded = picture;
             _dataCard.Expanded = list;
-            if (_layersCard is not null) _layersCard.Expanded = _arrangement.Elements.Count > 1;
         }
     }
 
@@ -129,7 +128,7 @@ public sealed partial class MainForm
             BackColor = Theme.Surface, Margin = Padding.Empty, Padding = Padding.Empty,
         };
         stack.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        foreach (var card in new[] { BuildCodeSection(), BuildPictureSection(), BuildShapeSection(), BuildLayersSection(), BuildDataSection() })
+        foreach (var card in new[] { BuildCodeSection(), BuildPictureSection(), BuildShapeSection(), BuildDataSection() })
         {
             card.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             card.Margin = new Padding(0, Px(8), 0, 0);
@@ -148,8 +147,13 @@ public sealed partial class MainForm
         // Docking order: the filling text card first, then the stack at the bottom.
         column.Controls.Add(textCard);
         column.Controls.Add(stack);
-        _split.Panel1.AutoScroll = true;
-        _split.Panel1.Controls.Add(column);
+        // The cards scroll in the upper part of the column; the layers panel below is always in view,
+        // with a bar between them to give either more room (see MainForm.Layers.cs).
+        var cardsPane = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Theme.Surface };
+        cardsPane.Controls.Add(column);
+        _split.Panel1.Controls.Add(cardsPane);
+        _split.Panel1.Controls.Add(new Splitter { Dock = DockStyle.Bottom, Height = Px(6), BackColor = Theme.Surface, MinSize = Px(80) });
+        _split.Panel1.Controls.Add(BuildLayersPanel());
         bool sizing = false;
         void SizeColumn()
         {
@@ -157,14 +161,14 @@ public sealed partial class MainForm
             sizing = true;
             int textMin = Px(48) + 3 * _text.Font.Height + Px(24);
             int needed = column.Padding.Vertical + textMin + stack.Height;
-            var panel = _split.Panel1;
+            var panel = cardsPane;
             int height = Math.Max(panel.ClientSize.Height, needed);
             // The panel's width less a scroll bar when the column will be taller than the panel.
             int width = panel.Width - (height > panel.Height ? SystemInformation.VerticalScrollBarWidth : 0);
             column.Bounds = new Rectangle(panel.AutoScrollPosition.X, panel.AutoScrollPosition.Y, Math.Max(0, width), height);
             sizing = false;
         }
-        _split.Panel1.Resize += (_, _) => SizeColumn();
+        cardsPane.Resize += (_, _) => SizeColumn();
         stack.SizeChanged += (_, _) => SizeColumn();
         SizeColumn();
         BuildPreview();
