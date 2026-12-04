@@ -207,7 +207,8 @@ Ikke laget av eller tilknyttet Phomemo eller Clas Ohlson.
 Skriverens fastvare: {0}
 Innstillinger: {1}
 
-Ikoner: Fluent UI System Icons © Microsoft (MIT-lisens).</value>
+Ikoner: Fluent UI System Icons © Microsoft (MIT-lisens).
+Motiver: Fluent Emoji © Microsoft (MIT-lisens).</value>
   </data>
   <data name="AboutFirmwareUnknown" xml:space="preserve">
     <value>ukjent (skriveren har ikke svart)</value>
@@ -917,5 +918,116 @@ kr 49,90</value>
   <data name="TplListText" xml:space="preserve">
     <value>{navn}
 {pris}</value>
+  </data>
+  <data name="MotifTree" xml:space="preserve">
+    <value>Juletre</value>
+  </data>
+  <data name="MotifGift" xml:space="preserve">
+    <value>Gave</value>
+  </data>
+  <data name="MotifStar" xml:space="preserve">
+    <value>Stjerne</value>
+  </data>
+  <data name="MotifSnowflake" xml:space="preserve">
+    <value>Snøkrystall</value>
+  </data>
+  <data name="MotifBell" xml:space="preserve">
+    <value>Bjelle</value>
+  </data>
+  <data name="MotifCandle" xml:space="preserve">
+    <value>Lys</value>
+  </data>
+  <data name="MotifCookie" xml:space="preserve">
+    <value>Småkake</value>
+  </data>
+  <data name="MotifSnowman" xml:space="preserve">
+    <value>Snømann</value>
+  </data>
+  <data name="MotifFireworks" xml:space="preserve">
+    <value>Fyrverkeri</value>
+  </data>
+  <data name="MotifSparkles" xml:space="preserve">
+    <value>Glitter</value>
+  </data>
+  <data name="MotifRabbit" xml:space="preserve">
+    <value>Kanin</value>
+  </data>
+  <data name="MotifEgg" xml:space="preserve">
+    <value>Egg</value>
+  </data>
+  <data name="MotifChick" xml:space="preserve">
+    <value>Kylling</value>
+  </data>
+  <data name="MotifTulip" xml:space="preserve">
+    <value>Tulipan</value>
+  </data>
+  <data name="MotifFlag" xml:space="preserve">
+    <value>Flagg</value>
+  </data>
+  <data name="MotifRibbon" xml:space="preserve">
+    <value>Sløyfe</value>
+  </data>
+  <data name="MotifGraduation" xml:space="preserve">
+    <value>Studenthatt</value>
+  </data>
+  <data name="MotifPumpkin" xml:space="preserve">
+    <value>Gresskar</value>
+  </data>
+  <data name="MotifGhost" xml:space="preserve">
+    <value>Spøkelse</value>
+  </data>
+  <data name="MotifBat" xml:space="preserve">
+    <value>Flaggermus</value>
+  </data>
+  <data name="MotifCandy" xml:space="preserve">
+    <value>Godteri</value>
+  </data>
+  <data name="MotifWeb" xml:space="preserve">
+    <value>Spindelvev</value>
+  </data>
+  <data name="MotifCake" xml:space="preserve">
+    <value>Bursdagskake</value>
+  </data>
+  <data name="MotifBalloon" xml:space="preserve">
+    <value>Ballong</value>
+  </data>
+  <data name="MotifParty" xml:space="preserve">
+    <value>Festkrakker</value>
+  </data>
+  <data name="MotifTeddy" xml:space="preserve">
+    <value>Teddybjørn</value>
+  </data>
+  <data name="MotifHeart" xml:space="preserve">
+    <value>Hjerte</value>
+  </data>
+  <data name="MotifRing" xml:space="preserve">
+    <value>Ring</value>
+  </data>
+  <data name="MotifBouquet" xml:space="preserve">
+    <value>Bukett</value>
+  </data>
+  <data name="MotifDove" xml:space="preserve">
+    <value>Due</value>
+  </data>
+  <data name="MotifChurch" xml:space="preserve">
+    <value>Kirke</value>
+  </data>
+  <data name="MotifTurkey" xml:space="preserve">
+    <value>Kalkun</value>
+  </data>
+  <data name="MotifChoose" xml:space="preserve">
+    <value>Motiv…</value>
+  </data>
+  <data name="MotifChooseTip" xml:space="preserve">
+    <value>Sett et motiv på etiketten: en gave, et juletre, et hjerte …</value>
+  </data>
+  <data name="MotifTitle" xml:space="preserve">
+    <value>Velg motiv</value>
+  </data>
+  <data name="MotifUse" xml:space="preserve">
+    <value>Bruk motiv</value>
+  </data>
+  <data name="MotifCredit" xml:space="preserve">
+    <value>Motiver: Fluent Emoji © Microsoft (MIT-lisens)</value>
   </data>
 </root>

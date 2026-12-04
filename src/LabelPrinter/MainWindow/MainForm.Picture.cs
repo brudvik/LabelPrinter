@@ -22,12 +22,17 @@ public sealed partial class MainForm
         var section = _pictureCard.Body;
         var open = new ModernButton { Text = Strings.PictureOpen, Image = _icons.Glyph(Icons.ImageAdd), Margin = new Padding(0, Px(2), Px(8), 0) };
         open.Click += (_, _) => ChoosePicture();
+        var motif = new ModernButton { Text = Strings.MotifChoose, Image = _icons.Glyph(Icons.Sparkle), Margin = new Padding(0, Px(2), Px(8), 0) };
+        new ToolTip().SetToolTip(motif, Strings.MotifChooseTip);
+        motif.Click += (_, _) => ChooseMotif();
         _pictureRemove.Text = Strings.PictureRemove;
         _pictureRemove.Image = _icons.Glyph(Icons.Delete);
         _pictureRemove.Margin = new Padding(0, Px(2), 0, 0);
         _pictureRemove.Click += (_, _) => SetPicture(null);
-        var buttons = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
-        buttons.Controls.AddRange([open, _pictureRemove]);
+        // Wraps to a second line when the column is narrow (large text), rather than running out of the card.
+        var buttons = new FlowLayoutPanel { AutoSize = true, WrapContents = true, Margin = Padding.Empty };
+        buttons.Controls.AddRange([open, motif, _pictureRemove]);
+        section.Resize += (_, _) => buttons.MaximumSize = new Size(Math.Max(50, section.ClientSize.Width), 0);
         section.Controls.Add(buttons);
         _pictureDither.Text = Strings.PictureDither;
         _pictureDither.Margin = new Padding(0, Px(10), 0, 0);
@@ -39,6 +44,15 @@ public sealed partial class MainForm
         section.Resize += (_, _) => _pictureInfo.MaximumSize = new Size(Math.Max(50, section.ClientSize.Width), 0);
         UpdatePictureSection();
         return _pictureCard;
+    }
+
+    /// <summary>Lets the user pick one of the app's motifs; it goes on the label as a crisp black-and-white picture.</summary>
+    private void ChooseMotif()
+    {
+        using var dialog = new MotifDialog();
+        if (dialog.ShowDialog(this) != DialogResult.OK || dialog.ChosenKey is not string key) return;
+        _pictureDither.Checked = false; // a drawing, not a photo: no dot patterns
+        SetPicture(Motifs.PictureData(key));
     }
 
     /// <summary>Lets the user pick a picture file; it is shrunk and kept in the label.</summary>

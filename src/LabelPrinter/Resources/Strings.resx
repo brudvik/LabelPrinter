@@ -207,7 +207,8 @@ Not made by or affiliated with Phomemo or Clas Ohlson.
 Printer firmware: {0}
 Settings: {1}
 
-Icons: Fluent UI System Icons © Microsoft (MIT licence).</value>
+Icons: Fluent UI System Icons © Microsoft (MIT licence).
+Motifs: Fluent Emoji © Microsoft (MIT licence).</value>
   </data>
   <data name="AboutFirmwareUnknown" xml:space="preserve">
     <value>unknown (the printer has not answered)</value>
@@ -917,5 +918,116 @@ Attic, left side</value>
   <data name="TplListText" xml:space="preserve">
     <value>{name}
 {price}</value>
+  </data>
+  <data name="MotifTree" xml:space="preserve">
+    <value>Christmas tree</value>
+  </data>
+  <data name="MotifGift" xml:space="preserve">
+    <value>Gift</value>
+  </data>
+  <data name="MotifStar" xml:space="preserve">
+    <value>Star</value>
+  </data>
+  <data name="MotifSnowflake" xml:space="preserve">
+    <value>Snowflake</value>
+  </data>
+  <data name="MotifBell" xml:space="preserve">
+    <value>Bell</value>
+  </data>
+  <data name="MotifCandle" xml:space="preserve">
+    <value>Candle</value>
+  </data>
+  <data name="MotifCookie" xml:space="preserve">
+    <value>Cookie</value>
+  </data>
+  <data name="MotifSnowman" xml:space="preserve">
+    <value>Snowman</value>
+  </data>
+  <data name="MotifFireworks" xml:space="preserve">
+    <value>Fireworks</value>
+  </data>
+  <data name="MotifSparkles" xml:space="preserve">
+    <value>Sparkles</value>
+  </data>
+  <data name="MotifRabbit" xml:space="preserve">
+    <value>Rabbit</value>
+  </data>
+  <data name="MotifEgg" xml:space="preserve">
+    <value>Egg</value>
+  </data>
+  <data name="MotifChick" xml:space="preserve">
+    <value>Chick</value>
+  </data>
+  <data name="MotifTulip" xml:space="preserve">
+    <value>Tulip</value>
+  </data>
+  <data name="MotifFlag" xml:space="preserve">
+    <value>Flag</value>
+  </data>
+  <data name="MotifRibbon" xml:space="preserve">
+    <value>Bow</value>
+  </data>
+  <data name="MotifGraduation" xml:space="preserve">
+    <value>Graduation cap</value>
+  </data>
+  <data name="MotifPumpkin" xml:space="preserve">
+    <value>Pumpkin</value>
+  </data>
+  <data name="MotifGhost" xml:space="preserve">
+    <value>Ghost</value>
+  </data>
+  <data name="MotifBat" xml:space="preserve">
+    <value>Bat</value>
+  </data>
+  <data name="MotifCandy" xml:space="preserve">
+    <value>Sweet</value>
+  </data>
+  <data name="MotifWeb" xml:space="preserve">
+    <value>Spider web</value>
+  </data>
+  <data name="MotifCake" xml:space="preserve">
+    <value>Birthday cake</value>
+  </data>
+  <data name="MotifBalloon" xml:space="preserve">
+    <value>Balloon</value>
+  </data>
+  <data name="MotifParty" xml:space="preserve">
+    <value>Party popper</value>
+  </data>
+  <data name="MotifTeddy" xml:space="preserve">
+    <value>Teddy bear</value>
+  </data>
+  <data name="MotifHeart" xml:space="preserve">
+    <value>Heart</value>
+  </data>
+  <data name="MotifRing" xml:space="preserve">
+    <value>Ring</value>
+  </data>
+  <data name="MotifBouquet" xml:space="preserve">
+    <value>Bouquet</value>
+  </data>
+  <data name="MotifDove" xml:space="preserve">
+    <value>Dove</value>
+  </data>
+  <data name="MotifChurch" xml:space="preserve">
+    <value>Church</value>
+  </data>
+  <data name="MotifTurkey" xml:space="preserve">
+    <value>Turkey</value>
+  </data>
+  <data name="MotifChoose" xml:space="preserve">
+    <value>Motif…</value>
+  </data>
+  <data name="MotifChooseTip" xml:space="preserve">
+    <value>Put a motif on the label: a gift, a Christmas tree, a heart …</value>
+  </data>
+  <data name="MotifTitle" xml:space="preserve">
+    <value>Choose a motif</value>
+  </data>
+  <data name="MotifUse" xml:space="preserve">
+    <value>Use motif</value>
+  </data>
+  <data name="MotifCredit" xml:space="preserve">
+    <value>Motifs: Fluent Emoji © Microsoft (MIT licence)</value>
   </data>
 </root>

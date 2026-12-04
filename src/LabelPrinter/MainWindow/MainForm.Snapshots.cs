@@ -45,6 +45,8 @@ public sealed partial class MainForm
                     case "templatedir": _templates = new TemplateLibrary(arg); break; // keeps test templates out of the user's own
                     case "savetemplate": _templates.Save(arg, CurrentDocument()); break;
                     case "saveprompt": await CaptureDialog(file, SaveAsTemplate); break;
+                    case "motifs": await CaptureDialog(file, () => { using var d = new MotifDialog(); d.ShowDialog(this); }); break;
+                    case "motif": _pictureDither.Checked = false; SetPicture(Motifs.PictureData(arg)); break;
                     case var t when t.StartsWith("templates"): // templates, templates=<group index>, templates=?<search>
                         await CaptureDialog(file, () =>
                         {

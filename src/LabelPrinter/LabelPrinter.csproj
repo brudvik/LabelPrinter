@@ -45,6 +45,9 @@
     <!-- Icons: Fluent UI System Icons (MIT), cut down to the icons the app uses (see tools/subset-icons.py). -->
     <EmbeddedResource Include="Resources\Fonts\*.ttf" LogicalName="LabelPrinter.Fonts.%(Filename)%(Extension)" />
     <None Include="Resources\Fonts\LICENSE-FluentSystemIcons.txt" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Motifs for labels: Fluent Emoji, High Contrast (MIT), rendered to PNG by tools/build-motifs.py. -->
+    <EmbeddedResource Include="Resources\Motifs\*.png" LogicalName="LabelPrinter.Motifs.%(Filename)%(Extension)" />
+    <None Include="Resources\Motifs\LICENSE-FluentEmoji.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

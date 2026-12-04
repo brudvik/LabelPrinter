@@ -10,6 +10,7 @@ including the one Clas Ohlson sells as *Etikettskriver Bluetooth BT-M110*. Norwe
 - QR codes, Code 128 and EAN-13 barcodes, sized to whole printer dots so they scan
 - Variables: `{date}`, `{date+14}`, `{date:MMMM yyyy}`, `{time}`, and `{counter}` that numbers each copy
 - Print from a CSV list (Excel, Sheets, plain text): one label per row, columns as variables like `{name}`
+- 32 motifs for gift tags and holiday labels (gift, Christmas tree, star, heart, pumpkin, rabbit, cake …)
 - Logos and pictures, printed as dot patterns for photos (Floyd–Steinberg dithering) or crisp black and white for logos; stored inside the .label file
 - Print darkness 1–15 for direct USB printing (6 = normal, as the driver)
 - Print preview of every label in a job (each list row and counter value) before printing
@@ -74,6 +75,8 @@ The driver test prints to a file, not to paper, and is skipped on PCs without th
 | `src/LabelPrinter/Resources/Strings*.resx` | UI text: `Strings.resx` English, `Strings.nb.resx` Norwegian |
 | `src/LabelPrinter/Resources/Fonts/` | Icon fonts: [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) © Microsoft, MIT licence (see the licence file there), cut down to the icons used |
 | `tools/subset-icons.py` | Rebuilds the icon fonts; to add an icon, add its name there |
+| `src/LabelPrinter/Resources/Motifs/` | Label motifs (gift, Christmas tree, pumpkin …): [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) High Contrast © Microsoft, MIT licence, rendered to PNG |
+| `tools/build-motifs.py` | Rebuilds the motifs (needs `pip install resvg-py`); to add one, add it there and in `Labels/Motifs.cs` |
 | `tests/LabelPrinter.Tests/` | xUnit tests, in the same folders as the code they test |
 
 **House rules** (checked by `CodebaseRulesTests` on every test run): no source file over 300 lines –
