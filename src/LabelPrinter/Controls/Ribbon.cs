@@ -128,6 +128,7 @@ public sealed class Ribbon : Control
         if (_shown < 0) return;
         var page = _pages[_shown].Page;
         int inner = Math.Max(0, Width - 2 * Gap - 2 * Radius);
+        page.FitTo(inner);
         int height = page.GetPreferredSize(new Size(inner, 0)).Height;
         var panel = PanelArea(height);
         page.Bounds = new Rectangle(panel.X + Radius, panel.Y + Radius, inner, height);
@@ -143,108 +144,5 @@ public sealed class Ribbon : Control
         var box = new RectangleF(panel.X, panel.Y, panel.Width - 1, panel.Height - 1);
         Theme.FillRounded(e.Graphics, Theme.Card, box, Radius);
         Theme.DrawRounded(e.Graphics, Theme.Border, box, Radius);
-    }
-}
-
-/// <summary>One tab's page of the ribbon: its groups side by side (wrapping when the window is narrow).</summary>
-public sealed class RibbonPage : FlowLayoutPanel
-{
-    public RibbonPage(Font font)
-    {
-        Font = font;
-        BackColor = Theme.Card;
-        WrapContents = true;
-        Margin = Padding.Empty;
-        Padding = Padding.Empty;
-    }
-
-    /// <summary>The height a group's row of commands has (big buttons: icon over text), so captions line up.</summary>
-    public int RowHeight => Math.Max(LogicalToDeviceUnits(48), Font.Height * 2 + LogicalToDeviceUnits(18));
-
-    /// <summary>A named group of commands; returns its toolbar (items can be added later).</summary>
-    public ToolStrip AddGroup(string name, params ToolStripItem[] items)
-    {
-        var group = new RibbonGroup(name, RowHeight, Font);
-        group.Strip.Items.AddRange(items);
-        group.Fit();
-        Controls.Add(group);
-        return group.Strip;
-    }
-}
-
-/// <summary>A group on a ribbon page: a row of commands, its name under them, a thin line at its right.</summary>
-internal sealed class RibbonGroup : Control
-{
-    private readonly string _name;
-    private readonly int _row;
-
-    public RibbonGroup(string name, int row, Font font)
-    {
-        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw
-            | ControlStyles.UserPaint, true);
-        _name = name;
-        _row = row;
-        Font = font;
-        BackColor = Theme.Card;
-        Margin = Padding.Empty;
-        Strip = new ToolStrip
-        {
-            // Not docked (a ToolStrip docks at the top by default): Fit places it, centred in the group. Docked, it
-            // filled the group from its left edge, and its row moved each time a command was clicked.
-            Dock = DockStyle.None,
-            LayoutStyle = ToolStripLayoutStyle.Flow, GripStyle = ToolStripGripStyle.Hidden, AutoSize = false,
-            BackColor = Theme.Card, Font = font, Padding = Padding.Empty, Tag = ModernRenderer.RibbonTag,
-            ImageScalingSize = new Size(LogicalToDeviceUnits(16), LogicalToDeviceUnits(16)),
-        };
-        Controls.Add(Strip);
-        Strip.ItemAdded += (_, e) => { if (e.Item is { } item) Roomy(item); Fit(); };
-        Strip.LayoutCompleted += (_, _) => { if (Strip.Width != StripWidth()) Fit(); };
-    }
-
-    public ToolStrip Strip { get; }
-
-    /// <summary>
-    /// Gives a small command room round its icon and a little space from its neighbours, so a chosen one
-    /// (bold, an alignment) shows as a comfortable rounded patch rather than a tight box. Commands that
-    /// set their own padding (the big ones) keep it.
-    /// </summary>
-    private void Roomy(ToolStripItem item)
-    {
-        if (item is not (ToolStripButton or ToolStripDropDownButton or ToolStripSplitButton) || item.Padding != Padding.Empty) return;
-        // Kept small at the sides: a wider button would push the last groups to a second row on a normal window.
-        item.Padding = new Padding(LogicalToDeviceUnits(3), LogicalToDeviceUnits(3), LogicalToDeviceUnits(3), LogicalToDeviceUnits(3));
-    }
-
-    private int Side => LogicalToDeviceUnits(8);
-    private int CaptionHeight => Font.Height + LogicalToDeviceUnits(4);
-
-    private int StripWidth() => Strip.Items.Cast<ToolStripItem>().Where(i => i.Available)
-        .Sum(i => i.GetPreferredSize(Size.Empty).Width + i.Margin.Horizontal) + LogicalToDeviceUnits(2);
-
-    /// <summary>Sizes the group to its commands (all in one row, each centred on it) and its name.</summary>
-    public void Fit()
-    {
-        foreach (ToolStripItem item in Strip.Items)
-        {
-            int free = Math.Max(0, _row - item.GetPreferredSize(Size.Empty).Height);
-            item.Margin = new Padding(item.Margin.Left, free / 2, item.Margin.Right, free - free / 2);
-        }
-        int strip = StripWidth();
-        int caption = TextRenderer.MeasureText(_name, Font).Width + LogicalToDeviceUnits(8);
-        int width = Math.Max(strip, caption);
-        Strip.Bounds = new Rectangle(Side + (width - strip) / 2, 0, strip, _row);
-        Size = new Size(width + 2 * Side + 1, _row + CaptionHeight);
-    }
-
-    protected override void OnPaint(PaintEventArgs e)
-    {
-        var g = e.Graphics;
-        using (var back = new SolidBrush(BackColor)) g.FillRectangle(back, ClientRectangle);
-        var caption = new Rectangle(0, _row, Width - 1, CaptionHeight);
-        TextRenderer.DrawText(g, _name, Font, caption, Theme.TextSecondary,
-            TextFormatFlags.HorizontalCenter | TextFormatFlags.Top | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
-        using var pen = new Pen(Theme.Divider);
-        int pad = LogicalToDeviceUnits(6);
-        g.DrawLine(pen, Width - 1, pad, Width - 1, Height - pad);
     }
 }

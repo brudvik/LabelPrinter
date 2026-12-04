@@ -28,4 +28,34 @@ public class RibbonTests
         Assert.Equal(before, buttons.Select(b => b.Bounds).ToArray());
         Assert.True(strip.Left > 0, $"the commands start at the group's edge: strip {strip.Bounds}, group {group.Bounds}");
     });
+
+    private static ToolStripButton Big(string text, Image icon) => new(text, icon)
+    {
+        DisplayStyle = ToolStripItemDisplayStyle.ImageAndText, TextImageRelation = TextImageRelation.ImageAboveText,
+    };
+
+    [Fact]
+    public void Big_buttons_show_only_their_icon_while_the_page_does_not_fit_in_one_row() => UiThread.Run(() =>
+    {
+        using var form = new Form { Width = 2600, Height = 300 };
+        var ribbon = new Ribbon(form.Font, new Size(16, 16)) { Dock = DockStyle.Top };
+        form.Controls.Add(ribbon);
+        using var icon = new Bitmap(24, 24);
+        var page = ribbon.AddPage("Page");
+        var buttons = Enumerable.Range(0, 12).Select(i => Big($"Long command {i}", icon)).ToArray();
+        for (int g = 0; g < 4; g++) page.AddGroup($"Group {g}", buttons[(g * 3)..(g * 3 + 3)]);
+        ribbon.Show(0);
+        form.Show();
+        Application.DoEvents();
+        Assert.All(buttons, b => Assert.Equal(ToolStripItemDisplayStyle.ImageAndText, b.DisplayStyle));
+
+        form.Width = 600;
+        Application.DoEvents();
+        Assert.All(buttons, b => Assert.Equal(ToolStripItemDisplayStyle.Image, b.DisplayStyle));
+        Assert.All(buttons, b => Assert.StartsWith("Long command", b.ToolTipText));
+
+        form.Width = 2600;
+        Application.DoEvents();
+        Assert.All(buttons, b => Assert.Equal(ToolStripItemDisplayStyle.ImageAndText, b.DisplayStyle));
+    });
 }
