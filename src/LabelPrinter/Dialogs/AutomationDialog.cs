@@ -22,14 +22,16 @@ public sealed class AutomationDialog : AppDialog
     {
         Heading(Strings.AutoInboxHeading, first: true);
         Add(_inboxOn);
-        Add(Row(Field(_inboxFolder, 380), Button(Strings.AutoBrowse, Browse)));
+        var inboxRow = Row(Field(_inboxFolder, 380), Button(Strings.AutoBrowse, Browse));
+        Add(inboxRow);
         Hint(Strings.AutoInboxHint);
 
         Heading(Strings.AutoHttpHeading);
         Add(Row(_httpOn, _port));
-        Add(Row(new Label { Text = Strings.AutoKey, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 0, S(8), 0) },
+        var keyRow = Row(new Label { Text = Strings.AutoKey, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 0, S(8), 0) },
             Field(_key, 260), Button(Strings.CopyCommand, () => Clipboard.SetText(_key.Text)),
-            Button(Strings.AutoNewKey, () => _key.Text = AutomationSettings.NewKey())));
+            Button(Strings.AutoNewKey, () => _key.Text = AutomationSettings.NewKey()));
+        Add(keyRow);
         Hint(Strings.AutoHttpHint);
 
         Heading(Strings.AutoJobsHeading);
@@ -50,6 +52,11 @@ public sealed class AutomationDialog : AppDialog
         _max.Value = settings.MaxLabelsPerJob;
         _tray.Checked = settings.KeepRunningInTray;
         _startup.Checked = settings.StartWithWindows;
+        // Each way in is off until turned on: what belongs to it stays grey till then.
+        void Follow() => (inboxRow.Enabled, _port.Enabled, keyRow.Enabled) = (_inboxOn.Checked, _httpOn.Checked, _httpOn.Checked);
+        _inboxOn.CheckedChanged += (_, _) => Follow();
+        _httpOn.CheckedChanged += (_, _) => Follow();
+        Follow();
         foreach (var box in new NumberBox[] { _port, _max })
         {
             box.Font = Font;

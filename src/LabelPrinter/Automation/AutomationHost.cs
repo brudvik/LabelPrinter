@@ -27,6 +27,7 @@ public sealed class AutomationHost : IDisposable
     private readonly AutomationTray _tray;
     private IJobWindow? _window;
     private InboxWatcher? _inbox;
+    private HttpApi? _http;
     private bool _applied;   // settings were put in force before (so a change of the start at sign-in is the user's)
 
     private AutomationHost(AutomationSettings settings, bool startHidden)
@@ -89,6 +90,18 @@ public sealed class AutomationHost : IDisposable
                 problems.Add(string.Format(Strings.AutoInboxProblem, ex.Message));
             }
         }
+        _http?.Dispose();
+        _http = null;
+        if (settings.HttpEnabled && settings.HttpKey.Length < HttpApi.MinKeyLength)
+            problems.Add(Strings.AutoHttpNoKey); // on, but no one could get in: said rather than silently refused
+        else if (settings.HttpEnabled)
+        {
+            try { _http = new HttpApi(settings.HttpPort, settings.HttpKey, Queue, new TemplateLibrary()); }
+            catch (System.Net.HttpListenerException ex)
+            {
+                problems.Add(string.Format(Strings.AutoHttpProblem, settings.HttpPort, ex.Message));
+            }
+        }
         Problem = problems.Count > 0 ? string.Join("\n", problems) : null;
         _tray.Update();
         StateChanged?.Invoke();
@@ -111,6 +124,7 @@ public sealed class AutomationHost : IDisposable
     public void Dispose()
     {
         _inbox?.Dispose();
+        _http?.Dispose();
         _tray.Dispose();
         Queue.Dispose();
         if (Current == this) Current = null;

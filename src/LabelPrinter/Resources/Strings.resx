@@ -2121,4 +2121,34 @@ little Emma!</value>
   --field     a value for a field; with --data, the same on every row
 The job goes to the job list (Printer › Jobs). Exit code 0: taken; 2: the command was wrong.</value>
   </data>
+  <data name="HttpNotObject" xml:space="preserve">
+    <value>The body must be a JSON object.</value>
+  </data>
+  <data name="HttpNoTemplate" xml:space="preserve">
+    <value>Say which template to print: "template".</value>
+  </data>
+  <data name="HttpBadCopies" xml:space="preserve">
+    <value>"copies" must be a whole number.</value>
+  </data>
+  <data name="HttpBadRows" xml:space="preserve">
+    <value>"rows" must be a list of objects with plain values, and "fields" one such object.</value>
+  </data>
+  <data name="HttpBadJson" xml:space="preserve">
+    <value>The body is not JSON: {0}</value>
+  </data>
+  <data name="HttpNoKey" xml:space="preserve">
+    <value>The key is missing or wrong: send it in the X-Api-Key header.</value>
+  </data>
+  <data name="HttpNoJob" xml:space="preserve">
+    <value>No job with that number.</value>
+  </data>
+  <data name="HttpNotFound" xml:space="preserve">
+    <value>Nothing here. Try GET /status, GET /templates, POST /print or GET /jobs/&lt;number&gt;.</value>
+  </data>
+  <data name="HttpTooBig" xml:space="preserve">
+    <value>The request is too large.</value>
+  </data>
+  <data name="AutoHttpNoKey" xml:space="preserve">
+    <value>The web address is on but has no key, so no one can use it: choose New key in the settings.</value>
+  </data>
 </root>

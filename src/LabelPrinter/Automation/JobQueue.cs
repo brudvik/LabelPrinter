@@ -45,6 +45,9 @@ public sealed class JobQueue : IDisposable
         get { lock (_lock) return _jobs.Count(j => j.Status is JobStatus.Queued or JobStatus.NeedsApproval); }
     }
 
+    /// <summary>Whether there is a printer to print through now (the window is open, or hidden beside the clock).</summary>
+    public bool HasPrinter => _printer is not null;
+
     /// <summary>While paused, jobs come in and wait; none is printed.</summary>
     public bool Paused
     {

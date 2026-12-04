@@ -2123,4 +2123,34 @@ lille Emma!</value>
 Jobben havner i jobblisten (Skriver › Jobber). Avslutningskode 0: tatt imot; 2: kommandoen var feil.
 (--template, --data, --copies og --field virker også.)</value>
   </data>
+  <data name="HttpNotObject" xml:space="preserve">
+    <value>Innholdet må være et JSON-objekt.</value>
+  </data>
+  <data name="HttpNoTemplate" xml:space="preserve">
+    <value>Si hvilken mal som skal skrives ut: "template" (eller "mal").</value>
+  </data>
+  <data name="HttpBadCopies" xml:space="preserve">
+    <value>"copies" ("antall") må være et heltall.</value>
+  </data>
+  <data name="HttpBadRows" xml:space="preserve">
+    <value>"rows" ("rader") må være en liste med objekter med enkle verdier, og "fields" ("felt") ett slikt objekt.</value>
+  </data>
+  <data name="HttpBadJson" xml:space="preserve">
+    <value>Innholdet er ikke JSON: {0}</value>
+  </data>
+  <data name="HttpNoKey" xml:space="preserve">
+    <value>Nøkkelen mangler eller er feil: send den i headeren X-Api-Key.</value>
+  </data>
+  <data name="HttpNoJob" xml:space="preserve">
+    <value>Ingen jobb med det nummeret.</value>
+  </data>
+  <data name="HttpNotFound" xml:space="preserve">
+    <value>Ingenting her. Prøv GET /status, GET /templates, POST /print eller GET /jobs/&lt;nummer&gt;.</value>
+  </data>
+  <data name="HttpTooBig" xml:space="preserve">
+    <value>Forespørselen er for stor.</value>
+  </data>
+  <data name="AutoHttpNoKey" xml:space="preserve">
+    <value>Nettadressen er på, men har ingen nøkkel, så ingen kan bruke den: velg Ny nøkkel i innstillingene.</value>
+  </data>
 </root>
