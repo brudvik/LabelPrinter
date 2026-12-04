@@ -79,9 +79,12 @@ public sealed partial class MainForm
         return things;
     }
 
-    /// <summary>Moves each thing by its step (one undo step for all).</summary>
+    private static RectangleF LabelArea(LabelDocument doc) => new(0, 0, (float)doc.WidthMm, (float)doc.HeightMm);
+
+    /// <summary>Moves each thing by its step, never off the label (one undo step for all).</summary>
     private void MoveThings(LabelDocument doc, List<(List<int> Members, RectangleF Box)> things, SizeF[] moves)
     {
+        moves = Alignment.KeepOn([.. things.Select(t => t.Box)], moves, LabelArea(doc));
         if (moves.All(m => m.IsEmpty)) return;
         TakeOverLayout();
         doc = CurrentDocument();
@@ -98,11 +101,13 @@ public sealed partial class MainForm
         var doc = CurrentDocument();
         var things = ChosenThings(doc);
         if (things.Count == 0) return;
-        // One thing lines up on the label, inside its margin; several on the box around them all.
+        // One thing lines up on the label, inside its margin; several on the box around them all, as far as
+        // that box lies on the label (a turned text sticking out must not pull the rest off it).
         float m = (float)doc.PaddingMm;
         var reference = things.Count == 1
             ? new RectangleF(m, m, (float)doc.WidthMm - 2 * m, (float)doc.HeightMm - 2 * m)
-            : SelectionBox.Around(things.SelectMany(t => t.Members).Select(i => doc.Elements[i]));
+            : RectangleF.Intersect(SelectionBox.Around(things.SelectMany(t => t.Members).Select(i => doc.Elements[i])), LabelArea(doc));
+        if (reference.IsEmpty) reference = LabelArea(doc);
         MoveThings(doc, things, Alignment.Align([.. things.Select(t => t.Box)], reference, how));
     }
 

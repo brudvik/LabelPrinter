@@ -54,4 +54,14 @@ public class TurnAndAlignTests
         Assert.Equal([SizeF.Empty, SizeF.Empty, new SizeF(5, 0)], moves);
         Assert.All(Alignment.Distribute(boxes[..2], horizontal: true), m => Assert.Equal(SizeF.Empty, m));
     }
+
+    [Fact]
+    public void Lining_up_never_moves_a_box_off_the_label()
+    {
+        var label = new RectangleF(0, 0, 40, 30);
+        var kept = Alignment.KeepOn([new RectangleF(5, 5, 10, 10)], [new SizeF(0, -8)], label);
+        Assert.Equal(new SizeF(0, -5), kept[0]); // stops at the top edge
+        var big = Alignment.KeepOn([new RectangleF(0, 0, 50, 10)], [new SizeF(-3, 0)], label);
+        Assert.Equal(new SizeF(-3, 0), big[0]); // wider than the label: left as asked
+    }
 }

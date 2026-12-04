@@ -46,4 +46,22 @@ public static class Alignment
         }
         return moves;
     }
+
+    /// <summary>
+    /// The moves changed so no box ends up off the label (<paramref name="label"/>): one that would stick out
+    /// is moved back just enough, as far as it fits. Lining up must never push something off the label.
+    /// </summary>
+    public static SizeF[] KeepOn(IReadOnlyList<RectangleF> boxes, SizeF[] moves, RectangleF label)
+    {
+        var kept = new SizeF[moves.Length];
+        for (int i = 0; i < moves.Length; i++)
+        {
+            var b = boxes[i];
+            float x = b.X + moves[i].Width, y = b.Y + moves[i].Height;
+            if (b.Width <= label.Width) x = Math.Clamp(x, label.Left, label.Right - b.Width);
+            if (b.Height <= label.Height) y = Math.Clamp(y, label.Top, label.Bottom - b.Height);
+            kept[i] = new SizeF(x - b.X, y - b.Y);
+        }
+        return kept;
+    }
 }
