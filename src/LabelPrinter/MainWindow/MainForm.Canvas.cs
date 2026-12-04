@@ -62,21 +62,17 @@ public sealed partial class MainForm
     }
 
     /// <summary>
-    /// The handle of what is chosen under <paramref name="p"/>: one element's own handles, or those of the box
-    /// around several. None when the pointer is not on a handle.
+    /// The handle of what is chosen under <paramref name="p"/>: the turning handle, or one element's own
+    /// handles, or those of the box around several. None when the pointer is not on a handle.
     /// </summary>
-    private static Grip GripAt(LabelDocument doc, List<int> chosen, PointF p, float reach, out float rotation)
+    private Grip GripAt(LabelDocument doc, List<int> chosen, PointF p, float reach, out float rotation)
     {
         rotation = 0;
-        if (chosen.Count == 1)
-        {
-            var e = doc.Elements[chosen[0]];
-            rotation = (float)e.Rotation;
-            return ElementFrame.HitTest(e.Bounds, rotation, p, reach) is var g and not Grip.Body ? g : Grip.None;
-        }
         if (chosen.Count == 0) return Grip.None;
-        var box = SelectionBox.Around(chosen.Select(i => doc.Elements[i]));
-        return ElementFrame.HitTest(box, 0, p, reach) is var b and not Grip.Body ? b : Grip.None;
+        var box = ChosenFrame(doc, chosen, out rotation);
+        var turn = TurnHandleAt(box, rotation);
+        if (MathF.Sqrt((turn.X - p.X) * (turn.X - p.X) + (turn.Y - p.Y) * (turn.Y - p.Y)) <= reach) return Grip.Rotate;
+        return ElementFrame.HitTest(box, rotation, p, reach) is var g and not Grip.Body ? g : Grip.None;
     }
 
     private CanvasDrag NewDrag(LabelDocument doc, Grip grip, PointF p, Point at, int reselect = -1)
@@ -181,7 +177,8 @@ public sealed partial class MainForm
 
         _guides = [];
         var placed = new Dictionary<int, LabelElement>();
-        if (drag.Grip == Grip.Body)
+        if (drag.Grip == Grip.Rotate) placed = TurnTo(drag, p, modifiers);
+        else if (drag.Grip == Grip.Body)
         {
             var delta = new SizeF(p.X - drag.StartMm.X, p.Y - drag.StartMm.Y);
             if (snap) (delta, _guides) = Snapping.Move(drag.StartBox, delta, targets, reach, grid);
@@ -228,6 +225,7 @@ public sealed partial class MainForm
         int reselect = _drag?.Reselect ?? -1;
         _drag = null;
         _guides = [];
+        _turnShown = null;
         if (moved) UpdateTitle(); // one undo step for the whole drag
         else if (reselect >= 0) SelectWithGroup(CurrentDocument(), reselect);
         _preview.Invalidate();
@@ -273,6 +271,7 @@ public sealed partial class MainForm
         var p = ToMm(at);
         float reach = HandleReach / PixelsPerMm;
         var grip = GripAt(doc, SelectedIndices(doc), p, reach, out float rotation);
+        if (grip == Grip.Rotate) return Cursors.Hand;
         if (grip != Grip.None)
             return ((int)MathF.Round(ElementFrame.Direction(grip, rotation) / 45) % 4) switch
             {

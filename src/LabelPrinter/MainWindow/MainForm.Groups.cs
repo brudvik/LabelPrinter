@@ -159,7 +159,10 @@ public sealed partial class MainForm
         var menu = new ContextMenuStrip { ImageScalingSize = IconSize, Font = Font };
         var groupItems = GroupItems(shortcuts: false);
         menu.Items.AddRange([.. groupItems, new ToolStripSeparator(), duplicate, delete,
-            new ToolStripSeparator(), .. OrderItems(shortcuts: false), new ToolStripSeparator(), hide]);
+            new ToolStripSeparator(), .. OrderItems(shortcuts: false),
+            new ToolStripMenuItem(Strings.MenuAlign, _icons.Glyph(Icons.ObjectLeft), AlignItems()),
+            new ToolStripMenuItem(Strings.MenuTurn, _icons.Glyph(Icons.Rotate), TurnItems(shortcuts: false)),
+            new ToolStripSeparator(), hide]);
         menu.Opening += (_, _) =>
         {
             UpdateElementCommands();

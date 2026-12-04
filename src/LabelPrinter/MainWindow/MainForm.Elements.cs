@@ -76,6 +76,8 @@ public sealed partial class MainForm
         foreach (var c in _elementCommands) c.Enabled = chosen.Count > 0;
         foreach (var c in _groupCommands) c.Enabled = chosen.Count >= 2;
         foreach (var c in _ungroupCommands) c.Enabled = chosen.Any(i => _arrangement.Elements[i].Group != 0);
+        bool spread = chosen.Count >= 3 && ChosenThings(_arrangement).Count >= 3;
+        foreach (var c in _distributeCommands) c.Enabled = spread;
     }
 
     /// <summary>Insert's commands, for the menu and the toolbar (each needs items of its own).</summary>

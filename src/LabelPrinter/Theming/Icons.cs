@@ -105,6 +105,12 @@ public sealed class Icons
     public static readonly IconGlyph Forward = new(0xE9AA, 0xE9BC); // position_forward
     public static readonly IconGlyph Backward = new(0xE9A8, 0xE9BA); // position_backward
     public static readonly IconGlyph ToBack = new(0xE9AC, 0xE9BE); // position_to_back
+    public static readonly IconGlyph ObjectLeft = new(0xE033, 0xE033); // align_left
+    public static readonly IconGlyph ObjectCenter = new(0xE025, 0xE025); // align_center_horizontal
+    public static readonly IconGlyph ObjectRight = new(0xE039, 0xE039); // align_right
+    public static readonly IconGlyph DistributeH = new(0xE042, 0xE042); // align_space_evenly_horizontal
+    public static readonly IconGlyph DistributeV = new(0xE043, 0xE043); // align_space_evenly_vertical
+    public static readonly IconGlyph RotateLeft = new(0xF187, 0xF187); // arrow_rotate_counterclockwise
 
     // ---------- the fonts ----------
 

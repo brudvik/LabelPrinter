@@ -63,16 +63,9 @@ public sealed partial class MainForm
             g.SmoothingMode = SmoothingMode.AntiAlias;
             // One element: its own outline and handles. Several: a thin outline round each, and the handles
             // on the box around them all, which sizes them together.
-            RectangleF box;
-            float rotation = 0;
-            if (chosen.Count == 1)
+            var box = ChosenFrame(doc, chosen, out float rotation);
+            if (chosen.Count > 1)
             {
-                box = doc.Elements[chosen[0]].Bounds;
-                rotation = (float)doc.Elements[chosen[0]].Rotation;
-            }
-            else
-            {
-                box = SelectionBox.Around(chosen.Select(i => doc.Elements[i]));
                 using var thin = new Pen(SelectionColor.WithAlpha(150), Math.Max(1, Px(1)));
                 foreach (int i in chosen)
                     g.DrawPolygon(thin, ElementFrame.Corners(doc.Elements[i].Bounds, (float)doc.Elements[i].Rotation).Select(Screen).ToArray());
@@ -80,6 +73,7 @@ public sealed partial class MainForm
             using var outline = new Pen(SelectionColor, Math.Max(1f, Px(1) * 1.5f));
             if (!_preview.Focused || chosen.Count > 1) outline.DashStyle = DashStyle.Dash; // keys elsewhere, or the box round several
             g.DrawPolygon(outline, ElementFrame.Corners(box, rotation).Select(Screen).ToArray());
+            PaintTurnHandle(g, box, rotation, Screen);
             int size = Px(8);
             using var fill = new SolidBrush(Color.White);
             using var border = new Pen(SelectionColor, Math.Max(1f, Px(1) * 1.5f));

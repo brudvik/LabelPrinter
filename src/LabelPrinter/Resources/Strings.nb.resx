@@ -1320,4 +1320,43 @@ lille Emma!</value>
   <data name="MenuDeleteElements" xml:space="preserve">
     <value>Slett elementer</value>
   </data>
+  <data name="MenuAlign" xml:space="preserve">
+    <value>Juster</value>
+  </data>
+  <data name="MenuTurn" xml:space="preserve">
+    <value>Roter</value>
+  </data>
+  <data name="AlignLefts" xml:space="preserve">
+    <value>Venstre kanter</value>
+  </data>
+  <data name="AlignCentres" xml:space="preserve">
+    <value>Midten (vannrett)</value>
+  </data>
+  <data name="AlignRights" xml:space="preserve">
+    <value>Høyre kanter</value>
+  </data>
+  <data name="AlignTops" xml:space="preserve">
+    <value>Øvre kanter</value>
+  </data>
+  <data name="AlignMiddles" xml:space="preserve">
+    <value>Midten (loddrett)</value>
+  </data>
+  <data name="AlignBottoms" xml:space="preserve">
+    <value>Nedre kanter</value>
+  </data>
+  <data name="DistributeAcross" xml:space="preserve">
+    <value>Fordel jevnt vannrett</value>
+  </data>
+  <data name="DistributeDown" xml:space="preserve">
+    <value>Fordel jevnt loddrett</value>
+  </data>
+  <data name="TurnRight" xml:space="preserve">
+    <value>90° med klokka</value>
+  </data>
+  <data name="TurnLeft" xml:space="preserve">
+    <value>90° mot klokka</value>
+  </data>
+  <data name="TurnStraight" xml:space="preserve">
+    <value>Rett opp (0°)</value>
+  </data>
 </root>

@@ -71,6 +71,8 @@ public sealed partial class MainForm
         format.DropDownItems.Add(new ToolStripSeparator());
         format.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuOrder, _icons.Glyph(Icons.ToFront), OrderItems(shortcuts: true)));
         format.DropDownItems.AddRange(GroupItems(shortcuts: true));
+        format.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuAlign, _icons.Glyph(Icons.ObjectLeft), AlignItems()));
+        format.DropDownItems.Add(new ToolStripMenuItem(Strings.MenuTurn, _icons.Glyph(Icons.Rotate), TurnItems(shortcuts: true)));
         format.DropDownItems.Add(AutoArrangeMenuItem());
 
         var view = new ToolStripMenuItem(Strings.MenuView);

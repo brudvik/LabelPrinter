@@ -81,6 +81,8 @@ public sealed partial class MainForm
                     case "delete": DeleteSelected(); break;
                     case "dup": DuplicateSelected(); break;
                     case "all": SelectAll(); break;
+                    case "align": AlignSelected(Enum.Parse<AlignTo>(arg)); break;
+                    case "spread": DistributeSelected(arg == "h"); break;
                     case "type": BeginTextInPlace(SelectedIndices(CurrentDocument()).LastOrDefault(-1)); break; // open the chosen text on the label
                     case "add": ToggleInSelection(CurrentDocument(), int.Parse(arg)); break; // add=<index>: as a Ctrl-click
                     case "group": GroupSelected(); break;
@@ -226,9 +228,13 @@ public sealed partial class MainForm
         float dy = float.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture);
         var doc = CurrentDocument();
         var chosen = SelectedIndices(doc);
-        var box = chosen.Count == 1 ? doc.Elements[chosen[0]].Bounds : SelectionBox.Around(chosen.Select(i => doc.Elements[i]));
-        float rotation = chosen.Count == 1 ? (float)doc.Elements[chosen[0]].Rotation : 0;
-        var from = grip == Grip.Body ? ElementFrame.Centre(box) : ElementFrame.HandleAt(box, rotation, grip);
+        var box = ChosenFrame(doc, chosen, out float rotation);
+        var from = grip switch
+        {
+            Grip.Body => ElementFrame.Centre(box),
+            Grip.Rotate => TurnHandleAt(box, rotation),
+            _ => ElementFrame.HandleAt(box, rotation, grip),
+        };
         _drag = NewDrag(doc, grip, from, Point.Empty);
         _drag.Started = true;
         TakeOverLayout();

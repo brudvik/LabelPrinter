@@ -1319,4 +1319,43 @@ little Emma!</value>
   <data name="MenuDeleteElements" xml:space="preserve">
     <value>Delete elements</value>
   </data>
+  <data name="MenuAlign" xml:space="preserve">
+    <value>Align</value>
+  </data>
+  <data name="MenuTurn" xml:space="preserve">
+    <value>Turn</value>
+  </data>
+  <data name="AlignLefts" xml:space="preserve">
+    <value>Left edges</value>
+  </data>
+  <data name="AlignCentres" xml:space="preserve">
+    <value>Centres (across)</value>
+  </data>
+  <data name="AlignRights" xml:space="preserve">
+    <value>Right edges</value>
+  </data>
+  <data name="AlignTops" xml:space="preserve">
+    <value>Top edges</value>
+  </data>
+  <data name="AlignMiddles" xml:space="preserve">
+    <value>Middles (down)</value>
+  </data>
+  <data name="AlignBottoms" xml:space="preserve">
+    <value>Bottom edges</value>
+  </data>
+  <data name="DistributeAcross" xml:space="preserve">
+    <value>Space evenly across</value>
+  </data>
+  <data name="DistributeDown" xml:space="preserve">
+    <value>Space evenly down</value>
+  </data>
+  <data name="TurnRight" xml:space="preserve">
+    <value>90° clockwise</value>
+  </data>
+  <data name="TurnLeft" xml:space="preserve">
+    <value>90° anticlockwise</value>
+  </data>
+  <data name="TurnStraight" xml:space="preserve">
+    <value>Straight (0°)</value>
+  </data>
 </root>

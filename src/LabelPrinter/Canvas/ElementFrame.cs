@@ -1,6 +1,6 @@
 namespace LabelPrinter;
 
-/// <summary>What a point on the label touches: an element's body, one of its eight handles, or nothing.</summary>
+/// <summary>What a point on the label touches: an element's body, one of its eight handles, the turning handle, or nothing.</summary>
 public enum Grip
 {
     None,
@@ -13,6 +13,7 @@ public enum Grip
     SW,
     W,
     NW,
+    Rotate,
 }
 
 /// <summary>
