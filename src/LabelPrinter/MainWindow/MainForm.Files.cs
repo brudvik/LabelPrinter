@@ -32,7 +32,7 @@ public sealed partial class MainForm
     {
         if (!HasUnsavedWork) return true;
 
-        var answer = MessageDialog.AskSave(this, DocumentName);
+        var answer = MessageDialog.AskSave(this, ShownTitle); // the name on its tab, also for a label not saved yet
         return answer switch
         {
             DialogResult.Yes => Save(),

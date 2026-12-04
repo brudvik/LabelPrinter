@@ -72,9 +72,12 @@ public sealed class AppSettings
             RecentFiles.RemoveRange(MaxRecentFiles, RecentFiles.Count - MaxRecentFiles);
     }
 
-    /// <summary>The app's own folder under the user's AppData: settings, and the user's templates.</summary>
-    public static string Folder => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LabelPrinter");
+    /// <summary>
+    /// The app's own folder under the user's AppData: settings, and the user's templates. LABELPRINTER_SETTINGS_DIR
+    /// puts it elsewhere, so a test run can start, change and close the app without touching the user's own.
+    /// </summary>
+    public static string Folder => Environment.GetEnvironmentVariable("LABELPRINTER_SETTINGS_DIR") is { Length: > 0 } dir ? dir
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LabelPrinter");
 
     private static string FilePath => Path.Combine(Folder, "settings.json");
 

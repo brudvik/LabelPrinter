@@ -65,6 +65,7 @@ public sealed partial class MainForm
         ApplyDocument(s.Document, s.File);
         if (_history is null) ResetUndo();
         else UpdateUndoCommands();
+        UpdateCards(reset: true); // the cards this label uses open, the rest close, as when it was opened
         _selected = [.. s.Selected.Where(k => IndexOf(_arrangement, k) >= 0)];
         UpdateElementCommands();
         UpdatePreview();
@@ -144,6 +145,9 @@ public sealed partial class MainForm
         string first = s.Document.Elements.OfType<TextElement>().Select(t => t.Text.Split('\n')[0].Trim()).FirstOrDefault(t => t.Length > 0) ?? "";
         return first.Length == 0 ? Strings.Untitled : first.Length > 28 ? first[..28] + "…" : first;
     }
+
+    /// <summary>The name on the shown tab.</summary>
+    private string ShownTitle => SlotTitle(new DocumentSlot { Document = CurrentDocument(), File = _currentFile });
 
     /// <summary>The tab row as the tabs are now; the shown tab from the window itself.</summary>
     private void UpdateDocumentTabs()
