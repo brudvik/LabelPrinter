@@ -71,6 +71,7 @@ public sealed partial class MainForm
         {
             _text.Focus();
             if (_openAtStart is not null) OpenFile(_openAtStart);
+            SingleInstance.Current?.SetReceiver(file => { if (IsHandleCreated && !IsDisposed) BeginInvoke(() => OpenFromOtherStart(file)); });
             await RefreshPrinterState();
             _statusTimer.Start();
         };
@@ -90,6 +91,7 @@ public sealed partial class MainForm
                 _discardOnClose = _slots[_activeSlot].Discard;
             }
             _statusTimer.Stop();
+            SingleInstance.Current?.SetReceiver(null); // what comes now waits for the next window, or is dropped
             StopAutosave();
             SaveSettings();
         };

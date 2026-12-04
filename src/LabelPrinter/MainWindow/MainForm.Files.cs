@@ -150,4 +150,15 @@ public sealed partial class MainForm
         && files[0].EndsWith(LabelDocument.FileExtension, StringComparison.OrdinalIgnoreCase)
             ? files[0]
             : null;
+
+    /// <summary>
+    /// Another start of the app handed over <paramref name="file"/> (null: none, just come forward): the
+    /// window comes forward and the file opens in a tab, or its tab is shown if it is open already.
+    /// </summary>
+    private void OpenFromOtherStart(string? file)
+    {
+        if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+        Activate();
+        if (file is not null && !_printing) OpenFile(file);
+    }
 }

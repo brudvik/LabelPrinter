@@ -11,6 +11,9 @@ internal static class Program
         // text and choices carry over through the saved settings.
         // A .label file given on the command line (e.g. double-clicked in Explorer) opens at start.
         string? open = args.FirstOrDefault(a => a.EndsWith(LabelDocument.FileExtension, StringComparison.OrdinalIgnoreCase));
+        // One app at a time: with one already open, the file goes there (in a tab) and this start ends.
+        if (!SingleInstance.Claim(open)) return;
+        using var instance = SingleInstance.Current;
         while (true)
         {
             var settings = AppSettings.Load();
