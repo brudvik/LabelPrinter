@@ -31,11 +31,15 @@ public sealed partial class SearchDropDown
         int searchHeight = 0;
         if (withSearch)
         {
-            box = new TextBox { Dock = DockStyle.Fill, Font = Font, PlaceholderText = Strings.SearchPlaceholder };
+            box = new TextBox { Font = Font, PlaceholderText = Strings.SearchPlaceholder };
+            // In the app's field frame, as every other text field: a plain text box has Windows' own border,
+            // which shows as a white line in the dark theme.
+            var field = new FieldFrame(box) { Dock = DockStyle.Fill };
             var holder = new Panel { Dock = DockStyle.Top, Padding = new Padding(pad), BackColor = Theme.Flyout };
-            searchHeight = box.PreferredHeight + 2 * pad;
+            // The frame's height: the text, its padding (6 + 7 logical pixels, see FieldFrame) and the gap round it.
+            searchHeight = box.PreferredHeight + LogicalToDeviceUnits(13) + 2 * pad;
             holder.Height = searchHeight;
-            holder.Controls.Add(box);
+            holder.Controls.Add(field);
             panel.Controls.Add(holder);
         }
         panel.Size = new Size(width, Math.Min(Items.Count, MaxVisibleItems) * rowHeight + searchHeight + 2);
@@ -175,6 +179,13 @@ public sealed partial class SearchDropDown
         {
             list.Focus();
         }
+    }
+
+    /// <summary>Opens the list as a click would, and returns it (for drawing it to a file in a snapshot run).</summary>
+    internal ToolStripDropDown? OpenForSnapshot()
+    {
+        OpenList(null);
+        return _popup;
     }
 
     /// <summary>The font for an item's sample, made once and kept (null if there is none).</summary>

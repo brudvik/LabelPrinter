@@ -130,6 +130,9 @@ public sealed partial class MainForm
                     case "settings": await CaptureDropDown(_printerSettingsButton!, file); break;
                     case "models": await CaptureDropDown(_modelMenu!, file); break;
                     case "custom": _size.SelectedItem = CustomSizeChoice; break;
+                    case "fontlist": // the font list open, with its search box
+                        if (_font.DropDown.OpenForSnapshot() is { } list) { await Task.Delay(600); Save(list, file); list.Close(); }
+                        break;
                     case "savesize": _settings.LabelSizes.Add(new(arg, (float)_widthMm.Value, (float)_heightMm.Value)); ReloadSizes(arg); break;
                     case "menu": await CaptureDropDown((ToolStripDropDownItem)MainMenuStrip!.Items[int.Parse(arg)], file); break;
                     default: OnSnapshotStep(parts[0], arg, file); break;
