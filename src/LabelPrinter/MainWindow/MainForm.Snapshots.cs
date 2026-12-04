@@ -58,6 +58,11 @@ public sealed partial class MainForm
                         break;
                     case "expand": foreach (var card in new[] { _codeCard, _pictureCard, _dataCard }) card!.Expanded = true; break;
                     case "code": _codeType.SelectedIndex = 1; _codeData.Text = arg; break;
+                    case "wifi": // wifi=name|password: the Wi-Fi form, filled in as a user would
+                        _codeType.SelectedItem = _codeType.Items.Cast<CodeChoice>().First(c => c.Wifi);
+                        _wifiName.Text = arg.Split('|')[0];
+                        _wifiPassword.Text = arg.Split('|').ElementAtOrDefault(1) ?? "";
+                        break;
                     case "dump":
                         File.WriteAllText(Path.ChangeExtension(file, ".txt"), Dump(arg == "preview" ? _split.Panel2 : _split.Panel1, 0)
                             + $"fit={FitScale} scale={PreviewScale} real={RealScale} zoom={_zoom} dots={_showDots.Checked} host={_previewHost.ClientSize} "

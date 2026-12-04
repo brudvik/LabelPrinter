@@ -66,7 +66,9 @@ public sealed partial class MainForm
             _rotate.Checked = d.Rotate90;
             _invert.Checked = d.Invert;
             // An unknown type (a file from a newer version) shows as no code rather than failing.
-            _codeType.SelectedItem = _codeType.Items.Cast<CodeChoice>().FirstOrDefault(c => c.Type == d.CodeType) ?? _codeType.Items[0];
+            // A QR code holding a Wi-Fi network shows as the Wi-Fi form.
+            bool wifi = d.CodeType == CodeType.QrCode && WifiCode.IsWifi(d.CodeData);
+            _codeType.SelectedItem = _codeType.Items.Cast<CodeChoice>().FirstOrDefault(c => c.Type == d.CodeType && c.Wifi == wifi) ?? _codeType.Items[0];
             _codeData.Text = d.CodeData;
             UpdateCodeField();
             _counterStart.Value = Clamp(d.CounterNext, _counterStart);

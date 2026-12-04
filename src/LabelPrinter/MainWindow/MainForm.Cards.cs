@@ -7,8 +7,8 @@ namespace LabelPrinter;
 /// </summary>
 public sealed partial class MainForm
 {
-    /// <summary>An entry in the code type list.</summary>
-    private sealed record CodeChoice(CodeType Type, string Name)
+    /// <summary>An entry in the code type list. <paramref name="Wifi"/>: a QR code filled in as a Wi-Fi form.</summary>
+    private sealed record CodeChoice(CodeType Type, string Name, bool Wifi = false)
     {
         public override string ToString() => Name;
     }
@@ -19,6 +19,7 @@ public sealed partial class MainForm
     private readonly Label _codeProblem = new() { AutoSize = true, Visible = false, Margin = new Padding(0, 4, 0, 0) };
     private string? _codeProblemText;             // why the code is not on the label, if it is not
     private TextBox _insertTarget;                // where the Variables menu inserts: the text, or the code field
+    private FieldFrame? _codeFrame;               // the code field's frame: hidden while the Wi-Fi form shows
 
     // The text column's cards. Code, picture and list fold away when not in use (see UpdateCards).
     private Card? _codeCard, _pictureCard, _dataCard;
@@ -34,6 +35,7 @@ public sealed partial class MainForm
         _codeType.Items.AddRange([
             new CodeChoice(CodeType.None, Strings.CodeNone),
             new CodeChoice(CodeType.QrCode, Strings.CodeQr),
+            new CodeChoice(CodeType.QrCode, Strings.CodeWifi, Wifi: true),
             new CodeChoice(CodeType.Code128, Strings.CodeCode128),
             new CodeChoice(CodeType.Ean13, Strings.CodeEan13),
         ]);
@@ -43,7 +45,9 @@ public sealed partial class MainForm
         _codeType.Margin = new Padding(0, Px(2), 0, Px(8));
         new ToolTip().SetToolTip(_codeType, Strings.CodeTypeTip);
         section.Controls.Add(_codeType);
-        section.Controls.Add(new FieldFrame(_codeData) { Dock = DockStyle.Fill });
+        _codeFrame = new FieldFrame(_codeData) { Dock = DockStyle.Fill };
+        section.Controls.Add(_codeFrame);
+        section.Controls.Add(BuildWifiPanel());
         // Orange-red that reads on both light and dark backgrounds.
         _codeProblem.ForeColor = Theme.IsDark ? Color.FromArgb(255, 160, 100) : Color.FromArgb(190, 60, 0);
         _codeProblem.Margin = new Padding(0, Px(6), 0, 0);
@@ -61,9 +65,10 @@ public sealed partial class MainForm
         if (_codeCard is null || _pictureCard is null || _dataCard is null) return; // still being built
         bool code = SelectedCodeType != CodeType.None, picture = _picture is not null, list = _dataFile is not null;
         string? codeName = (_codeType.SelectedItem as CodeChoice)?.Name;
+        string codeText = IsWifiChoice ? WifiCode.Parse(_codeData.Text)?.Name ?? "" : _codeData.Text;
         _codeCard.Summary = !code ? Strings.CardNone
-            : string.IsNullOrWhiteSpace(_codeData.Text) ? codeName
-            : $"{codeName} · {_codeData.Text}";
+            : string.IsNullOrWhiteSpace(codeText) ? codeName
+            : $"{codeName} · {codeText}";
         _pictureCard.Summary = _picture is null ? Strings.CardNone : string.Format(Strings.PictureInfo, _picture.Width, _picture.Height);
         _dataCard.Summary = (_dataFile, _data) switch
         {
@@ -92,6 +97,7 @@ public sealed partial class MainForm
             CodeType.Ean13 => Strings.CodeDataEan13,
             _ => "",
         };
+        UpdateWifiForm();
     }
 
     /// <summary>

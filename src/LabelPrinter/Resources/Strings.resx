@@ -822,7 +822,7 @@ London SW1A 1AA</value>
     <value>Wi-Fi QR code</value>
   </data>
   <data name="TplWifiDesc" xml:space="preserve">
-    <value>Guests scan it to join the network. Put your own network name and password in the code.</value>
+    <value>Guests scan it to join the network. Fill in the network's name and password in the Code card.</value>
   </data>
   <data name="TplWifiText" xml:space="preserve">
     <value>Wi-Fi
@@ -1029,5 +1029,32 @@ Attic, left side</value>
   </data>
   <data name="MotifCredit" xml:space="preserve">
     <value>Motifs: Fluent Emoji © Microsoft (MIT licence)</value>
+  </data>
+  <data name="CodeWifi" xml:space="preserve">
+    <value>Wi-Fi network</value>
+  </data>
+  <data name="WifiName" xml:space="preserve">
+    <value>Network name</value>
+  </data>
+  <data name="WifiPassword" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="WifiSecurityLabel" xml:space="preserve">
+    <value>Security</value>
+  </data>
+  <data name="WifiWpa" xml:space="preserve">
+    <value>WPA/WPA2/WPA3 (most networks)</value>
+  </data>
+  <data name="WifiWep" xml:space="preserve">
+    <value>WEP (old networks)</value>
+  </data>
+  <data name="WifiOpen" xml:space="preserve">
+    <value>None (open network)</value>
+  </data>
+  <data name="WifiHidden" xml:space="preserve">
+    <value>Hidden network (not shown in lists)</value>
+  </data>
+  <data name="WifiTip" xml:space="preserve">
+    <value>Guests scan the code with the phone camera to join, no typing.</value>
   </data>
 </root>

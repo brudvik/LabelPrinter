@@ -822,7 +822,7 @@ Storgata 1
     <value>Wi-Fi-QR-kode</value>
   </data>
   <data name="TplWifiDesc" xml:space="preserve">
-    <value>Gjester skanner den for å koble til nettet. Skriv inn ditt eget nettverksnavn og passord i koden.</value>
+    <value>Gjester skanner den for å koble til nettet. Fyll inn nettverksnavn og passord i Kode-kortet.</value>
   </data>
   <data name="TplWifiText" xml:space="preserve">
     <value>Wi-Fi
@@ -1029,5 +1029,32 @@ kr 49,90</value>
   </data>
   <data name="MotifCredit" xml:space="preserve">
     <value>Motiver: Fluent Emoji © Microsoft (MIT-lisens)</value>
+  </data>
+  <data name="CodeWifi" xml:space="preserve">
+    <value>Wi-Fi-nettverk</value>
+  </data>
+  <data name="WifiName" xml:space="preserve">
+    <value>Nettverksnavn</value>
+  </data>
+  <data name="WifiPassword" xml:space="preserve">
+    <value>Passord</value>
+  </data>
+  <data name="WifiSecurityLabel" xml:space="preserve">
+    <value>Sikkerhet</value>
+  </data>
+  <data name="WifiWpa" xml:space="preserve">
+    <value>WPA/WPA2/WPA3 (de fleste nett)</value>
+  </data>
+  <data name="WifiWep" xml:space="preserve">
+    <value>WEP (eldre nett)</value>
+  </data>
+  <data name="WifiOpen" xml:space="preserve">
+    <value>Ingen (åpent nett)</value>
+  </data>
+  <data name="WifiHidden" xml:space="preserve">
+    <value>Skjult nettverk (vises ikke i lister)</value>
+  </data>
+  <data name="WifiTip" xml:space="preserve">
+    <value>Gjester skanner koden med mobilkameraet og kobler til uten å skrive.</value>
   </data>
 </root>
