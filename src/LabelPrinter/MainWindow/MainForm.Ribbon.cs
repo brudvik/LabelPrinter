@@ -20,6 +20,7 @@ public sealed partial class MainForm
         BuildInsertPage(ribbon.AddPage(Strings.TabInsert));
         BuildDesignPage(ribbon.AddPage(Strings.TabDesign));
         BuildPrinterPage(ribbon.AddPage(Strings.TabPrinter));
+        BuildJobsPage(ribbon.AddPage(Strings.TabJobs));
         BuildViewPage(ribbon.AddPage(Strings.TabView));
         BuildFormatPage(ribbon);
         return ribbon;

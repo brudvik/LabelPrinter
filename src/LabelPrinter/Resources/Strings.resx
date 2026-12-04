@@ -2151,4 +2151,10 @@ The job goes to the job list (Printer › Jobs). Exit code 0: taken; 2: the comm
   <data name="AutoHttpNoKey" xml:space="preserve">
     <value>The web address is on but has no key, so no one can use it: choose New key in the settings.</value>
   </data>
+  <data name="TabJobs" xml:space="preserve">
+    <value>Jobs</value>
+  </data>
+  <data name="JobsList" xml:space="preserve">
+    <value>Job list</value>
+  </data>
 </root>

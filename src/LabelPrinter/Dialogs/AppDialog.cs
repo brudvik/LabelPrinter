@@ -109,6 +109,17 @@ public class AppDialog : Form
     protected override void OnLoad(EventArgs e)
     {
         if (Owner is null) StartPosition = FormStartPosition.CenterScreen;
+        else if (!Modal && StartPosition == FormStartPosition.CenterParent)
+        {
+            // Windows only centres on the parent for ShowDialog; a window left open beside it (Show) is
+            // placed by hand, over the middle of its owner and inside the screen the owner is on.
+            var owner = Owner.Bounds;
+            var area = Screen.FromControl(Owner).WorkingArea;
+            StartPosition = FormStartPosition.Manual;
+            Location = new Point(
+                Math.Clamp(owner.Left + (owner.Width - Width) / 2, area.Left, Math.Max(area.Left, area.Right - Width)),
+                Math.Clamp(owner.Top + (owner.Height - Height) / 2, area.Top, Math.Max(area.Top, area.Bottom - Height)));
+        }
         base.OnLoad(e);
     }
 }

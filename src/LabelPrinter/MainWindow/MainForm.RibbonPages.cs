@@ -38,9 +38,6 @@ public sealed partial class MainForm
         _printCommands.AddRange([preview, reprint, calibrate]);
         page.AddGroup(Strings.GroupPrint, PrintButton(), preview, reprint, calibrate);
         page.AddGroup(Strings.GroupCopies, new ToolStripLabel(Strings.CounterStart), Host(_counterStart, 64, Strings.CounterStartTip));
-        // Printing for other programs: the job list, and how jobs come in.
-        page.AddGroup(Strings.JobsTitle, BigButton(Strings.JobsTitle, Icons.Jobs, ShowJobs, Strings.JobsTip),
-            SmallButton(Strings.AutoTitle, Icons.Settings, ShowAutomationSettings, withText: true));
     }
 
     private void BuildViewPage(RibbonPage page)

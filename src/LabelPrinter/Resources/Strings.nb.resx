@@ -2153,4 +2153,10 @@ Jobben havner i jobblisten (Skriver › Jobber). Avslutningskode 0: tatt imot; 2
   <data name="AutoHttpNoKey" xml:space="preserve">
     <value>Nettadressen er på, men har ingen nøkkel, så ingen kan bruke den: velg Ny nøkkel i innstillingene.</value>
   </data>
+  <data name="TabJobs" xml:space="preserve">
+    <value>Jobber</value>
+  </data>
+  <data name="JobsList" xml:space="preserve">
+    <value>Jobbliste</value>
+  </data>
 </root>

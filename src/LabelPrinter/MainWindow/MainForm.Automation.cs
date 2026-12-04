@@ -11,9 +11,22 @@ public sealed partial class MainForm : IJobWindow
     private readonly ToolStripStatusLabel _jobsStatus = new() { Visible = false, IsLink = false };
     private readonly ToolStripSeparator _jobsSeparator = new() { Visible = false };
     private JobsDialog? _jobsDialog;
+    private ToolStripButton? _pauseJobs, _openInbox;
     private bool _exiting;   // ending for real (from the tray's menu), not hiding beside the clock
 
     private static AutomationHost? AutoHost => AutomationHost.Current;
+
+    /// <summary>
+    /// The Jobs tab: printing for other programs has its own place, apart from the printer. The queue (the job
+    /// list, pause) and the setup (the watched folder, the settings).
+    /// </summary>
+    private void BuildJobsPage(RibbonPage page)
+    {
+        _pauseJobs = BigButton(Strings.JobsPauseShort, Icons.Pause, () => { if (AutoHost is { } h) h.Queue.Paused = !h.Queue.Paused; }, Strings.JobsPause);
+        page.AddGroup(Strings.JobsGroupQueue, BigButton(Strings.JobsList, Icons.Jobs, ShowJobs, Strings.JobsTip), _pauseJobs);
+        _openInbox = BigButton(Strings.JobsInbox, Icons.Inbox, () => { if (AutoHost is { } h) JobsDialog.OpenInbox(this, h.Settings.InboxFolder); }, Strings.JobsInboxTip);
+        page.AddGroup(Strings.JobsGroupSetup, _openInbox, BigButton(Strings.JobsSettings, Icons.Settings, ShowAutomationSettings, Strings.AutoTitle));
+    }
 
     /// <summary>Lends the job list this window's printer and starts showing its jobs. Called once the window is shown.</summary>
     private void StartAutomation()
@@ -21,6 +34,7 @@ public sealed partial class MainForm : IJobWindow
         _jobsStatus.Image = _icons.Glyph(Icons.Jobs);
         _jobsStatus.BackColor = Theme.Surface;
         _jobsStatus.Click += (_, _) => ShowJobs();
+        UpdateJobsStatus(); // without the app's automation (tests, snapshots): the Jobs tab greyed
         if (AutoHost is not { } host) return;
         host.SetWindow(this, PrintFromQueue);
         host.StateChanged += JobsChanged;
@@ -51,6 +65,14 @@ public sealed partial class MainForm : IJobWindow
     /// <summary>The jobs in the status bar while the app takes them: how many wait, paused, or what is wrong.</summary>
     private void UpdateJobsStatus()
     {
+        if (_pauseJobs is not null && _openInbox is not null)
+        {
+            bool paused = AutoHost?.Queue.Paused == true;
+            _pauseJobs.Text = paused ? Strings.JobsResume : Strings.JobsPauseShort;
+            _pauseJobs.Image = Icons.Render(paused ? Icons.Play : Icons.Pause, BigIconPx, Theme.Text);
+            _pauseJobs.Enabled = AutoHost is not null;
+            _openInbox.Enabled = AutoHost is { Settings.InboxEnabled: true };
+        }
         bool on = AutoHost is { Settings.TakesJobs: true };
         _jobsStatus.Visible = _jobsSeparator.Visible = on;
         if (!on || AutoHost is not { } host) return;

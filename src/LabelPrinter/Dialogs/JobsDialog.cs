@@ -82,7 +82,7 @@ public sealed class JobsDialog : AppDialog
         page.AddGroup(Strings.JobsGroupJob, _approve, _cancel, _retry);
         _pause = Big(Strings.JobsPauseShort, Strings.JobsPause, Icons.Pause, () => _host.Queue.Paused = !_host.Queue.Paused);
         page.AddGroup(Strings.JobsGroupQueue, _pause);
-        _inbox = Big(Strings.JobsInbox, Strings.JobsInboxTip, Icons.Inbox, OpenInbox);
+        _inbox = Big(Strings.JobsInbox, Strings.JobsInboxTip, Icons.Inbox, () => OpenInbox(this, _host.Settings.InboxFolder));
         page.AddGroup(Strings.JobsGroupSetup, Big(Strings.JobsSettings, Strings.AutoTitle, Icons.Settings, showSettings), _inbox);
         return ribbon;
     }
@@ -140,16 +140,17 @@ public sealed class JobsDialog : AppDialog
         _retry.Enabled = job is { Open: false };
     }
 
-    private void OpenInbox()
+    /// <summary>Opens the watched folder in Explorer (made first, if it is not there yet).</summary>
+    public static void OpenInbox(IWin32Window owner, string folder)
     {
         try
         {
-            Directory.CreateDirectory(_host.Settings.InboxFolder);
-            System.Diagnostics.Process.Start("explorer.exe", $"\"{_host.Settings.InboxFolder}\"");
+            Directory.CreateDirectory(folder);
+            System.Diagnostics.Process.Start("explorer.exe", $"\"{folder}\"");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         {
-            MessageDialog.Error(this, ex.Message, Strings.JobsTitle);
+            MessageDialog.Error(owner, ex.Message, Strings.JobsTitle);
         }
     }
 
