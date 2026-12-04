@@ -186,6 +186,9 @@ internal sealed class RibbonGroup : Control
         Margin = Padding.Empty;
         Strip = new ToolStrip
         {
+            // Not docked (a ToolStrip docks at the top by default): Fit places it, centred in the group. Docked, it
+            // filled the group from its left edge, and its row moved each time a command was clicked.
+            Dock = DockStyle.None,
             LayoutStyle = ToolStripLayoutStyle.Flow, GripStyle = ToolStripGripStyle.Hidden, AutoSize = false,
             BackColor = Theme.Card, Font = font, Padding = Padding.Empty, Tag = ModernRenderer.RibbonTag,
             ImageScalingSize = new Size(LogicalToDeviceUnits(16), LogicalToDeviceUnits(16)),

@@ -7,6 +7,20 @@ namespace LabelPrinter;
 public sealed partial class MainForm
 {
     /// <summary>
+    /// Shows <paramref name="image"/> on <paramref name="button"/> with its toolbar's layout held meanwhile:
+    /// WinForms lays the toolbar out while the image is half set, measuring the button too small, and a ribbon
+    /// group sized to that moved the button down and wrapped its last command out of sight.
+    /// </summary>
+    private static void SwapImage(ToolStripButton button, Image image)
+    {
+        if (button.Image == image) return;
+        var owner = button.Owner;
+        owner?.SuspendLayout();
+        button.Image = image;
+        owner?.ResumeLayout(true);
+    }
+
+    /// <summary>
     /// A toolbar button and a menu item that switch the same thing on and off. The button shows the icon's
     /// outline when off and the filled icon in the accent colour when on, so the state reads at a glance.
     /// </summary>
@@ -36,7 +50,7 @@ public sealed partial class MainForm
             if (_syncing) return;
             _syncing = true;
             Button.Checked = value;
-            Button.Image = value ? _on : _off;
+            SwapImage(Button, value ? _on : _off);
             MenuItem.Checked = value;
             _syncing = false;
             Changed?.Invoke();
@@ -78,7 +92,7 @@ public sealed partial class MainForm
             for (int i = 0; i < _buttons.Length; i++)
             {
                 _buttons[i].Checked = _items[i].Checked = i == Selected;
-                _buttons[i].Image = i == Selected ? _on[i] : _off[i];
+                SwapImage(_buttons[i], i == Selected ? _on[i] : _off[i]);
             }
             if (notify) Changed?.Invoke();
         }
