@@ -1724,4 +1724,37 @@ lille Emma!</value>
   <data name="SizeRemoved" xml:space="preserve">
     <value>Størrelsen «{0}» er fjernet fra listen.</value>
   </data>
+  <data name="ListTitle" xml:space="preserve">
+    <value>Liste</value>
+  </data>
+  <data name="ListShow" xml:space="preserve">
+    <value>Vis listen…</value>
+  </data>
+  <data name="ListSearch" xml:space="preserve">
+    <value>Søk i listen</value>
+  </data>
+  <data name="ListOpenOther" xml:space="preserve">
+    <value>Åpne en annen liste…</value>
+  </data>
+  <data name="ListApply" xml:space="preserve">
+    <value>Bruk</value>
+  </data>
+  <data name="ListResetEdits" xml:space="preserve">
+    <value>Angre endringer</value>
+  </data>
+  <data name="ListSummary" xml:space="preserve">
+    <value>{0} av {1} rader valgt: {2} etiketter</value>
+  </data>
+  <data name="ListEditCount" xml:space="preserve">
+    <value>{0} celler endret (filen er uendret)</value>
+  </data>
+  <data name="ListEditedTip" xml:space="preserve">
+    <value>Endret. I filen står det: {0}</value>
+  </data>
+  <data name="ListPreview" xml:space="preserve">
+    <value>Forhåndsvis</value>
+  </data>
+  <data name="ListEditOne" xml:space="preserve">
+    <value>1 celle endret (filen er uendret)</value>
+  </data>
 </root>

@@ -68,6 +68,25 @@ public static class ListPicks
         return plan;
     }
 
+    /// <summary>
+    /// The text for <paramref name="picked"/> rows (0-based) of a list of <paramref name="count"/>, as
+    /// <see cref="ParseRows"/> reads it: "" for every row in order, otherwise numbers and ranges ("1-5, 8, 12-").
+    /// </summary>
+    public static string FormatRows(IEnumerable<int> picked, int count)
+    {
+        var rows = picked.Where(r => r >= 0 && r < count).Distinct().Order().ToList();
+        if (rows.Count == count) return "";
+        var parts = new List<string>();
+        for (int i = 0; i < rows.Count;)
+        {
+            int start = rows[i], end = start;
+            while (i + 1 < rows.Count && rows[i + 1] == end + 1) end = rows[++i];
+            i++;
+            parts.Add(start == end ? $"{start + 1}" : end == count - 1 && end - start > 1 ? $"{start + 1}-" : $"{start + 1}-{end + 1}");
+        }
+        return string.Join(", ", parts);
+    }
+
     /// <summary>The column that most likely holds how many of each row: "antall", "copies", "qty" and the like.</summary>
     public static string? GuessCopiesColumn(IEnumerable<string> columns) =>
         columns.FirstOrDefault(c => c.Trim().ToLowerInvariant() is "antall" or "ant" or "ant." or "eksemplarer" or "kopier"

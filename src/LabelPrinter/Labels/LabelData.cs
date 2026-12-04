@@ -29,6 +29,20 @@ public sealed class LabelData
     public IReadOnlyList<IReadOnlyDictionary<string, string>> Rows { get; }
 
     /// <summary>
+    /// The list with <paramref name="edits"/> laid over it: those cells hold the changed values. Changes to rows
+    /// or columns the list no longer has are left out. The same list when there are none.
+    /// </summary>
+    public LabelData WithEdits(DataEdits? edits)
+    {
+        if (edits is not { Count: > 0 }) return this;
+        var rows = Rows.Select(r => new Dictionary<string, string>(r, StringComparer.OrdinalIgnoreCase)).ToList();
+        foreach (var e in edits)
+            if (e.Row >= 0 && e.Row < rows.Count && rows[e.Row].ContainsKey(e.Column))
+                rows[e.Row][e.Column] = e.Value;
+        return new LabelData(Columns, rows);
+    }
+
+    /// <summary>
     /// Reads a CSV file or an Excel workbook (by its extension). Throws <see cref="InvalidDataException"/> if it
     /// holds no columns, or is an old Excel file (.xls), which would need Excel's binary format.
     /// </summary>

@@ -35,6 +35,7 @@ public sealed partial class MainForm
             DataFile = _dataFile,
             DataRows = _dataFile is null || string.IsNullOrWhiteSpace(_dataRowsBox.Text) ? null : _dataRowsBox.Text.Trim(),
             CopiesColumn = _dataFile is null ? null : _copiesColumn,
+            DataEdits = _dataFile is null ? null : _dataEdits,
         };
         var text = (basis.Nth<TextElement>(_editing.Text) ?? new TextElement()) with
         {
@@ -83,6 +84,7 @@ public sealed partial class MainForm
             _rotate.Checked = d.Rotate90;
             _invert.Checked = d.Invert;
             _counterStart.Value = Clamp(d.CounterNext, _counterStart);
+            _dataEdits = d.DataEdits;
             SetDataFile(LabelDocument.ResolveDataFile(d.DataFile, labelPath));
             SetDataPicks(d.DataRows, d.CopiesColumn);
             warning = FillCards(d);

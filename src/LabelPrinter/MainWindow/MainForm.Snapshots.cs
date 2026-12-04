@@ -130,6 +130,13 @@ public sealed partial class MainForm
                     case "settings": await CaptureDropDown(_printerSettingsButton!, file); break;
                     case "models": await CaptureDropDown(_modelMenu!, file); break;
                     case "custom": _size.SelectedItem = CustomSizeChoice; break;
+                    case "listwin": await CaptureDialog(file, () => // the list window, row 2 unticked and a price changed
+                    {
+                        using var d = new ListDialog(_dataFile!, _dataRaw!, new DataEdits([new(0, _dataRaw!.Columns[^1], "59,90")]),
+                            [.. Enumerable.Range(0, _dataRaw.Rows.Count).Where(r => r != 1)], () => null, (l, r) => BuildRun(l, r),
+                            (l, r) => ListPicks.Plan(l.Rows, r, CopiesColumn, (int)_copies.Value).Count);
+                        d.ShowDialog(this);
+                    }); break;
                     case "fontlist": // the font list open, with its search box
                         if (_font.DropDown.OpenForSnapshot() is { } list) { await Task.Delay(600); Save(list, file); list.Close(); }
                         break;

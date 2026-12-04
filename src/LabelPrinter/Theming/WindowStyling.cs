@@ -26,6 +26,21 @@ public static class WindowStyling
     [DllImport("dwmapi.dll")]
     private static extern int DwmGetWindowAttribute(IntPtr hwnd, int attribute, out int value, int size);
 
+    [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
+    private static extern int SetWindowTheme(IntPtr hwnd, string? appName, string? idList);
+
+    /// <summary>
+    /// Dark scroll bars on a Windows control that draws its own (a table, a list) in dark mode, through the
+    /// theme Explorer uses in dark mode; the control's child scroll bars too. Nothing in light mode.
+    /// </summary>
+    public static void DarkScrollBars(Control control)
+    {
+        if (!Theme.IsDark) return;
+        SetWindowTheme(control.Handle, "DarkMode_Explorer", null);
+        foreach (Control child in control.Controls)
+            if (child is ScrollBar) SetWindowTheme(child.Handle, "DarkMode_Explorer", null);
+    }
+
     /// <summary>A COLORREF: 0x00BBGGRR.</summary>
     private static int ColorRef(Color c) => c.R | (c.G << 8) | (c.B << 16);
 

@@ -155,6 +155,17 @@ public static class Theme
     /// <summary>The colour with another opacity (0–255).</summary>
     public static Color WithAlpha(this Color c, int alpha) => Color.FromArgb(alpha, c.R, c.G, c.B);
 
+    /// <summary>
+    /// A see-through colour laid over a solid one, as one solid colour: for controls that cannot draw see-through
+    /// colours (a table's cells).
+    /// </summary>
+    public static Color Blend(this Color top, Color under)
+    {
+        float a = top.A / 255f;
+        int Mix(int t, int u) => (int)Math.Round(t * a + u * (1 - a));
+        return Color.FromArgb(Mix(top.R, under.R), Mix(top.G, under.G), Mix(top.B, under.B));
+    }
+
     /// <summary>A rectangle with rounded corners, for cards, buttons and highlights.</summary>
     public static GraphicsPath RoundedRect(RectangleF r, float radius)
     {

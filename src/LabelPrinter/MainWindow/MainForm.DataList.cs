@@ -7,12 +7,15 @@ namespace LabelPrinter;
 public sealed partial class MainForm
 {
     // The list section: a CSV file to print one label per row from.
-    private LabelData? _data;                     // the list, if one is open and could be read
+    private LabelData? _data;                     // the list, if one is open and could be read, with the edits laid over it
+    private LabelData? _dataRaw;                  // the list as its file has it
+    private DataEdits? _dataEdits;                // cells changed in the app (see ListDialog), kept with the label
     private string? _dataFile;                    // its file (kept even if it could not be read, to show why)
     private int _dataRow;                         // the row the preview shows
     private readonly Label _dataInfo = new() { AutoSize = true, Margin = new Padding(0, 4, 0, 0) };
     private readonly Label _dataRowLabel = new() { AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(6, 0, 6, 0) };
     private readonly ModernButton _dataRemove = new();
+    private readonly ModernButton _dataShow = new();
     private readonly FlowLayoutPanel _dataNavigator = new() { AutoSize = true, WrapContents = false, Margin = new Padding(0, 6, 0, 0) };
     private readonly List<ToolStripItem> _columnMenuItems = [];   // the list's columns in the Variables menu
 
@@ -29,10 +32,16 @@ public sealed partial class MainForm
         _dataRemove.Text = Strings.DataClose;
         _dataRemove.Image = _icons.Glyph(Icons.Clear);
         _dataRemove.Margin = new Padding(0, Px(2), 0, 0);
-        _dataRemove.Click += (_, _) => SetDataFile(null);
+        _dataRemove.Click += (_, _) => { _dataEdits = null; SetDataFile(null); };
         var buttons = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
         buttons.Controls.AddRange([open, _dataRemove]);
         section.Controls.Add(buttons);
+        // The list as a table: tick rows, correct cells, preview (see MainForm.ListWindow.cs).
+        _dataShow.Text = Strings.ListShow;
+        _dataShow.Image = _icons.Glyph(Icons.Table);
+        _dataShow.Margin = new Padding(0, Px(8), 0, 0);
+        _dataShow.Click += async (_, _) => await OpenListWindow();
+        section.Controls.Add(_dataShow);
 
         _dataInfo.ForeColor = Theme.TextSecondary;
         _dataInfo.Margin = new Padding(0, Px(8), 0, 0);
@@ -72,6 +81,7 @@ public sealed partial class MainForm
         // A new list: every row, and the copies from a column named for them, if it has one. The old list's
         // choices go first, so the undo step for the new list does not carry them.
         SetDataPicks(null, null);
+        _dataEdits = null; // changes made to the old list's cells
         SetDataFile(dlg.FileName, showErrors: true);
         if (_data is { } d && ListPicks.GuessCopiesColumn(d.Columns) is { } column)
         {
@@ -81,6 +91,8 @@ public sealed partial class MainForm
             try { UpdatePreview(); UpdateTitle(); }
             finally { _rebasing = false; }
         }
+        // A new list is shown as a table straight away, to look over before anything prints.
+        if (_data is { Rows.Count: > 0 }) BeginInvoke(async () => await OpenListWindow());
     }
 
     /// <summary>
@@ -90,7 +102,7 @@ public sealed partial class MainForm
     private void SetDataFile(string? path, bool showErrors = false)
     {
         _dataFile = path;
-        _data = null;
+        _data = _dataRaw = null;
         _dataRow = 0;
         if (path is not null)
             ReloadData(showErrors);
@@ -108,13 +120,14 @@ public sealed partial class MainForm
         if (_dataFile is null) return true;
         try
         {
-            _data = LabelData.Load(_dataFile);
+            _dataRaw = LabelData.Load(_dataFile);
+            _data = _dataRaw.WithEdits(_dataEdits);
             _dataRow = Math.Clamp(_dataRow, 0, Math.Max(0, _data.Rows.Count - 1));
             return true;
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
         {
-            _data = null;
+            _data = _dataRaw = null;
             if (showErrors) MessageDialog.Error(this, ex.Message, Strings.DataOpenFailed);
             return false;
         }
@@ -124,6 +137,7 @@ public sealed partial class MainForm
     private void UpdateDataSection()
     {
         _dataRemove.Enabled = _dataFile is not null;
+        _dataShow.Visible = _data is { Rows.Count: > 0 };
         _dataNavigator.Visible = _data is { Rows.Count: > 1 };
         _dataInfo.ForeColor = _dataFile is not null && _data is null ? _codeProblem.ForeColor : Theme.TextSecondary;
         _dataInfo.Text = (_dataFile, _data) switch

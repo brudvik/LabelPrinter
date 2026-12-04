@@ -70,6 +70,10 @@ public sealed partial record LabelDocument
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? CopiesColumn { get; init; }
 
+    /// <summary>Cells of the list changed in the app, laid over the file when it is read; null for none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DataEdits? DataEdits { get; init; }
+
     private static readonly JsonSerializerOptions Json = new()
     {
         WriteIndented = true,

@@ -1723,4 +1723,37 @@ little Emma!</value>
   <data name="SizeRemoved" xml:space="preserve">
     <value>Size "{0}" removed from the list.</value>
   </data>
+  <data name="ListTitle" xml:space="preserve">
+    <value>List</value>
+  </data>
+  <data name="ListShow" xml:space="preserve">
+    <value>Show list…</value>
+  </data>
+  <data name="ListSearch" xml:space="preserve">
+    <value>Search the list</value>
+  </data>
+  <data name="ListOpenOther" xml:space="preserve">
+    <value>Open another list…</value>
+  </data>
+  <data name="ListApply" xml:space="preserve">
+    <value>Use</value>
+  </data>
+  <data name="ListResetEdits" xml:space="preserve">
+    <value>Undo changes</value>
+  </data>
+  <data name="ListSummary" xml:space="preserve">
+    <value>{0} of {1} rows ticked: {2} labels</value>
+  </data>
+  <data name="ListEditCount" xml:space="preserve">
+    <value>{0} cells changed (the file is left as it is)</value>
+  </data>
+  <data name="ListEditedTip" xml:space="preserve">
+    <value>Changed. The file says: {0}</value>
+  </data>
+  <data name="ListPreview" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="ListEditOne" xml:space="preserve">
+    <value>1 cell changed (the file is left as it is)</value>
+  </data>
 </root>

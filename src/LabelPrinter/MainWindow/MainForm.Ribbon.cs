@@ -159,6 +159,8 @@ public sealed partial class MainForm
         variables.Image = Icons.Render(Icons.Braces, BigIconPx, Theme.Text);
         variables.ImageScaling = ToolStripItemImageScaling.None;
         variables.ShowDropDownArrow = false;
-        page.AddGroup(Strings.GroupFields, variables);
+        // A list to print from: opened (or shown, when there is one) in the list window.
+        var list = BigButton(Strings.DataHeader, Icons.Table, () => _ = OpenListWindow(), Strings.ListShow.TrimEnd('…'));
+        page.AddGroup(Strings.GroupFields, variables, list);
     }
 }
