@@ -30,13 +30,15 @@ public sealed partial class MainForm
     private void WireCanvas()
     {
         _preview.MouseDown += (_, e) => { if (e.Button == MouseButtons.Left) CanvasDown(e.Location, ModifierKeys); };
-        _preview.MouseMove += (_, e) => CanvasMove(e.Location);
+        _preview.MouseMove += (_, e) => { TrackPointer(e.Location); CanvasMove(e.Location); };
+        _preview.MouseLeave += (_, _) => TrackPointer(null);
         _preview.MouseUp += (_, e) => { if (e.Button == MouseButtons.Left) EndDrag(); };
         _preview.MouseDoubleClick += (_, e) => { if (e.Button == MouseButtons.Left) CanvasDoubleClick(e.Location); };
         _preview.KeyDown += CanvasKey;
         _preview.LostFocus += (_, _) => _preview.Invalidate();
         _preview.Resize += (_, _) => EndTextInPlace(); // the label moves; the box would be left behind
         _snapGrid.Changed += () => _preview.Invalidate();
+        _showRulers.Changed += () => _preview.Invalidate();
     }
 
     /// <summary>A point on the canvas (screen pixels) in millimetres on the label.</summary>

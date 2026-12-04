@@ -195,6 +195,7 @@ public sealed partial class MainForm
         using var edge = new Pen(Color.FromArgb(Theme.IsDark ? 0 : 30, 0, 0, 0));
         g.DrawPath(edge, path);
         PaintCanvasOverlay(g, onScreen);
+        PaintRulers(g, onScreen);
     }
 
     /// <summary>

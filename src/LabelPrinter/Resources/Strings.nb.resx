@@ -1442,4 +1442,7 @@ lille Emma!</value>
   <data name="GroupClipboard" xml:space="preserve">
     <value>Utklippstavle</value>
   </data>
+  <data name="ShowRulers" xml:space="preserve">
+    <value>Linjaler</value>
+  </data>
 </root>

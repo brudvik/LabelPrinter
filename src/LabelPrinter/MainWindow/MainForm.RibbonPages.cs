@@ -52,7 +52,7 @@ public sealed partial class MainForm
         Shortcut(Keys.Control | Keys.D0, fit);
         Shortcut(Keys.Control | Keys.D1, actual);
         page.AddGroup(Strings.GroupZoom, zoomIn, zoomOut, fit, actual);
-        page.AddGroup(Strings.GroupShow, _showDots.Button, _snapGrid.Button);
+        page.AddGroup(Strings.GroupShow, _showRulers.Button, _snapGrid.Button, _showDots.Button);
         page.AddGroup(Strings.GroupLook, SmallMenu(Strings.MenuLanguage.Replace("&", ""), Icons.Language, [.. BuildLanguageMenu().DropDownItems.Cast<ToolStripItem>()]),
             SmallMenu(Strings.MenuTheme.Replace("&", ""), Icons.Invert, [.. BuildThemeMenu().DropDownItems.Cast<ToolStripItem>()]));
         page.AddGroup(Strings.GroupHelp, SmallButton(Strings.MenuAbout.Replace("&", ""), Icons.Info, ShowAbout, withText: true));

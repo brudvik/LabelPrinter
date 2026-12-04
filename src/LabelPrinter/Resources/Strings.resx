@@ -1441,4 +1441,7 @@ little Emma!</value>
   <data name="GroupClipboard" xml:space="preserve">
     <value>Clipboard</value>
   </data>
+  <data name="ShowRulers" xml:space="preserve">
+    <value>Rulers</value>
+  </data>
 </root>

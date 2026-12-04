@@ -51,6 +51,7 @@ public sealed partial class MainForm
         _density.Enabled = PrintsDirect;
         _showDots.Checked = s.ShowDots;
         _snapGrid.Checked = s.SnapToGrid;
+        _showRulers.Checked = s.ShowRulers;
         LayersPanelHeight = s.LayersPanelHeight;
 
         if (s.WindowBounds is [int x, int y, int w, int h]
@@ -91,6 +92,7 @@ public sealed partial class MainForm
         };
         s.ShowDots = _showDots.Checked;
         s.SnapToGrid = _snapGrid.Checked;
+        s.ShowRulers = _showRulers.Checked;
         s.LayersPanelHeight = LayersPanelHeight;
         s.LabelOffsetMm = _offsetX.Value;
         s.Density = (int)_density.Value;

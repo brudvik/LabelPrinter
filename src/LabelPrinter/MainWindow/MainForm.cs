@@ -67,7 +67,8 @@ public sealed partial class MainForm : Form
         _rotate = new Toggle(Strings.Rotate, _icons, Icons.Rotate);
         _invert = new Toggle(Strings.Invert, _icons, Icons.Invert);
         _showDots = new Toggle(Strings.ShowDots, _icons, Icons.Grid);
-        _snapGrid = new Toggle(Strings.SnapGrid, _icons, Icons.Ruler);
+        _snapGrid = new Toggle(Strings.SnapGrid, _icons, Icons.Table);
+        _showRulers = new Toggle(Strings.ShowRulers, _icons, Icons.Ruler);
         _hAlign = new Choice([Strings.AlignLeft, Strings.AlignCenter, Strings.AlignRight], _icons,
             [Icons.AlignLeft, Icons.AlignCenter, Icons.AlignRight]);
         _vAlign = new Choice([Strings.AlignTop, Strings.AlignMiddle, Strings.AlignBottom], _icons,

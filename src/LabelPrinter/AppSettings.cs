@@ -45,6 +45,9 @@ public sealed class AppSettings
     public List<SavedBluetoothPrinter> BluetoothPrinters { get; set; } = [];
     public bool ShowDots { get; set; }
 
+    /// <summary>Rulers in millimetres along the label's edges (View › Rulers); on unless turned off.</summary>
+    public bool ShowRulers { get; set; } = true;
+
     /// <summary>Elements dragged on the label come to rest on a millimetre grid (View › Snap to grid).</summary>
     public bool SnapToGrid { get; set; }
 
