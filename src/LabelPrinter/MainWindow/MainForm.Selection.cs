@@ -65,11 +65,11 @@ public sealed partial class MainForm
         SelectMany(doc, chosen, primary);
     }
 
-    /// <summary>Ctrl+A on the label: every shown element.</summary>
+    /// <summary>Ctrl+A on the label: every shown element that is not locked.</summary>
     private void SelectAll()
     {
         var doc = CurrentDocument();
-        var shown = Enumerable.Range(0, doc.Elements.Count).Where(i => !doc.Elements[i].Hidden).ToList();
+        var shown = Enumerable.Range(0, doc.Elements.Count).Where(i => !doc.Elements[i].Hidden && !doc.Elements[i].Locked).ToList();
         int primary = IndexOf(doc, _selection);
         SelectMany(doc, shown, shown.Contains(primary) ? primary : shown.LastOrDefault(-1));
     }

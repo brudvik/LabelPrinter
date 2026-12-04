@@ -1507,4 +1507,10 @@ little Emma!</value>
   <data name="MenuCloseLabel" xml:space="preserve">
     <value>Close label</value>
   </data>
+  <data name="LayerLock" xml:space="preserve">
+    <value>Lock in place</value>
+  </data>
+  <data name="LayerUnlock" xml:space="preserve">
+    <value>Unlock</value>
+  </data>
 </root>

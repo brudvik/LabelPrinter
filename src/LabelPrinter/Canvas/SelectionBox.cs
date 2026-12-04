@@ -39,7 +39,7 @@ public static class SelectionBox
 
     /// <summary>The indices of the shown elements a selection rectangle <paramref name="band"/> touches.</summary>
     public static List<int> Caught(IReadOnlyList<LabelElement> elements, RectangleF band) =>
-        [.. Enumerable.Range(0, elements.Count).Where(i => !elements[i].Hidden
+        [.. Enumerable.Range(0, elements.Count).Where(i => !elements[i].Hidden && !elements[i].Locked
             && ElementFrame.AxisBounds(elements[i].Bounds, (float)elements[i].Rotation).IntersectsWith(band))];
 
     /// <summary>The rectangle between two points, whichever way it was dragged.</summary>

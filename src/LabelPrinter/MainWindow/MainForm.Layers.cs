@@ -25,7 +25,10 @@ public sealed partial class MainForm
             Dock = DockStyle.Fill, Margin = Padding.Empty,
         };
         _layers = new LayerList(_icons.Glyph(Icons.Preview), _icons.Glyph(Icons.EyeOff, Theme.TextSecondary),
-            _icons.Glyph(Icons.ChevronDown, Theme.TextSecondary), _icons.Glyph(Icons.ChevronRight, Theme.TextSecondary)) { Font = Font };
+            _icons.Glyph(Icons.ChevronDown, Theme.TextSecondary), _icons.Glyph(Icons.ChevronRight, Theme.TextSecondary))
+        {
+            Font = Font, Locks = (_icons.Glyph(Icons.LockClosed), _icons.Glyph(Icons.LockOpen, Theme.TextSecondary)),
+        };
         var rows = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Card, Margin = new Padding(0, Px(2), 0, 0) };
         rows.Controls.Add(_layers);
         _layersCard.Body.Controls.Add(rows);
@@ -46,6 +49,7 @@ public sealed partial class MainForm
         _layers.MouseWheel += (_, e) => ScrollLayers(-e.Delta / 120 * 3 * _layers.RowHeightPx);
         _layers.RowClicked += LayerRowClicked;
         _layers.EyeClicked += LayerEyeClicked;
+        _layers.LockClicked += LayerLockClicked;
         _layers.ChevronClicked += LayerChevronClicked;
         _layers.RowMoved += LayerRowMoved;
         return _layersPanel;

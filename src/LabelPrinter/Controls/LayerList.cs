@@ -2,7 +2,7 @@ namespace LabelPrinter;
 
 /// <summary>
 /// The layers list: one row per thing on the label, the topmost first, each with its kind's icon, a name
-/// and an eye that shows or hides it; a group's row has an arrow that folds it open or shut, its members
+/// a lock that keeps it in place on the label, and an eye that shows or hides it; a group's row has an arrow that folds it open or shut, its members
 /// indented under it. A click on a row chooses it; dragging a row up or down moves it in front of or behind
 /// the others (a line shows where it will go). Rows are drawn in the app's style.
 /// </summary>
@@ -10,11 +10,19 @@ public sealed class LayerList : Control
 {
     /// <summary>
     /// One row as shown: <paramref name="Hidden"/> greys it and crosses out the eye; <paramref name="Indent"/>
-    /// steps it in (a group's member); <paramref name="Expanded"/> is set only on a group's own row (open or shut).
+    /// steps it in (a group's member); <paramref name="Expanded"/> is set only on a group's own row (open or shut);
+    /// <paramref name="Locked"/> shows its lock (an open lock shows only under the pointer, to lock it).
     /// </summary>
-    public sealed record Row(Image Icon, string Name, bool Hidden, bool Selected, int Indent = 0, bool? Expanded = null);
+    public sealed record Row(Image Icon, string Name, bool Hidden, bool Selected, int Indent = 0, bool? Expanded = null, bool Locked = false);
 
     private readonly Image _eye, _eyeOff, _open, _shut;
+
+    /// <summary>The lock icons: closed (locked) and open (shown on the row under the pointer).</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public (Image Closed, Image Open)? Locks { get; set; }
+
+    /// <summary>A row's lock was clicked.</summary>
+    public event Action<int>? LockClicked;
     private IReadOnlyList<Row> _rows = [];
     private int _hover = -1, _pressed = -1, _dropAt = -1;
     private Point _pressPoint;
@@ -73,6 +81,8 @@ public sealed class LayerList : Control
 
     private Rectangle EyeArea(int row) => new(Width - RowHeight, row * RowHeight, RowHeight, RowHeight);
 
+    private Rectangle LockArea(int row) => Locks is null ? Rectangle.Empty : new(Width - 2 * RowHeight, row * RowHeight, RowHeight, RowHeight);
+
     private int IndentStep => LogicalToDeviceUnits(18);
 
     /// <summary>Where a group row's arrow is (before its icon); empty for other rows.</summary>
@@ -86,6 +96,7 @@ public sealed class LayerList : Control
         int row = RowAt(e.Location);
         if (row < 0) return;
         if (EyeArea(row).Contains(e.Location)) { EyeClicked?.Invoke(row); return; }
+        if (LockArea(row).Contains(e.Location)) { LockClicked?.Invoke(row); return; }
         if (ChevronArea(row).Contains(e.Location)) { ChevronClicked?.Invoke(row); return; }
         _pressed = row;
         _pressPoint = e.Location;
@@ -107,7 +118,7 @@ public sealed class LayerList : Control
         }
         int hover = RowAt(e.Location);
         if (hover != _hover) { _hover = hover; Invalidate(); }
-        Cursor = hover >= 0 && (EyeArea(hover).Contains(e.Location) || ChevronArea(hover).Contains(e.Location)) ? Cursors.Hand : Cursors.Default;
+        Cursor = hover >= 0 && (EyeArea(hover).Contains(e.Location) || LockArea(hover).Contains(e.Location) || ChevronArea(hover).Contains(e.Location)) ? Cursors.Hand : Cursors.Default;
     }
 
     protected override void OnMouseUp(MouseEventArgs e)
@@ -160,11 +171,17 @@ public sealed class LayerList : Control
             }
             g.DrawImage(row.Icon, left, area.Y + (h - row.Icon.Height) / 2, row.Icon.Width, row.Icon.Height);
             int x = left + pad + row.Icon.Width;
-            var text = new Rectangle(x, area.Y, Math.Max(0, Width - x - h), h);
+            var text = new Rectangle(x, area.Y, Math.Max(0, Width - x - h * (Locks is null ? 1 : 2)), h);
             TextRenderer.DrawText(g, row.Name, Font, text, row.Hidden ? Theme.TextSecondary : Theme.Text, flags);
             var eye = row.Hidden ? _eyeOff : _eye;
             var eyeArea = EyeArea(i);
             g.DrawImage(eye, eyeArea.X + (eyeArea.Width - eye.Width) / 2, eyeArea.Y + (h - eye.Height) / 2, eye.Width, eye.Height);
+            if (Locks is var (closed, opened) && (row.Locked || i == _hover))
+            {
+                var lockImage = row.Locked ? closed : opened;
+                var lockArea = LockArea(i);
+                g.DrawImage(lockImage, lockArea.X + (lockArea.Width - lockImage.Width) / 2, lockArea.Y + (h - lockImage.Height) / 2, lockImage.Width, lockImage.Height);
+            }
         }
         if (_dragging && _dropAt >= 0)
         {

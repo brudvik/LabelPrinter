@@ -13,7 +13,7 @@ public static class ElementHit
     /// </summary>
     public static bool Touches(LabelElement e, PointF p, float reach, bool outlineOnly = true)
     {
-        if (e.Hidden) return false; // switched off in the layers list: not on the label
+        if (e.Hidden || e.Locked) return false; // switched off or locked in the layers list: clicks go through
         var box = e.Bounds;
         float rotation = (float)e.Rotation;
         if (ElementFrame.HitTest(box, rotation, p, reach, handles: false) != Grip.Body) return false;

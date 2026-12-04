@@ -82,11 +82,12 @@ public sealed partial class MainForm
             using var outline = new Pen(SelectionColor, Math.Max(1f, Px(1) * 1.5f));
             if (!_preview.Focused || chosen.Count > 1) outline.DashStyle = DashStyle.Dash; // keys elsewhere, or the box round several
             g.DrawPolygon(outline, ElementFrame.Corners(box, rotation).Select(Screen).ToArray());
-            PaintTurnHandle(g, box, rotation, Screen);
+            bool locked = chosen.All(i => doc.Elements[i].Locked); // locked in place: no handles to take
+            if (!locked) PaintTurnHandle(g, box, rotation, Screen);
             int size = Px(8);
             using var fill = new SolidBrush(Color.White);
             using var border = new Pen(SelectionColor, Math.Max(1f, Px(1) * 1.5f));
-            foreach (var h in ElementFrame.Handles)
+            foreach (var h in locked ? [] : ElementFrame.Handles)
             {
                 var at = Screen(ElementFrame.HandleAt(box, rotation, h));
                 var square = new RectangleF(at.X - size / 2f, at.Y - size / 2f, size, size);

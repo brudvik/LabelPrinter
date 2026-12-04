@@ -31,6 +31,13 @@ public abstract record LabelElement
     public bool Hidden { get; init; }
 
     /// <summary>
+    /// Locked in place: a click on the label goes through it and a selection rectangle passes it by, so a
+    /// background or frame is not moved by mistake. It is still chosen, shown and changed in the layers list.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Locked { get; init; }
+
+    /// <summary>
     /// The group the element belongs to (0: none): elements with the same number are chosen, moved and
     /// sized together, and lie together in the order (see <see cref="LayerOrder"/>). Left out while 0.
     /// </summary>

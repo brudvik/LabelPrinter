@@ -39,7 +39,7 @@ WANT = {
  "DistributeH": "align_space_evenly_horizontal", "DistributeV": "align_space_evenly_vertical",
  "RotateLeft": "arrow_rotate_counterclockwise",
  "Cut": "cut", "Paste": "clipboard_paste", "LineDashes": "line_dashes", "LineStyle": "line_style",
- "ArrowRight": "arrow_right", "ArrowLeft": "arrow_left", "Resize": "resize",
+ "ArrowRight": "arrow_right", "ArrowLeft": "arrow_left", "Resize": "resize", "LockClosed": "lock_closed", "LockOpen": "lock_open",
 }
 
 SIZES = (20, 24, 16)   # the 20 px design is preferred; it matches 16-20 px toolbar icons best

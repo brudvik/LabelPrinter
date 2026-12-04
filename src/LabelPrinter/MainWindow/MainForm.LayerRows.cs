@@ -36,7 +36,7 @@ public sealed partial class MainForm
                     var members = LayerOrder.GroupOf(list, i);
                     bool folded = _foldedGroups.Contains(e.Group);
                     rows.Add(new LayerList.Row(_icons.Glyph(Icons.Layers, Theme.TextSecondary), string.Format(Strings.GroupName, members.Count),
-                        members.All(m => list[m].Hidden), members.All(chosen.Contains), 0, !folded));
+                        members.All(m => list[m].Hidden), members.All(chosen.Contains), 0, !folded, members.All(m => list[m].Locked)));
                     refs.Add(new LayerRowRef(e.Group, -1));
                     if (folded && members.Contains(primary)) primaryRow = rows.Count - 1;
                 }
@@ -44,7 +44,7 @@ public sealed partial class MainForm
                 indent = 1;
             }
             if (i == primary) primaryRow = rows.Count;
-            rows.Add(new LayerList.Row(LayerIcon(e), LayerName(e), e.Hidden, chosen.Contains(i), indent));
+            rows.Add(new LayerList.Row(LayerIcon(e), LayerName(e), e.Hidden, chosen.Contains(i), indent, Locked: e.Locked));
             refs.Add(new LayerRowRef(e.Group, i));
         }
         _layerRows = refs;
@@ -82,6 +82,13 @@ public sealed partial class MainForm
         var doc = CurrentDocument();
         var elements = RowElements(doc, row);
         if (elements.Count > 0) SetHidden(doc, elements, !elements.All(i => doc.Elements[i].Hidden));
+    }
+
+    private void LayerLockClicked(int row)
+    {
+        var doc = CurrentDocument();
+        var elements = RowElements(doc, row);
+        if (elements.Count > 0) SetLocked(doc, elements, !elements.All(i => doc.Elements[i].Locked));
     }
 
     private void LayerChevronClicked(int row)

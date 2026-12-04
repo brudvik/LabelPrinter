@@ -1508,4 +1508,10 @@ lille Emma!</value>
   <data name="MenuCloseLabel" xml:space="preserve">
     <value>Lukk etikett</value>
   </data>
+  <data name="LayerLock" xml:space="preserve">
+    <value>Lås fast</value>
+  </data>
+  <data name="LayerUnlock" xml:space="preserve">
+    <value>Lås opp</value>
+  </data>
 </root>

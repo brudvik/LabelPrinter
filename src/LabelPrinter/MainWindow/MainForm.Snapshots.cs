@@ -82,6 +82,7 @@ public sealed partial class MainForm
                     case "dup": DuplicateSelected(); break;
                     case "all": SelectAll(); break;
                     case "copy": CopySelected(); break;
+                    case "lock": LockSelected(); break;
                     case "newtab": MakeRoomForLabel(); break; // another label tab (empty), shown
                     case "slot": SwitchToSlot(int.Parse(arg)); break;
                     case "placex": _placeX.Value = decimal.Parse(arg, System.Globalization.CultureInfo.InvariantCulture); break;

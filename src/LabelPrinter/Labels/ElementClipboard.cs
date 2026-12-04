@@ -42,6 +42,7 @@ public static class ElementClipboard
         var list = pasted.Select(e => e with
         {
             Hidden = false,
+            Locked = false, // a copy is to be placed, so it can be moved
             Group = e.Group == 0 ? 0 : groups.TryGetValue(e.Group, out int g) ? g : groups[e.Group] = next++,
         }).ToList();
         if (list.Count == 0) return list;

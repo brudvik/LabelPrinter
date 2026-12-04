@@ -1,7 +1,7 @@
 namespace LabelPrinter;
 
 /// <summary>
-/// What can be done with what is chosen, one element or several: duplicate, delete, hide, move in front or
+/// What can be done with what is chosen, one element or several: duplicate, delete, hide, lock, move in front or
 /// behind, group (Ctrl+G) and ungroup (Ctrl+Shift+G). Each is one undo step.
 /// </summary>
 public sealed partial class MainForm
@@ -68,6 +68,27 @@ public sealed partial class MainForm
         var chosen = SelectedIndices(doc);
         if (chosen.Count == 0) return;
         SetHidden(doc, chosen, !chosen.All(i => doc.Elements[i].Hidden));
+    }
+
+    /// <summary>Locks what is chosen in place, or unlocks it when it all is locked (one undo step).</summary>
+    private void LockSelected()
+    {
+        var doc = CurrentDocument();
+        var chosen = SelectedIndices(doc);
+        if (chosen.Count > 0) SetLocked(doc, chosen, !chosen.All(i => doc.Elements[i].Locked));
+    }
+
+    /// <summary>
+    /// Locks or unlocks the elements at <paramref name="indices"/>. Nothing moves, so the app's own layout
+    /// (AutoArrange) is left as it is.
+    /// </summary>
+    private void SetLocked(LabelDocument doc, IEnumerable<int> indices, bool locked)
+    {
+        var list = doc.Elements.ToList();
+        foreach (int i in indices) list[i] = list[i] with { Locked = locked };
+        _arrangement = doc with { Elements = list };
+        UpdatePreview();
+        UpdateTitle();
     }
 
     /// <summary>Shows or hides the elements at <paramref name="indices"/> (neither drawn nor printed while hidden).</summary>
@@ -137,7 +158,8 @@ public sealed partial class MainForm
             { ShortcutKeyDisplayString = "Ctrl+D" };
         var delete = new ToolStripMenuItem(Strings.MenuDeleteElement, _icons.Glyph(Icons.Delete), (_, _) => DeleteSelected())
             { ShortcutKeyDisplayString = "Del" };
-        _elementCommands.AddRange([hide, duplicate, delete]);
+        var lockItem = new ToolStripMenuItem(Strings.LayerLock, _icons.Glyph(Icons.LockClosed), (_, _) => LockSelected());
+        _elementCommands.AddRange([hide, duplicate, delete, lockItem]);
         var menu = new ContextMenuStrip { ImageScalingSize = IconSize, Font = Font };
         var groupItems = GroupItems(shortcuts: false);
         var (cut, copy, paste) = ClipboardItems(menu: true);
@@ -145,13 +167,16 @@ public sealed partial class MainForm
             new ToolStripSeparator(), .. OrderItems(shortcuts: false),
             new ToolStripMenuItem(Strings.MenuAlign, _icons.Glyph(Icons.ObjectLeft), AlignItems()),
             new ToolStripMenuItem(Strings.MenuTurn, _icons.Glyph(Icons.Rotate), TurnItems(shortcuts: false)),
-            new ToolStripSeparator(), hide]);
+            new ToolStripSeparator(), lockItem, hide]);
         menu.Opening += (_, _) =>
         {
             UpdateElementCommands();
             UpdatePasteCommands();
             foreach (var item in groupItems) item.Visible = item.Enabled; // only Group or Ungroup, whichever applies
             delete.Text = DeleteText(CurrentDocument());
+            var doc = CurrentDocument();
+            var chosen = SelectedIndices(doc);
+            lockItem.Text = chosen.Count > 0 && chosen.All(i => doc.Elements[i].Locked) ? Strings.LayerUnlock : Strings.LayerLock;
             menu.Items[4 + groupItems.Length].Visible = groupItems.Any(i => i.Visible);
         };
         _preview.MouseUp += (_, e) =>

@@ -118,6 +118,8 @@ public sealed class Icons
     public static readonly IconGlyph ArrowRight = new(0xF181, 0xF181); // arrow_right
     public static readonly IconGlyph ArrowLeft = new(0xF15B, 0xF15B); // arrow_left
     public static readonly IconGlyph Resize = new(0xF66C, 0xF676); // resize
+    public static readonly IconGlyph LockClosed = new(0xE78F, 0xE79D); // lock_closed
+    public static readonly IconGlyph LockOpen = new(0xE795, 0xE7A3); // lock_open
 
     // ---------- the fonts ----------
 
