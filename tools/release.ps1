@@ -14,8 +14,13 @@
     Steps: checks that the working tree is clean and CHANGELOG.md has notes under [Unreleased]; runs the
     tests; writes the version into LabelPrinter.csproj and gives the Unreleased notes a section of their own
     with today's date; publishes (Release, win-x64, single file) into releases\v<version>\ with the licences
-    and the release notes; zips them for uploading; commits the version and changelog and tags v<version>
-    (local only: nothing is pushed). If publishing fails, the project file and changelog are put back.
+    and the release notes; zips them; commits the version and changelog and tags v<version>; pushes the
+    commit and the tag to GitHub and makes a GitHub release of the tag with the zip and the release notes.
+    If publishing fails, the project file and changelog are put back. -NoPush stops after the local commit
+    and tag (and says what to run later); -NoGit leaves Git and GitHub alone altogether.
+
+    Before anything changes, the script checks that GitHub can be reached: the GitHub CLI (gh) is installed
+    and signed in, and the branch is not behind its remote, so a release does not stop halfway on that.
 
     Old releases: release folders older than -KeepDays days (default 30) are deleted, but the newest
     release is always kept, however old.
@@ -24,12 +29,14 @@
     .\tools\release.ps1                  # first release: 1.0.0, as the project file says
     .\tools\release.ps1 -Bump minor      # 1.0.0 -> 1.1.0
     .\tools\release.ps1 -Version 2.0.0 -SkipTests
+    .\tools\release.ps1 -NoPush          # make and tag it here; push and publish later
 #>
 param(
     [string]$Version = "",
     [ValidateSet("", "major", "minor", "patch")][string]$Bump = "",
     [int]$KeepDays = 30,
     [switch]$SkipTests,
+    [switch]$NoPush,
     [switch]$NoGit
 )
 
@@ -44,6 +51,14 @@ $utf8 = New-Object System.Text.UTF8Encoding $false
 function Invoke-Native([string]$What, [scriptblock]$Command) {
     & $Command
     if ($LASTEXITCODE -ne 0) { throw "$What failed (exit code $LASTEXITCODE)." }
+}
+
+# Runs a command only to ask it something: its output and errors are dropped, its exit code returned.
+# (Windows PowerShell turns a native command's error output into a stopping error under "Stop".)
+function Get-ExitCode([scriptblock]$Command) {
+    $ErrorActionPreference = "Continue"
+    & $Command *> $null
+    return $LASTEXITCODE
 }
 
 # --- Which version -----------------------------------------------------------------------------------
@@ -82,6 +97,17 @@ if (-not $NoGit) {
     try {
         if (git status --porcelain) { throw "The working tree has changes that are not committed: commit them first, so the release is made from them." }
         if (git tag --list $tag) { throw "The tag $tag exists already." }
+        $branch = git branch --show-current
+        if (-not $NoPush) {
+            if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw "The GitHub CLI (gh) is not installed: install it, or use -NoPush." }
+            if ((Get-ExitCode { gh auth status }) -ne 0) { throw "gh is not signed in to GitHub: run 'gh auth login', or use -NoPush." }
+            if ((Get-ExitCode { gh repo view }) -ne 0) { throw "The remote 'origin' is not a GitHub repository gh can reach: use -NoPush." }
+            if (-not $branch) { throw "No branch is checked out: release from a branch, or use -NoPush." }
+            Invoke-Native "git fetch" { git fetch -q origin }
+            $behind = & { $ErrorActionPreference = "Continue"; git rev-list --count "HEAD..origin/$branch" 2>$null }
+            if ($LASTEXITCODE -eq 0 -and [int]$behind -gt 0) { throw "$branch is $behind commit(s) behind origin/${branch}: pull first, or use -NoPush." }
+            if ((Get-ExitCode { gh release view $tag }) -eq 0) { throw "GitHub already has a release $tag." }
+        }
     } finally { Pop-Location }
 }
 $outDir = Join-Path $releases $tag
@@ -140,6 +166,30 @@ if (-not $NoGit) {
     } finally { Pop-Location }
 }
 
+# --- Push and make the GitHub release ----------------------------------------------------------------
+$zip = Join-Path $outDir "LabelPrinter-$Version-win-x64.zip"
+$releaseNotesFile = Join-Path $outDir "RELEASE-NOTES.md"
+$published = $false
+if (-not $NoGit -and -not $NoPush) {
+    Push-Location $root
+    try {
+        "Pushing $branch and $tag ..."
+        Invoke-Native "git push" { git push -q origin $branch }
+        Invoke-Native "git push (tag)" { git push -q origin $tag }
+        "Making the GitHub release ..."
+        Invoke-Native "gh release create" {
+            gh release create $tag $zip --title "Label Printer $Version" --notes-file $releaseNotesFile --verify-tag
+        }
+        $published = $true
+    } catch {
+        # The release is made and tagged here; only GitHub is missing. Say how to finish by hand.
+        Write-Warning "Publishing on GitHub stopped: $($_.Exception.Message)"
+        Write-Warning "The release is committed and tagged here. To finish:"
+        Write-Warning "  git push origin $branch; git push origin $tag"
+        Write-Warning "  gh release create $tag `"$zip`" --title `"Label Printer $Version`" --notes-file `"$releaseNotesFile`""
+    } finally { Pop-Location }
+}
+
 # --- Old releases ------------------------------------------------------------------------------------
 # Newest first by version; the newest stays whatever its age, the rest go after -KeepDays days.
 $all = @(Get-ChildItem $releases -Directory | Where-Object { $_.Name -match '^v\d+\.\d+\.\d+$' } |
@@ -155,8 +205,10 @@ foreach ($old in ($all | Select-Object -Skip 1)) {
 ""
 "Released $Version in $outDir"
 "  LabelPrinter-$Version\LabelPrinter.exe, LabelPrinter-$Version-win-x64.zip, RELEASE-NOTES.md"
-if (-not $NoGit) {
+if ($published) {
+    "Published on GitHub: $repoUrl/releases/tag/$tag"
+} elseif (-not $NoGit -and $NoPush) {
     "To publish it on GitHub:"
-    "  git push --follow-tags"
-    "  gh release create $tag `"$outDir\LabelPrinter-$Version-win-x64.zip`" --title `"Label Printer $Version`" --notes-file `"$outDir\RELEASE-NOTES.md`""
+    "  git push origin HEAD; git push origin $tag"
+    "  gh release create $tag `"$zip`" --title `"Label Printer $Version`" --notes-file `"$releaseNotesFile`""
 }

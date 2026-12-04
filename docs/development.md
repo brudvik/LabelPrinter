@@ -34,9 +34,13 @@ then one command, from a clean, committed working tree:
 
 The script runs the tests, writes the version into `LabelPrinter.csproj`, and moves the Unreleased notes under
 the new version with today's date. It then publishes one self-contained `LabelPrinter.exe` into
-`releases\v<version>\`, with a zip and the release notes for uploading, and commits and tags `v<version>`
-locally. Nothing is pushed: it prints the `git push` and `gh release create` commands to use. Releases older
-than 30 days (`-KeepDays`) are deleted, but the newest is always kept. `releases/` is not in Git.
+`releases\v<version>\`, with a zip and the release notes, commits and tags `v<version>`, pushes the commit and
+the tag, and makes a **GitHub release** with the zip attached and the changelog's notes as its text.
+
+Before it changes anything, it checks that the [GitHub CLI](https://cli.github.com/) (`gh`) is installed and
+signed in and that the branch is not behind GitHub. With `-NoPush` it stops after the local commit and tag, and
+prints the commands to publish later. Releases older than 30 days (`-KeepDays`) are deleted, but the newest is
+always kept. `releases/` is not in Git.
 
 ## Project layout
 
