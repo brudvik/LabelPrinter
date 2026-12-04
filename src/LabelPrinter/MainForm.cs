@@ -3,8 +3,14 @@ using System.Drawing.Text;
 
 namespace LabelPrinter;
 
-public sealed class MainForm : Form
+public sealed partial class MainForm : Form
 {
+    /// <summary>Debug builds: draws the window to files when asked to (see MainForm.Snapshots.cs).</summary>
+    partial void StartSnapshots();
+
+    /// <summary>Set while debug snapshots run: closing then leaves the saved settings untouched.</summary>
+    private bool _snapshotRun;
+
     /// <summary>An entry in the code type list.</summary>
     private sealed record CodeChoice(CodeType Type, string Name)
     {
@@ -229,6 +235,7 @@ public sealed class MainForm : Form
         _loading = false;
         ApplySizeChoice();
         UpdateTitle();
+        StartSnapshots();
     }
 
     // ---------- building the window ----------
@@ -1356,6 +1363,7 @@ public sealed class MainForm : Form
         };
         FormClosing += (_, e) =>
         {
+            if (_snapshotRun) { _statusTimer.Stop(); return; } // a debug snapshot run changes nothing
             // A label that is not a file yet is kept as the session, so only files are asked about.
             if (!ReopenWindow && IsModified)
             {
