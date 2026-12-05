@@ -55,6 +55,7 @@ always kept. `releases/` is not in Git.
 | `src/LabelPrinter/Canvas/` | Working on the label in the preview: what a click touches, moving and sizing, snapping and lining up |
 | `src/LabelPrinter/Printing/` | Talking to printers over USB, Bluetooth or a Windows driver; status; print runs |
 | `src/LabelPrinter/Automation/` | Printing for other programs: the job list, watched folder, command line, HTTP API, tray |
+| `src/LabelPrinter/Updating/` | Installing and updating with [Velopack](https://velopack.io), and the `.label` file type |
 | `src/LabelPrinter/Resources/Strings*.resx` | UI text: `Strings.resx` English, `Strings.nb.resx` Norwegian |
 | `src/LabelPrinter/Resources/Fonts/` | Icon fonts: [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) © Microsoft, MIT licence, cut down to the icons used |
 | `src/LabelPrinter/Resources/Motifs/` | Label motifs: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) High Contrast © Microsoft, MIT licence, rendered to PNG |

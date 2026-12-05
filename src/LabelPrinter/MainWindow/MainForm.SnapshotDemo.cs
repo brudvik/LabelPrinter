@@ -4,7 +4,8 @@ namespace LabelPrinter;
 /// <summary>
 /// The part of the main window's debug snapshots that makes the documentation's pictures: steps that write
 /// the demo set (<c>makedemo=folder</c>), open a label in a tab (<c>open=path</c>), draw the app's logo
-/// (<c>logo=path.png</c>), and show the list window with the open list as it is (<c>demolist</c>).
+/// (<c>logo=path.png</c>), show the list window with the open list as it is (<c>demolist</c>), and the Updates
+/// menu (<c>updates</c>) and its answer when looking in a copy that is not installed (<c>updatecheck</c>).
 /// </summary>
 public sealed partial class MainForm
 {
@@ -13,6 +14,8 @@ public sealed partial class MainForm
         switch (step)
         {
             case "makedemo": DemoLabels.Write(arg); break;
+            case "updates": _ = CaptureDropDown(_updatesMenu!, file); break; // the Updates menu (show its tab first)
+            case "updatecheck": _ = CaptureDialog(file, () => _ = CheckForUpdatesAsked()); break; // "not installed" in a debug build
             case "open": OpenFile(Path.GetFullPath(arg)); break;
             case "logo":
                 using (var icon = Icon.ExtractIcon(Application.ExecutablePath, 0, 256)!)

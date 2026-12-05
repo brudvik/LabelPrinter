@@ -23,6 +23,7 @@ and English. Code, names and comments are in English.
   | `Canvas/` | Working on the label in the preview: what a click touches, moving, sizing, lining up (no UI code) |
   | `Printing/` | Talking to printers: USB, Bluetooth, Windows driver, status, print runs |
   | `Automation/` | Printing for other programs: the job list, watched folder, command line, web address (HTTP), tray |
+  | `Updating/` | Installing and updating with Velopack, and the .label file type |
 
   A new area gets a new folder (and a line in this table and in `CodebaseRulesTests`).
 - **Tests mirror the folders** (`tests/LabelPrinter.Tests/Labels/…`).

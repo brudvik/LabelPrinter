@@ -5,6 +5,9 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        // Velopack first: the setup program, an update and the uninstaller start the app to tell it something,
+        // and it must answer here and end, not hand that start on to a copy already open.
+        AppUpdater.RunInstallEvents();
         ApplicationConfiguration.Initialize();
 
         // Changing the language or appearance closes the window and opens it again in the new language;
@@ -43,6 +46,7 @@ internal static class Program
             instance!.SetJobReceiver(line => { if (CommandLineJob.FromLine(line) is { } request) automation.Queue.Submit(request); });
             if (job is not null) automation.Queue.Submit(job);
         }
+        bool restartForUpdate = false;
         while (true)
         {
             var settings = AppSettings.Load();
@@ -51,8 +55,11 @@ internal static class Program
             using var form = new MainForm(open);
             open = null;
             Application.Run(form);
+            restartForUpdate = form.RestartForUpdate;
             if (!form.ReopenWindow) break;
         }
+        // A downloaded update is put in place once the app is gone (and the app started again if asked).
+        AppUpdater.ApplyOnExit(restartForUpdate);
     }
 
     /// <summary>Light, dark, or as Windows is set. Takes effect for windows opened afterwards.</summary>

@@ -214,6 +214,7 @@ Ikoner: Fluent UI System Icons © Microsoft (MIT)
 Motiver: Fluent Emoji © Microsoft (MIT)
 Koder: ZXing.Net © Michael Jahn (Apache 2.0)
 Kjøretid: .NET © .NET Foundation (MIT)
+Oppdateringer: Velopack © Velopack Ltd (MIT)
 Lisenstekster: THIRD-PARTY-NOTICES.txt ved siden av programmet.</value>
   </data>
   <data name="AboutFirmwareUnknown" xml:space="preserve">
@@ -2170,5 +2171,50 @@ Jobben havner i jobblisten (Skriver › Jobber). Avslutningskode 0: tatt imot; 2
   </data>
   <data name="AboutMadeBy" xml:space="preserve">
     <value>Laget av {0} ({1})</value>
+  </data>
+  <data name="FileTypeName" xml:space="preserve">
+    <value>Etikett fra Etikettskriver</value>
+  </data>
+  <data name="UpdatesMenu" xml:space="preserve">
+    <value>Oppdateringer</value>
+  </data>
+  <data name="UpdatesCheckNow" xml:space="preserve">
+    <value>Se etter oppdateringer nå</value>
+  </data>
+  <data name="UpdatesCheckAtStart" xml:space="preserve">
+    <value>Se etter oppdateringer ved hver oppstart</value>
+  </data>
+  <data name="UpdatesRestartNow" xml:space="preserve">
+    <value>Start på nytt og oppdater</value>
+  </data>
+  <data name="UpdatesNotInstalled" xml:space="preserve">
+    <value>Denne kopien av Etikettskriver er ikke installert med installasjonsprogrammet, så den kan ikke oppdatere seg selv.
+
+Last ned LabelPrinter-win-Setup.exe fra prosjektets utgivelser på GitHub for å installere; deretter holder den seg oppdatert selv.</value>
+  </data>
+  <data name="UpdatesUpToDate" xml:space="preserve">
+    <value>Du har den nyeste versjonen ({0}).</value>
+  </data>
+  <data name="UpdatesFailed" xml:space="preserve">
+    <value>Kunne ikke se etter oppdateringer.
+
+{0}</value>
+  </data>
+  <data name="UpdatesReadyAsk" xml:space="preserve">
+    <value>Versjon {0} er lastet ned.
+
+Starte Etikettskriver på nytt nå for å oppdatere? Fanene dine beholdes. Ellers installeres oppdateringen når du lukker Etikettskriver.</value>
+  </data>
+  <data name="UpdatesRestartButton" xml:space="preserve">
+    <value>Start på nytt nå</value>
+  </data>
+  <data name="UpdatesLaterButton" xml:space="preserve">
+    <value>Senere</value>
+  </data>
+  <data name="UpdatesReadyStatus" xml:space="preserve">
+    <value>Versjon {0} er klar og installeres når du lukker Etikettskriver.</value>
+  </data>
+  <data name="UpdatesWaitForPrint" xml:space="preserve">
+    <value>Vent til utskriften er ferdig, og start så på nytt for å oppdatere.</value>
   </data>
 </root>

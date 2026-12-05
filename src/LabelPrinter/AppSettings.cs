@@ -66,6 +66,9 @@ public sealed class AppSettings
 
     public bool ShowDots { get; set; }
 
+    /// <summary>Look for a newer version at every start (View › Updates); on unless turned off.</summary>
+    public bool CheckForUpdates { get; set; } = true;
+
     /// <summary>Rulers in millimetres along the label's edges (View › Rulers); on unless turned off.</summary>
     public bool ShowRulers { get; set; } = true;
 

@@ -214,6 +214,7 @@ Icons: Fluent UI System Icons © Microsoft (MIT)
 Motifs: Fluent Emoji © Microsoft (MIT)
 Codes: ZXing.Net © Michael Jahn (Apache 2.0)
 Runtime: .NET © .NET Foundation (MIT)
+Updates: Velopack © Velopack Ltd (MIT)
 Licence texts: THIRD-PARTY-NOTICES.txt beside the program.</value>
   </data>
   <data name="AboutFirmwareUnknown" xml:space="preserve">
@@ -2168,5 +2169,50 @@ The job goes to the job list (Printer › Jobs). Exit code 0: taken; 2: the comm
   </data>
   <data name="AboutMadeBy" xml:space="preserve">
     <value>Made by {0} ({1})</value>
+  </data>
+  <data name="FileTypeName" xml:space="preserve">
+    <value>Label Printer label</value>
+  </data>
+  <data name="UpdatesMenu" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="UpdatesCheckNow" xml:space="preserve">
+    <value>Check for updates now</value>
+  </data>
+  <data name="UpdatesCheckAtStart" xml:space="preserve">
+    <value>Check for updates at every start</value>
+  </data>
+  <data name="UpdatesRestartNow" xml:space="preserve">
+    <value>Restart and update</value>
+  </data>
+  <data name="UpdatesNotInstalled" xml:space="preserve">
+    <value>This copy of Label Printer was not installed with the setup program, so it cannot update itself.
+
+Download LabelPrinter-win-Setup.exe from the project's releases on GitHub to install it; after that it keeps itself up to date.</value>
+  </data>
+  <data name="UpdatesUpToDate" xml:space="preserve">
+    <value>You have the newest version ({0}).</value>
+  </data>
+  <data name="UpdatesFailed" xml:space="preserve">
+    <value>Could not check for updates.
+
+{0}</value>
+  </data>
+  <data name="UpdatesReadyAsk" xml:space="preserve">
+    <value>Version {0} is downloaded.
+
+Restart Label Printer now to update? Your tabs are kept. Otherwise the update is installed when you close Label Printer.</value>
+  </data>
+  <data name="UpdatesRestartButton" xml:space="preserve">
+    <value>Restart now</value>
+  </data>
+  <data name="UpdatesLaterButton" xml:space="preserve">
+    <value>Later</value>
+  </data>
+  <data name="UpdatesReadyStatus" xml:space="preserve">
+    <value>Version {0} is ready and is installed when you close Label Printer.</value>
+  </data>
+  <data name="UpdatesWaitForPrint" xml:space="preserve">
+    <value>Wait until printing is done, then restart to update.</value>
   </data>
 </root>

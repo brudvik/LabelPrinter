@@ -79,7 +79,7 @@ public class CodebaseRulesTests
             .Where(f => !TopLevelFiles.Contains(f))
             .ToList();
         Assert.True(stray.Count == 0,
-            "Move these into a folder by area (Automation, Canvas, Controls, Dialogs, Labels, MainWindow, Printing, Theming):\n"
+            "Move these into a folder by area (Automation, Canvas, Controls, Dialogs, Labels, MainWindow, Printing, Theming, Updating):\n"
             + string.Join("\n", stray));
     }
 }

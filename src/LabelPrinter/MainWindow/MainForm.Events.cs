@@ -76,6 +76,7 @@ public sealed partial class MainForm
             if (_openAtStart is not null) OpenFile(_openAtStart);
             SingleInstance.Current?.SetReceiver(file => { if (IsHandleCreated && !IsDisposed) BeginInvoke(() => OpenFromOtherStart(file)); });
             StartAutomation();
+            _ = CheckForUpdatesQuietly(); // in the background; never in the way of the printer's status
             await RefreshPrinterState();
             _statusTimer.Start();
         };

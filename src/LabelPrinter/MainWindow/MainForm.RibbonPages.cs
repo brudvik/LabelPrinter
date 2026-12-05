@@ -56,6 +56,6 @@ public sealed partial class MainForm
         page.AddGroup(Strings.GroupShow, _showRulers.Button, _snapGrid.Button, _showDots.Button);
         page.AddGroup(Strings.GroupLook, SmallMenu(Strings.MenuLanguage.Replace("&", ""), Icons.Language, [.. BuildLanguageMenu().DropDownItems.Cast<ToolStripItem>()]),
             SmallMenu(Strings.MenuTheme.Replace("&", ""), Icons.Invert, [.. BuildThemeMenu().DropDownItems.Cast<ToolStripItem>()]));
-        page.AddGroup(Strings.GroupHelp, SmallButton(Strings.MenuAbout.Replace("&", ""), Icons.Info, ShowAbout, withText: true));
+        page.AddGroup(Strings.GroupHelp, BuildUpdatesMenu(), SmallButton(Strings.MenuAbout.Replace("&", ""), Icons.Info, ShowAbout, withText: true));
     }
 }

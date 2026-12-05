@@ -108,6 +108,7 @@ It is built with the following, each under its own licence; the full texts are i
 - QR codes and barcodes: [ZXing.Net](https://github.com/micjahn/ZXing.Net) © Michael Jahn, Apache License 2.0
 - Runtime: [.NET](https://github.com/dotnet/runtime) and [Windows Forms](https://github.com/dotnet/winforms)
   © .NET Foundation, MIT License
+- Installing and updating: [Velopack](https://github.com/velopack/velopack) © Velopack Ltd, MIT License
 
 This app is not made by, endorsed by or affiliated with Phomemo or Clas Ohlson. Product names are trademarks of
 their owners and are used only to say which printers the app works with. The companies, people and products on
