@@ -29,7 +29,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="LabelPrinter.Tests" />
     <!-- Shown in the About box beside the author's name. -->
-    <AssemblyMetadata Include="Contact" Value="kjell.arne@brudvik.org" />
+    <AssemblyMetadata Include="Contact" Value="kjell.arne.brudvik@gmail.com" />
   </ItemGroup>
 
   <ItemGroup>

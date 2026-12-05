@@ -7,6 +7,6 @@ public class AppAuthorTests
     public void The_author_and_contact_address_are_built_into_the_app()
     {
         Assert.Equal("Kjell Arne Brudvik", AppAuthor.Name);
-        Assert.Equal("kjell.arne@brudvik.org", AppAuthor.Contact);
+        Assert.Equal("kjell.arne.brudvik@gmail.com", AppAuthor.Contact);
     }
 }
