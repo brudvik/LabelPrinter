@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Label Printer is now licensed under the MIT License (`LICENSE`), and every third-party licence (Fluent
+  UI System Icons, Fluent Emoji, ZXing.Net, .NET) is in `THIRD-PARTY-NOTICES.txt`; both come with the app.
+- The About box names the licence and every third-party part with its licence.
+
 ## [1.0.0] - 2026-12-04
 
 ### Added

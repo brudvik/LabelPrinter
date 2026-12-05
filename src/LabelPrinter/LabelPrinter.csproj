@@ -19,6 +19,7 @@
     <Authors>Kjell Arne Brudvik</Authors>
     <Company>Kjell Arne Brudvik</Company>
     <Copyright>© 2026 Kjell Arne Brudvik</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <!-- English is the built-in language; other languages come as satellite assemblies (e.g. nb\). -->
     <NeutralLanguage>en</NeutralLanguage>
@@ -54,6 +55,9 @@
     <!-- Motifs for labels: Fluent Emoji, High Contrast (MIT), rendered to PNG by tools/build-motifs.py. -->
     <EmbeddedResource Include="Resources\Motifs\*.png" LogicalName="LabelPrinter.Motifs.%(Filename)%(Extension)" />
     <None Include="Resources\Motifs\LICENSE-FluentEmoji.txt" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The app's own licence (MIT) and every third-party licence, beside the exe: the About box points to them. -->
+    <None Include="..\..\LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

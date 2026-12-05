@@ -96,10 +96,18 @@ and are not supported.
 - Nothing else for direct USB printing; to print through Windows instead, the printer's driver
   (the printer then appears as *M110S Printer*)
 
-## Credits
+## Licence
 
-- Icons: [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) © Microsoft, MIT licence
-- Motifs: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (High Contrast) © Microsoft, MIT licence
+Label Printer is free software under the [MIT License](LICENSE), © 2026 Kjell Arne Brudvik.
+
+It is built with the following, each under its own licence; the full texts are in
+[THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt), which also comes with the app:
+
+- Icons: [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) © Microsoft, MIT License
+- Motifs: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (High Contrast) © Microsoft, MIT License
+- QR codes and barcodes: [ZXing.Net](https://github.com/micjahn/ZXing.Net) © Michael Jahn, Apache License 2.0
+- Runtime: [.NET](https://github.com/dotnet/runtime) and [Windows Forms](https://github.com/dotnet/winforms)
+  © .NET Foundation, MIT License
 
 This app is not made by, endorsed by or affiliated with Phomemo or Clas Ohlson. Product names are trademarks of
 their owners and are used only to say which printers the app works with. The companies, people and products on

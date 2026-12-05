@@ -207,8 +207,14 @@ Not made by or affiliated with Phomemo or Clas Ohlson.
 Printer firmware: {0}
 Settings: {1}
 
-Icons: Fluent UI System Icons © Microsoft (MIT licence).
-Motifs: Fluent Emoji © Microsoft (MIT licence).</value>
+Free software under the MIT License (LICENSE.txt beside the program).
+
+Built with:
+Icons: Fluent UI System Icons © Microsoft (MIT)
+Motifs: Fluent Emoji © Microsoft (MIT)
+Codes: ZXing.Net © Michael Jahn (Apache 2.0)
+Runtime: .NET © .NET Foundation (MIT)
+Licence texts: THIRD-PARTY-NOTICES.txt beside the program.</value>
   </data>
   <data name="AboutFirmwareUnknown" xml:space="preserve">
     <value>unknown (the printer has not answered)</value>

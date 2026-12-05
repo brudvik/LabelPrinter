@@ -207,8 +207,14 @@ Ikke laget av eller tilknyttet Phomemo eller Clas Ohlson.
 Skriverens fastvare: {0}
 Innstillinger: {1}
 
-Ikoner: Fluent UI System Icons © Microsoft (MIT-lisens).
-Motiver: Fluent Emoji © Microsoft (MIT-lisens).</value>
+Fri programvare under MIT-lisensen (LICENSE.txt ved siden av programmet).
+
+Laget med:
+Ikoner: Fluent UI System Icons © Microsoft (MIT)
+Motiver: Fluent Emoji © Microsoft (MIT)
+Koder: ZXing.Net © Michael Jahn (Apache 2.0)
+Kjøretid: .NET © .NET Foundation (MIT)
+Lisenstekster: THIRD-PARTY-NOTICES.txt ved siden av programmet.</value>
   </data>
   <data name="AboutFirmwareUnknown" xml:space="preserve">
     <value>ukjent (skriveren har ikke svart)</value>
