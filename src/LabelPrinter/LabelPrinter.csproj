@@ -15,7 +15,7 @@
     <Product>Label Printer</Product>
     <Description>Prints labels on Phomemo M110 / M110S label printers (Clas Ohlson BT-M110) over USB or Bluetooth.</Description>
     <!-- The release version: tools/release.ps1 sets it (and moves CHANGELOG.md's Unreleased notes under it). -->
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Authors>Kjell Arne Brudvik</Authors>
     <Company>Kjell Arne Brudvik</Company>
     <Copyright>© 2026 Kjell Arne Brudvik</Copyright>

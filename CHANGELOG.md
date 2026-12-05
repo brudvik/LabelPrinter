@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-05
+
 ### Added
 
 - Label Printer is now licensed under the MIT License (`LICENSE`), and every third-party licence (Fluent
@@ -50,5 +52,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Documentation with screenshots, a demo label set, and a release script.
 - The About box names the author, with an e-mail address.
 
-[Unreleased]: https://github.com/brudvik/LabelPrinter/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/brudvik/LabelPrinter/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/brudvik/LabelPrinter/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/brudvik/LabelPrinter/releases/tag/v1.0.0
