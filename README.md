@@ -73,8 +73,13 @@ Norwegian.
 
 ## Getting started
 
-1. Download or build `LabelPrinter.exe` (see [Development](docs/development.md)). The published app is one
-   self-contained file: no .NET install needed.
+1. Download **`LabelPrinter-win-Setup.exe`** from the [latest release](https://github.com/brudvik/LabelPrinter/releases/latest)
+   and run it. It installs for your Windows user only (no administrator rights, no .NET install needed), adds
+   Label Printer to the Start menu and the desktop, and makes `.label` files open in it. Windows may warn about
+   an unknown publisher, since the setup program is not signed: choose *More info › Run anyway*.
+   The app then keeps itself up to date: it looks for a new version at start, downloads it in the background
+   and installs it when you close it (or at once from **View › Updates**). Prefer no installation? Use
+   `LabelPrinter-win-Portable.zip` from the same release, which updates itself too.
 2. Connect the printer with its USB cable, or use the Bluetooth button on the **Printer** tab to pair it from the app.
 3. Pick a template with **Ctrl+N**, or open one of the [demo labels](docs/demo/README.md), and press **Print**.
 

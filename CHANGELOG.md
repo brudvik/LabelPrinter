@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A setup program, `LabelPrinter-win-Setup.exe`: installs for the Windows user without administrator rights,
+  with a Start menu shortcut, and uninstalls from Windows' settings.
+- Automatic updates: the app looks for a new version at start, downloads it in the background and installs it
+  when it closes, or at once from **View › Updates › Restart and update**. Looking at start can be turned off
+  in the same menu.
+- `.label` files open in Label Printer when double-clicked (set up by the setup program).
+
+### Changed
+
+- Releases come as a setup program and a portable zip instead of a zip with one exe. The app is now a folder
+  of files rather than one large exe, so it starts faster and updates download only what changed. Copies
+  from the 1.0 zips do not update themselves: install with the setup program once.
+
 ## [1.0.1] - 2026-12-05
 
 ### Added

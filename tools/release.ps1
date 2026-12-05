@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
     Makes a release of Label Printer in releases\v<version>\: sets the version, moves the changelog's
-    Unreleased notes under it, publishes one self-contained LabelPrinter.exe, zips it, commits and tags.
+    Unreleased notes under it, publishes the app, packs a setup program and update packages with Velopack,
+    commits and tags, and publishes it all as a GitHub release that installed copies update from.
 
 .DESCRIPTION
     The version, in order of what is given:
@@ -13,9 +14,12 @@
 
     Steps: checks that the working tree is clean and CHANGELOG.md has notes under [Unreleased]; runs the
     tests; writes the version into LabelPrinter.csproj and gives the Unreleased notes a section of their own
-    with today's date; publishes (Release, win-x64, single file) into releases\v<version>\ with the licences
-    and the release notes; zips them; commits the version and changelog and tags v<version>; pushes the
-    commit and the tag to GitHub and makes a GitHub release of the tag with the zip and the release notes.
+    with today's date; publishes (Release, win-x64, self-contained) into releases\v<version>\app\ with the
+    licences; fetches the last release from GitHub so Velopack (vpk, pinned in dotnet-tools.json) can make
+    delta updates against it; packs LabelPrinter-win-Setup.exe, a portable zip, the full and delta packages
+    and the update feed into releases\v<version>\; commits the version and changelog and tags v<version>;
+    pushes the commit and the tag, and uploads the packages with vpk as the GitHub release of the tag, with
+    the release notes as its text. Installed copies find the new version there.
     If publishing fails, the project file and changelog are put back. -NoPush stops after the local commit
     and tag (and says what to run later); -NoGit leaves Git and GitHub alone altogether.
 
@@ -144,14 +148,31 @@ $newLog = [regex]::Replace($newLog, "\n{3,}", "`n`n")
 try {
     "Publishing $tag ..."
     New-Item -ItemType Directory -Force $outDir | Out-Null
-    $publishDir = Join-Path $outDir "LabelPrinter-$Version"
+    $publishDir = Join-Path $outDir "app"
     Invoke-Native "Publishing" {
         dotnet publish (Split-Path $project) -nologo -v q -p:PublishProfile=win-x64 "-p:PublishDir=$publishDir\"
     }
+    $notesFile = Join-Path $outDir "RELEASE-NOTES.md"
     $releaseNotes = "# Label Printer $Version`r`n`r`nReleased $today.`r`n`r`n" + $notes.Replace("`n", "`r`n") + "`r`n"
-    [IO.File]::WriteAllText((Join-Path $publishDir "RELEASE-NOTES.md"), $releaseNotes, $utf8)
-    [IO.File]::WriteAllText((Join-Path $outDir "RELEASE-NOTES.md"), $releaseNotes, $utf8)
-    Compress-Archive -Path (Join-Path $publishDir "*") -DestinationPath (Join-Path $outDir "LabelPrinter-$Version-win-x64.zip")
+    [IO.File]::WriteAllText($notesFile, $releaseNotes, $utf8)
+
+    # vpk, pinned in dotnet-tools.json to the same version as the Velopack package the app uses.
+    Push-Location $root
+    try {
+        Invoke-Native "dotnet tool restore" { dotnet tool restore }
+        # Delta packages are made against the last release's full package: fetch it from GitHub. Before the
+        # first release made with Velopack there is none, and offline there is no way to get it: then only
+        # the full package is made, which updates just as well, only larger.
+        "Fetching the last release, for delta updates ..."
+        $download = Get-ExitCode { dotnet vpk download github --repoUrl $repoUrl --outputDir $outDir }
+        if ($download -ne 0) { Write-Warning "No earlier release could be fetched: this one is made without delta updates." }
+        "Packing the setup program and the update packages ..."
+        Invoke-Native "vpk pack" {
+            dotnet vpk pack --packId LabelPrinter --packVersion $Version --packDir $publishDir --mainExe LabelPrinter.exe `
+                --packTitle "Label Printer" --packAuthors "Kjell Arne Brudvik" --icon (Join-Path (Split-Path $project) "app.ico") `
+                --releaseNotes $notesFile --outputDir $outDir
+        }
+    } finally { Pop-Location }
 } catch {
     [IO.File]::WriteAllText($project, $originalProject, $utf8)
     [IO.File]::WriteAllText($changelog, $originalLog, $utf8)
@@ -170,8 +191,10 @@ if (-not $NoGit) {
 }
 
 # --- Push and make the GitHub release ----------------------------------------------------------------
-$zip = Join-Path $outDir "LabelPrinter-$Version-win-x64.zip"
 $releaseNotesFile = Join-Path $outDir "RELEASE-NOTES.md"
+# vpk uploads what it packed (setup, portable zip, packages, the update feed) as the release of the tag; gh
+# then gives the release the changelog's notes as its text.
+$uploadHint = "dotnet vpk upload github --repoUrl $repoUrl --token (gh auth token) --outputDir `"$outDir`" --tag $tag --releaseName `"Label Printer $Version`" --publish; gh release edit $tag --notes-file `"$releaseNotesFile`""
 $published = $false
 if (-not $NoGit -and -not $NoPush) {
     Push-Location $root
@@ -180,16 +203,19 @@ if (-not $NoGit -and -not $NoPush) {
         Invoke-Native "git push" { git push -q origin $branch }
         Invoke-Native "git push (tag)" { git push -q origin $tag }
         "Making the GitHub release ..."
-        Invoke-Native "gh release create" {
-            gh release create $tag $zip --title "Label Printer $Version" --notes-file $releaseNotesFile --verify-tag
+        $token = & { $ErrorActionPreference = "Continue"; gh auth token 2>$null }
+        if (-not $token) { throw "gh gave no token for GitHub." }
+        Invoke-Native "vpk upload" {
+            dotnet vpk upload github --repoUrl $repoUrl --token $token --outputDir $outDir --tag $tag --releaseName "Label Printer $Version" --publish
         }
+        Invoke-Native "gh release edit" { gh release edit $tag --notes-file $releaseNotesFile }
         $published = $true
     } catch {
         # The release is made and tagged here; only GitHub is missing. Say how to finish by hand.
         Write-Warning "Publishing on GitHub stopped: $($_.Exception.Message)"
         Write-Warning "The release is committed and tagged here. To finish:"
         Write-Warning "  git push origin $branch; git push origin $tag"
-        Write-Warning "  gh release create $tag `"$zip`" --title `"Label Printer $Version`" --notes-file `"$releaseNotesFile`""
+            Write-Warning "  $uploadHint"
     } finally { Pop-Location }
 }
 
@@ -207,11 +233,11 @@ foreach ($old in ($all | Select-Object -Skip 1)) {
 
 ""
 "Released $Version in $outDir"
-"  LabelPrinter-$Version\LabelPrinter.exe, LabelPrinter-$Version-win-x64.zip, RELEASE-NOTES.md"
+"  LabelPrinter-win-Setup.exe, LabelPrinter-win-Portable.zip, the update packages, RELEASE-NOTES.md"
 if ($published) {
     "Published on GitHub: $repoUrl/releases/tag/$tag"
 } elseif (-not $NoGit -and $NoPush) {
     "To publish it on GitHub:"
     "  git push origin HEAD; git push origin $tag"
-    "  gh release create $tag `"$zip`" --title `"Label Printer $Version`" --notes-file `"$releaseNotesFile`""
+    "  $uploadHint"
 }

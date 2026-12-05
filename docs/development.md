@@ -13,7 +13,7 @@ dotnet build                     # build the app and the tests
 dotnet test --solution LabelPrinter.slnx
 dotnet run --project src/LabelPrinter
 
-# One self-contained exe (no .NET needed on the target PC) in publish\win-x64\
+# The app, self-contained (no .NET needed on the target PC), as a folder in publish\win-x64\
 dotnet publish src/LabelPrinter -p:PublishProfile=win-x64
 ```
 
@@ -33,9 +33,16 @@ then one command, from a clean, committed working tree:
 ```
 
 The script runs the tests, writes the version into `LabelPrinter.csproj`, and moves the Unreleased notes under
-the new version with today's date. It then publishes one self-contained `LabelPrinter.exe` into
-`releases\v<version>\`, with a zip and the release notes, commits and tags `v<version>`, pushes the commit and
-the tag, and makes a **GitHub release** with the zip attached and the changelog's notes as its text.
+the new version with today's date. It then publishes the app into `releases\v<version>\app\` and packs it with
+[Velopack](https://velopack.io) into `releases\v<version>\`: `LabelPrinter-win-Setup.exe`, a portable zip, the
+full update package, a delta package against the last release (fetched from GitHub first) and the update feed
+(`releases.win.json`). It commits and tags `v<version>`, pushes the commit and the tag, and uploads it all as the
+**GitHub release** of the tag, with the changelog's notes as its text.
+
+Installed copies look at the latest GitHub release for a newer version (`src/LabelPrinter/Updating/AppUpdater.cs`),
+so a release is in users' hands as soon as it is published. The Velopack CLI (`vpk`) is a local .NET tool, pinned
+in `dotnet-tools.json` to the same version as the Velopack package the app uses: update both together.
+`dotnet tool restore` installs it; the script does that itself.
 
 Before it changes anything, it checks that the [GitHub CLI](https://cli.github.com/) (`gh`) is installed and
 signed in and that the branch is not behind GitHub. With `-NoPush` it stops after the local commit and tag, and
