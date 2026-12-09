@@ -18,6 +18,8 @@
   <img alt="Printers: Phomemo M110 / M110S" src="https://img.shields.io/badge/printers-Phomemo%20M110%20%2F%20M110S-orange">
 </p>
 
+<p align="center"><a href="https://www.brudvik.org/prosjekter/labelprinter">Project page on brudvik.org</a> · <a href="https://www.brudvik.org/artikler/etiketter-uten-driver-phomemo">Article (in Norwegian): how Label Printer talks to the printer</a></p>
+
 <p align="center">
   <img src="docs/images/main-hero.png" alt="The Label Printer main window in dark mode: a product label with a price box and an EAN-13 barcode, filled in from a list, with five more labels open in tabs" width="900">
 </p>
